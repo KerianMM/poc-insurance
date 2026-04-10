@@ -1,0 +1,3 @@
+Lance l'agent `conversation` pour mettre a jour le fichier `CONVERSATION.md` avec une synthese de l'echange significatif qui vient d'avoir lieu.
+
+Utilise l'outil Agent avec `subagent_type: "conversation"` et passe-lui un prompt qui resume brievement le contexte de l'echange en cours : ce que l'utilisateur a demande et ce qui a ete fait. L'agent se chargera d'ajouter l'entree au bon format dans CONVERSATION.md.

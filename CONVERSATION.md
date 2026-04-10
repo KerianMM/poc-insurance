@@ -1,24 +1,4 @@
-# CONVERSATION.md
-
-## Instructions
-
-Ce fichier sert de journal de conversation entre l'utilisateur et l'agent. Il doit etre mis a jour au fil des echanges selon les regles suivantes :
-
-- **A chaque demande utilisateur** : ajouter une entree dans la section "Historique" avec la date, un resume concis de la demande et une synthese de la reponse de l'agent.
-- **Format d'une entree** :
-  - `### Demande` : titre court decrivant la demande
-  - **Demande** : resume en une ou deux phrases de ce que l'utilisateur a demande
-  - **Reponse** : synthese des actions realisees ou des informations fournies par l'agent
-  - **Statut** : `Fait` | `En cours` | `Bloque`
-- **Regles** :
-  - Rester factuel et concis
-  - Ne pas copier les echanges mot pour mot, synthetiser
-  - Mettre a jour le statut si une demande evolue au cours de la conversation
-  - Les entrees sont ordonnees chronologiquement (les plus recentes en bas)
-
----
-
-## Historique
+# Historique des conversations
 
 ### Initialisation du journal de conversation
 
