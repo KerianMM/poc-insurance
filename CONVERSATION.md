@@ -67,3 +67,27 @@ Ce fichier sert de journal de conversation entre l'utilisateur et l'agent. Il do
 - **Demande** : Verifier s'il reste des donnees manquantes entre les PDFs source et les fichiers d'analyse.
 - **Reponse** : Premier audit : fichier apicil-equilibre.md manquant (cree). Second audit : erreur de decalage sur les verres tres complexes APICIL (corrigee), reference croisee dans pack seniors (supprimee), detail structurel APRIL sur le niveau unique par contrat (ajoute). Analyse desormais fidele aux PDFs.
 - **Statut** : Fait
+
+### Criteres et methodes de recherche d'une mutuelle
+
+- **Demande** : Identifier les criteres et methodes de recherche d'une mutuelle par la majorite des gens.
+- **Reponse** : 5 criteres principaux identifies (prix, optique, dentaire, hospitalisation, medecine courante) et 6 methodes de recherche (comparateurs, Google, bouche-a-oreille, demarchage, courtiers, mutuelle entreprise). L'utilisateur valide les 5 criteres comme base de matching, demande de supprimer le budget.
+- **Statut** : Fait
+
+### Conception du parcours utilisateur
+
+- **Demande** : Imaginer un parcours pas a pas, 1 critere par etape, avec ajout d'etapes sur les points de friction (carences, beneficiaires, modularite, fidelite).
+- **Reponse** : Parcours en 8 etapes propose (4 couverture + 4 friction). Discussion sur l'ecran resultats : 2 offres cote a cote, meme echelle de niveau (= input utilisateur), subtilites propres a chaque offre affichees en face. Retrait de l'etape modularite (pas de valeur client, conservee pour le commercial). Parcours final : 7 etapes.
+- **Statut** : Fait
+
+### Creation de MODELISATION.md
+
+- **Demande** : Creer un fichier MODELISATION.md structure en Parcours utilisateur et Conception.
+- **Reponse** : Fichier cree avec les 7 etapes du parcours, l'ecran resultats, la souscription, le profil utilisateur (7 dimensions), et la logique de matching (filtrage + scoring).
+- **Statut** : Fait
+
+### Diagramme de classes
+
+- **Demande** : Ajouter un diagramme de classes au modele. Discussion iterative sur la solidite du modele.
+- **Reponse** : Premiere version avec 6 classes. Plusieurs iterations : ajout de CaracteristiqueOffre (traits structurels pour le matching, champs a responsabilite unique), scission de Subtilite en SubtiliteOffre (globale) et SubtiliteCategorie (par categorie + plage de niveaux). Audit du diagramme : suppression de la redondance Recommandation.offre (traverse via Formule), suppression des relations applicatives "remonte", ajout des references explicites vers Categorie, verbes distincts sur les relations Offre.
+- **Statut** : Fait
