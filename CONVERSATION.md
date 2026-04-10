@@ -91,3 +91,9 @@ Ce fichier sert de journal de conversation entre l'utilisateur et l'agent. Il do
 - **Demande** : Ajouter un diagramme de classes au modele. Discussion iterative sur la solidite du modele.
 - **Reponse** : Premiere version avec 6 classes. Plusieurs iterations : ajout de CaracteristiqueOffre (traits structurels pour le matching, champs a responsabilite unique), scission de Subtilite en SubtiliteOffre (globale) et SubtiliteCategorie (par categorie + plage de niveaux). Audit du diagramme : suppression de la redondance Recommandation.offre (traverse via Formule), suppression des relations applicatives "remonte", ajout des references explicites vers Categorie, verbes distincts sur les relations Offre.
 - **Statut** : Fait
+
+### Architecture hexagonale et condensation du diagramme
+
+- **Demande** : Ajouter une section Architecture au modele et simplifier les descriptions du diagramme de classes.
+- **Reponse** : Remplacement des paragraphes detailles par classe par 3 bullet points synthetiques (CaracteristiqueOffre, SubtiliteCategorie, Recommandation). Ajout d'une section Architecture : architecture hexagonale DDD avec diagramme mermaid (namespace Domain contenant ProfilUtilisateur en Value Object, Recommandation en Aggregate Root, MatchingService en Domain Service, RecommandationRepository en Port ; namespace Infrastructure avec RecommandationRepositoryImpl en Adapter). Recommandation reference la formule par formuleId, la persistence est interne a l'infrastructure.
+- **Statut** : Fait

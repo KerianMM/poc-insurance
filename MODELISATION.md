@@ -180,26 +180,57 @@ classDiagram
     Recommandation "1" --> "1" Formule : sélectionne
 ```
 
-**Offre** : le produit commercial (APRIL Flexi Santé, APICIL Equilibre). Objet racine, allégé — les détails structurels sont portés par `CaracteristiqueOffre`.
+- **`CaracteristiqueOffre`** porte les traits structurels pour le matching (étapes 5-7). Le détail textuel (durées, plafonds, montants) vit dans les subtilités. `modulaire` n'est pas exposé au client, utilisé par le commercial.
+- **`SubtiliteCategorie`** est remontée automatiquement quand le profil tombe dans la plage `[niveau_min, niveau_max]`.
+- **`Recommandation`** : l'utilisateur en reçoit exactement 2 (une par offre). Les subtilités pertinentes se traversent via `Formule → Offre`.
 
-**CaracteristiqueOffre** : les traits structurels de l'offre utilisés pour le matching sur les étapes 5-8. Chaque champ porte une responsabilité unique :
-- `carence` : l'offre a-t-elle une carence (bool). Le détail (durée, catégories impactées, plafonds) vit dans `SubtiliteOffre`.
-- `couverture_beneficiaires` : qui peut être couvert.
-- `personnalisation_beneficiaires` : le niveau est-il le même pour tous les membres ou personnalisable.
-- `modulaire` : l'offre permet-elle de choisir des niveaux différents par catégorie. Non exposé au client, utilisé par le commercial pour affiner.
-- `bonus_fidelite` : présence d'un mécanisme de bonus. Le détail (délai, catégories, montants) vit dans `SubtiliteOffre`.
+### Architecture
 
-**SubtiliteOffre** : texte pré-rédigé attaché à l'offre dans sa globalité. Décrit les mécanismes transverses (carence année 1, bonus fidélité après 2 ans, contrainte d'écart entre modules...).
+Architecture hexagonale (DDD). Le domaine ne dépend de rien, l'infrastructure implémente les ports.
 
-**Formule** : une configuration concrète d'une offre (ex : APRIL HSC4+ODA3, APICIL E4). C'est l'unité qu'on évalue.
+```mermaid
+classDiagram
 
-**NiveauCouverture** : le niveau agrégé (1 à 4) d'une formule pour une catégorie donnée. Permet de comparer directement avec l'attente utilisateur sans descendre au détail des garanties.
+    namespace Domain__Recommandation {
+        class ProfilUtilisateur {
+            <<Value Object>>
+            optique: 1..4
+            dentaire: 1..4
+            hospitalisation: 1..4
+            medecine_courante: 1..4
+            carence: refus | accepte | indifferent
+            beneficiaires: solo | couple | enfants | famille
+            fidelite: court_terme | long_terme | indifferent
+        }
+        class Recommandation {
+            <<Aggregate Root>>
+            formuleId: string
+        }
+        class MatchingService {
+            <<Domain Service>>
+            recommander(ProfilUtilisateur, List~Offre~) List~Recommandation~
+        }
+        class RecommandationRepository {
+            <<Port>>
+            save(Recommandation) void
+            findByProfil(ProfilUtilisateur) List~Recommandation~
+        }
+    }
 
-**SubtiliteCategorie** : texte pré-rédigé attaché à une offre, une catégorie et une plage de niveaux. Remonté automatiquement quand le profil utilisateur tombe dans cette plage.
+    namespace Infrastructure {
+        class RecommandationRepositoryImpl {
+            <<Adapter>>
+        }
+    }
 
-**ProfilUtilisateur** : les 7 dimensions issues du parcours (étape 7 — modularité — retirée du parcours client, conservée comme attribut technique sur `CaracteristiqueOffre`).
+    %% Agrégat Recommandation (relations internes)
+    ProfilUtilisateur "1" --> "2" Recommandation : reçoit
 
-**Recommandation** : le résultat du matching — associe un profil à une formule. L'offre et ses subtilités se traversent via `Formule → Offre → SubtiliteOffre / SubtiliteCategorie`. Le filtrage des subtilités pertinentes (par niveau du profil) est de la logique applicative, pas une relation du modèle. L'utilisateur en reçoit exactement 2 (une par offre).
+    %% Infrastructure → Domain (implémente le port)
+    RecommandationRepositoryImpl ..|> RecommandationRepository : implémente
+```
+
+`Recommandation` référence la formule par `formuleId`. La couche persistence (Row, mappers) est interne à l'infrastructure.
 
 ### Logique de matching
 
