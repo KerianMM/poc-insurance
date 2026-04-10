@@ -1,0 +1,69 @@
+# CONVERSATION.md
+
+## Instructions
+
+Ce fichier sert de journal de conversation entre l'utilisateur et l'agent. Il doit etre mis a jour au fil des echanges selon les regles suivantes :
+
+- **A chaque demande utilisateur** : ajouter une entree dans la section "Historique" avec la date, un resume concis de la demande et une synthese de la reponse de l'agent.
+- **Format d'une entree** :
+  - `### Demande` : titre court decrivant la demande
+  - **Demande** : resume en une ou deux phrases de ce que l'utilisateur a demande
+  - **Reponse** : synthese des actions realisees ou des informations fournies par l'agent
+  - **Statut** : `Fait` | `En cours` | `Bloque`
+- **Regles** :
+  - Rester factuel et concis
+  - Ne pas copier les echanges mot pour mot, synthetiser
+  - Mettre a jour le statut si une demande evolue au cours de la conversation
+  - Les entrees sont ordonnees chronologiquement (les plus recentes en bas)
+
+---
+
+## Historique
+
+### Initialisation du journal de conversation
+
+- **Demande** : Creer le fichier CONVERSATION.md avec une section d'instructions et une section d'historique pour tracer les echanges utilisateur/agent.
+- **Reponse** : Fichier cree avec les deux sections demandees. La section Instructions definit le format et les regles de mise a jour. La section Historique recueille les entrees chronologiques.
+- **Statut** : Fait
+
+### Detailler les etapes du MISSION.md
+
+- **Demande** : Rendre les etapes du MISSION.md plus pertinentes, orientees valeur utilisateur, gain de temps commercial et impact entreprise. Identifier les points cles pour quelqu'un qui cherche une mutuelle.
+- **Reponse** : Discussion sur les points cles (soins courants, hospitalisation, optique, dentaire, audioprotheses, medecines douces, prix, carences). Proposition de reecriture complete rejetee — l'utilisateur prefere avancer etape par etape.
+- **Statut** : Fait
+
+### Cadre d'analyse des garanties
+
+- **Demande** : Identifier les pieges lors de l'analyse de garanties mutuelles et structurer un cadre d'analyse.
+- **Reponse** : Trois axes de vigilance identifies : (1) valeur reelle de l'unite de mesure, (2) pertinence du montant rembourse, (3) conditions d'activation de la garantie. Creation du fichier ANALYSE.md avec ces trois dimensions comme cadre pour un agent d'analyse.
+- **Statut** : Fait
+
+### Organisation des resultats d'analyse
+
+- **Demande** : Comment organiser les resultats des analyses ? Discussion sur la granularite (par assureur vs par offre) et la structure des fichiers.
+- **Reponse** : Decision prise : un fichier par offre, structure plate (une garantie = un bloc avec unite/montant/conditions). Le fichier sert de format intermediaire pour la machine, pas pour le commercial. Le regroupement par categorie sera traite a l'etape de comparaison. Consignes de sortie ajoutees dans ANALYSE.md.
+- **Statut** : Fait
+
+### Analyse des PDFs APRIL et APICIL
+
+- **Demande** : Executer l'analyse sur les fichiers garanties APRIL et APICIL selon le cadre ANALYSE.md.
+- **Reponse** : Lecture des 2 PDFs. Identification des offres : APRIL Flexi Sante (2 modules + 2 renforts), APICIL Equilibre (6 niveaux + 2 packs). Creation de 6 fichiers dans results/. Corrections successives : ajout de details sur les termes opaques ("frais reels", "% BR"), enrichissement de la section "Structure de l'offre", suppression des references croisees entre assureurs.
+- **Statut** : Fait
+
+### Mise a jour ANALYSE.md apres retours
+
+- **Demande** : Adapter les attendus de ANALYSE.md suite aux corrections sur la structure des fichiers d'analyse.
+- **Reponse** : Ajout dans la sortie attendue : section "Structure de l'offre" (principe, ce qui change/ne change pas, mecanismes non evidents, regles transversales, lexique) + regle d'autonomie (pas de reference a d'autres assureurs ou offres).
+- **Statut** : Fait
+
+### Application des nouvelles regles sur les results
+
+- **Demande** : Repasser sur tous les fichiers results/ pour appliquer les nouvelles regles de ANALYSE.md.
+- **Reponse** : Mise a jour des 6 fichiers : ajout "ce qui change / ne change pas" sur april-flexi-sante, enrichissement des structures des renforts et packs, suppression des references croisees.
+- **Statut** : Fait
+
+### Verification completude results vs garanties
+
+- **Demande** : Verifier s'il reste des donnees manquantes entre les PDFs source et les fichiers d'analyse.
+- **Reponse** : Premier audit : fichier apicil-equilibre.md manquant (cree). Second audit : erreur de decalage sur les verres tres complexes APICIL (corrigee), reference croisee dans pack seniors (supprimee), detail structurel APRIL sur le niveau unique par contrat (ajoute). Analyse desormais fidele aux PDFs.
+- **Statut** : Fait
