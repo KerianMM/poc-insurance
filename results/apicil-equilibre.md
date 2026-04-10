@@ -1,0 +1,290 @@
+Assureur: APICIL
+Offre: API Santé - Gamme Équilibre
+
+## Structure de l'offre
+
+**Principe** : un seul niveau choisi (Equilibre 1 à 6) qui s'applique à toutes les garanties. Pas de modularité — on ne peut pas avoir un niveau élevé en optique et un niveau bas en hospitalisation.
+
+**Ce qui change entre les niveaux** :
+- Les remboursements des actes avec dépassement (consultations, chirurgie, prothèses) augmentent progressivement
+- Des garanties supplémentaires apparaissent à certains paliers : parodontologie et prothèses hors SS à partir de E3, chirurgie réfractive et implantologie à partir de E4
+- Les forfaits (chambre particulière, appareillage, optique, auditif) augmentent
+
+**Ce qui ne change pas** :
+- Forfait journalier hospitalier, frais de séjour conventionné, actes lourds, urgences : 100% sur tous les niveaux
+- Pharmacie : 100% BR-SS quel que soit le taux de remboursement SS
+- Psychologues (MonParcoursPsy) : 100% BR-SS, 8 séances/an max
+- 100% Santé (optique Classe A, dentaire, auditif Classe I) : zéro reste à charge
+
+**Plafonnement** : plusieurs garanties plafonnent à E4 (consultations non OPTAM à 200%, analyses à 150%, transport à 150%). Monter au-delà de E4 n'apporte rien sur ces postes.
+
+**Mécanisme de carence dentaire** : le plafond prothèses est plus bas la 1ère année d'adhésion que les suivantes (ex: E4 = 700€ en année 1, 1 000€ ensuite). L'assuré n'a pas sa couverture complète immédiatement.
+
+**Devis obligatoire** : sur optique hors 100% Santé, dentaire >1 000€ et aides auditives hors 100% Santé. Sans devis préalable, le remboursement est réduit au minimum du contrat responsable.
+
+**Packs optionnels** : Pack Confort Jeunes & Familles ou Seniors (PC1/PC2/PC3), accessibles sans condition de niveau.
+
+**Cadre général** :
+- Contrat responsable (100% Santé)
+- Remboursements incluant la part SS — le total ne peut excéder les frais réels
+- Parcours de soins requis
+- Seuls les actes listés dans le tableau sont remboursés
+- Prévention : 100% BR sur les actes définis dans la notice
+
+## Lexique applicable
+
+- **% BR - SS** : pourcentage de la Base de Remboursement, moins ce que la SS rembourse. C'est la part mutuelle. Le total perçu (SS + mutuelle) = le % indiqué de la BR. Exemple : BR = 25€, SS = 17,50€. "200% BR - SS" → mutuelle verse 32,50€. Total = 50€ = 200% de 25€.
+- **% FR / % FR - SS** : pourcentage des Frais Réels. "100% FR" = zéro reste à charge.
+- **OPTAM/OPTAM-CO** : médecins qui limitent leurs dépassements (vérifiable sur ameli.fr).
+- **Tarif d'autorité** : base de remboursement des praticiens non conventionnés — quelques euros. Les % appliqués sur cette base donnent des remboursements dérisoires.
+
+---
+
+### Analyses et examens de biologie médicale
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 100% | E3: 130% | E4: 150% | E5: 150% | E6: 150%
+- Conditions: plafond atteint à 150% dès E4.
+
+### Consultations, visites, téléconsultations (généralistes et spécialistes) + actes techniques et imagerie - OPTAM/OPTAM-CO
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 150% | E3: 200% | E4: 220% | E5: 250% | E6: 300%
+- Conditions: médecins conventionnés signataires OPTAM. Le saut E1→E2 est le plus marqué (+50%). Progression continue jusqu'à E6.
+
+### Consultations, visites, téléconsultations + actes techniques et imagerie - non OPTAM
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 130% | E3: 180% | E4: 200% | E5: 200% | E6: 200%
+- Conditions: médecins conventionnés non signataires OPTAM. Plafond à 200% dès E4 — E4, E5 et E6 identiques sur ce poste.
+
+### Consultations, visites + actes techniques et imagerie - praticiens non conventionnés
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 100% | E3: 130% | E4: 150% | E5: 150% | E6: 150%
+- Conditions: remboursement sur la base du tarif d'autorité de la SS.
+- ⚠️ Couverture réelle très faible malgré un pourcentage apparemment correct — le tarif d'autorité est de quelques euros
+
+### Honoraires paramédicaux (infirmiers, orthophonistes, orthoptistes, kinés, pédicures-podologues, ergothérapeutes, psychomotriciens)
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 100% | E3: 130% | E4: 150% | E5: 150% | E6: 150%
+- Conditions: uniquement professionnels pris en charge par la SS. E1 et E2 identiques.
+
+### Psychologues pris en charge par la SS
+- Unité: % BR - SS
+- Montant: 100% BR - SS (tous niveaux)
+- Conditions: dispositif MonParcoursPsy, 8 séances/an max, bénéficiaire de plus de 3 ans. Pas de différenciation par niveau.
+
+### Frais de transport pris en charge par la SS
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 100% | E3: 130% | E4: 150% | E5: 150% | E6: 150%
+- Conditions: E1 et E2 identiques. Plafond à 150% dès E4.
+
+### Pharmacie remboursée à 65%
+- Unité: % BR - SS
+- Montant: 100% BR - SS (tous niveaux)
+- Conditions: vignette blanche. Couvre le ticket modérateur. Pas de différenciation.
+
+### Pharmacie remboursée à 30%
+- Unité: % BR - SS
+- Montant: 100% BR - SS (tous niveaux)
+- Conditions: vignette bleue. Pas de différenciation.
+
+### Pharmacie remboursée à 15%
+- Unité: % BR - SS
+- Montant: 100% BR - SS (tous niveaux)
+- Conditions: vignette orange. Pas de différenciation.
+
+### Grand appareillage pris en charge par la SS (fauteuil roulant, lit médicalisé…)
+- Unité: % BR - SS + forfait €
+- Montant: 100% BR - SS (tous niveaux) + forfait annuel E1: pas de forfait | E2: 100€ | E3: 300€ | E4: 500€ | E5: 1 000€ | E6: 2 000€
+- Conditions: forfait par an et par bénéficiaire (année civile).
+- ⚠️ E1 sans forfait : le 100% BR-SS seul couvre uniquement le ticket modérateur, insuffisant sur du matériel coûteux
+
+### Petit appareillage pris en charge par la SS (orthopédie, prothèses mammaires, prothèse capillaire)
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 150% | E3: 200% | E4: 220% | E5: 300% | E6: 400%
+- Conditions: saut important E4→E5 (+80%).
+
+### Honoraires chirurgicaux et médicaux (hospitalisation, y compris maternité) - OPTAM/OPTAM-CO
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 150% | E3: 200% | E4: 250% | E5: 300% | E6: 400%
+- Conditions: chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie. Progression forte et régulière.
+
+### Honoraires chirurgicaux et médicaux (hospitalisation) - non OPTAM
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 130% | E3: 180% | E4: 200% | E5: 200% | E6: 200%
+- Conditions: plafond à 200% dès E4.
+
+### Honoraires chirurgicaux et médicaux (hospitalisation) - praticiens non conventionnés
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 130% | E3: 180% | E4: 200% | E5: 200% | E6: 200%
+- Conditions: remboursement sur base du tarif d'autorité.
+- ⚠️ Mêmes montants que non OPTAM mais base de calcul bien inférieure en pratique
+
+### Participation forfaitaire aux frais d'hébergement (forfait journalier hospitalier)
+- Unité: % FR
+- Montant: 100% FR (tous niveaux)
+- Conditions: montant réglementé. Pas de différenciation.
+
+### Frais de séjour en établissement conventionné
+- Unité: % FR - SS
+- Montant: 100% FR - SS (tous niveaux)
+- Conditions: prise en charge intégrale du reste à charge. Pas de différenciation.
+
+### Frais de séjour en établissement non conventionné
+- Unité: % BR - SS
+- Montant: 100% BR - SS (tous niveaux)
+- Conditions: ici c'est % BR (pas % FR). Les frais réels en non conventionné peuvent largement dépasser la BR.
+- ⚠️ Changement d'unité par rapport au conventionné (FR→BR) = couverture significativement moindre
+
+### Participation forfaitaire actes lourds
+- Unité: % FR
+- Montant: 100% FR (tous niveaux)
+- Conditions: montant réglementé (18€). Pas de différenciation.
+
+### Participation forfait patient urgences
+- Unité: % FR
+- Montant: 100% FR (tous niveaux)
+- Conditions: montant réglementé. Pas de différenciation.
+
+### Chambre particulière (hors ambulatoire, y compris maternité)
+- Unité: €/jour
+- Montant: E1: non couvert | E2: 30€ | E3: 50€ | E4: 60€ | E5: 80€ | E6: 100€
+- Conditions: limité à 30 jours/an en psychiatrie, 180 jours/an pour les autres séjours (année civile).
+- ⚠️ E1 non couvert. Double plafond : durée + montant.
+
+### Chambre particulière (hospitalisation ambulatoire)
+- Unité: €/jour
+- Montant: E1: non couvert | E2: 20€ | E3: 30€ | E4: 40€ | E5: 60€ | E6: 80€
+- Conditions: limité à 15 jours/an par bénéficiaire (année civile). Forfait et plafond de durée inférieurs à la chambre particulière standard.
+- ⚠️ E1 non couvert
+
+### Frais de séjour en maisons d'accueil hospitalières
+- Unité: €/jour
+- Montant: E1: non couvert | E2: 20€ | E3: 20€ | E4: 30€ | E5: 30€ | E6: 30€
+- Conditions: établissements de la Fédération des maisons d'accueil hospitalières et maison de répit de Lyon. Limité à 15 jours par séjour.
+- ⚠️ E1 non couvert. Progression très faible : E2=E3, E4=E5=E6.
+
+### Nuitée d'accompagnement (lit + repas du soir)
+- Unité: €/jour
+- Montant: E1-E2: non couvert | E3: 20€ | E4: 30€ | E5: 40€ | E6: 50€
+- Conditions: réservé aux enfants de moins de 16 ans et adultes de plus de 70 ans. Limité à 15 jours par hospitalisation.
+- ⚠️ Non couvert en E1-E2. Condition d'âge restrictive.
+
+### Équipements optiques 100% Santé Classe A (verres et monture)
+- Unité: frais réels
+- Montant: Zéro reste à charge (tous niveaux)
+- Conditions: dispositif réglementaire 100% Santé.
+
+### Équipement optique Classe B - verres à simple foyer (unifocaux)
+- Unité: forfait €
+- Montant: E1: 100% BR-SS | E2: 100€ (30€ monture max) | E3: 200€ (80€ monture max) | E4: 250€ (100€ monture max) | E5: 300€ (100€ monture max) | E6: 420€ (100€ monture max)
+- Conditions: forfait pour 2 verres + 1 monture. Les forfaits intègrent le remboursement SS. Renouvellement tous les 2 ans (1 an si <16 ans). Devis obligatoire.
+- ⚠️ E1 en % BR-SS, E2+ en forfait € : changement d'unité. Le plafond monture augmente par paliers (30€→80€→100€).
+
+### Équipement optique Classe B - verres complexes (unifocaux forte correction, progressifs, multifocaux)
+- Unité: forfait €
+- Montant: E1: 100% BR-SS | E2: 200€ (30€ monture max) | E3: 300€ (80€ monture max) | E4: 400€ (100€ monture max) | E5: 500€ (100€ monture max) | E6: 650€ (100€ monture max)
+- Conditions: mêmes conditions que verres simples. Types de verres détaillés dans la notice.
+- ⚠️ E1 en % BR-SS, E2+ en forfait €
+
+### Équipement optique Classe B - verres très complexes (multifocaux et progressifs à forte correction)
+- Unité: forfait €
+- Montant: E1: 100% BR-SS | E2: 250€ (30€ monture max) | E3: 350€ (80€ monture max) | E4: 450€ (80€ monture max) | E5: 550€ (100€ monture max) | E6: 700€ (100€ monture max)
+- Conditions: mêmes conditions de renouvellement et devis.
+- ⚠️ E1 en % BR-SS, E2+ en forfait €. Le plafond monture passe à 100€ seulement à E5 (contre E4 pour les verres simples et complexes).
+
+### Lentilles prises en charge par la SS
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 100%
+- Conditions: couvert uniquement en E1 et E2. Remplacé à partir de E3 par le forfait lentilles ci-dessous.
+
+### Lentilles prises en charge ou non par la SS
+- Unité: forfait €/an
+- Montant: E3: 125€ | E4: 175€ | E5: 185€ | E6: 300€
+- Conditions: par an et par bénéficiaire (année civile). Le forfait inclut le ticket modérateur. Au-delà, remboursement au ticket modérateur uniquement pour les lentilles SS.
+- ⚠️ Uniquement à partir de E3. Progression E4→E5 faible (+10€).
+
+### Chirurgie réfractive
+- Unité: €/œil/an
+- Montant: E1-E3: non couvert | E4: 300€ | E5: 400€ | E6: 500€
+- Conditions: par an et par bénéficiaire (année civile). Devis obligatoire.
+- ⚠️ Non couvert avant E4. Coût réel de 1000-3000€/œil.
+
+### Soins et prothèses dentaires 100% Santé
+- Unité: frais réels
+- Montant: Zéro reste à charge (tous niveaux)
+- Conditions: dispositif réglementaire 100% Santé.
+
+### Soins dentaires paniers modéré et libre
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 100% | E3: 120% | E4: 150% | E5: 180% | E6: 200%
+- Conditions: E1 et E2 identiques. Panier modéré limité aux HLF réglementaires.
+
+### Inlays-onlays paniers modéré et libre
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 120% | E3: 150% | E4: 200% | E5: 250% | E6: 300%
+- Conditions: progression régulière.
+
+### Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre)
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 150% | E3: 200% | E4: 250% | E5: 350% | E6: 500%
+- Conditions: pris en charge par la SS. Devis obligatoire >1000€, sinon remboursement réduit. Saut E5→E6 de +150%.
+
+### Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre)
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 120% | E3: 150% | E4: 200% | E5: 300% | E6: 450%
+- Conditions: pris en charge par la SS. Facture détaillant les numéros de dents requise. Position visible/non visible définie dans la notice.
+- ⚠️ Montants inférieurs aux prothèses sur dents visibles à niveau égal
+
+### Prothèses non prises en charge par la SS
+- Unité: forfait €/an
+- Montant: E1-E2: non couvert | E3: 100€ | E4: 200€ | E5: 300€ | E6: 300€
+- Conditions: par an et par bénéficiaire (année civile).
+- ⚠️ Non couvert E1-E2. E5=E6.
+
+### Plafond de remboursement dentaire 1ère année
+- Unité: €/année d'adhésion
+- Montant: E1-E2: pas de plafond mentionné | E3: 500€ | E4: 700€ | E5: 800€ | E6: 1 000€
+- Conditions: plafond unique commun à tous les actes prothétiques. Au-delà, remboursement au ticket modérateur pour les prothèses SS.
+- ⚠️ Carence déguisée : plafond 1ère année systématiquement inférieur aux années suivantes (E4: 700€ vs 1 000€)
+
+### Plafond de remboursement dentaire 2ème année et suivantes
+- Unité: €/année d'adhésion
+- Montant: E1-E2: pas de plafond mentionné | E3: 800€ | E4: 1 000€ | E5: 1 200€ | E6: 1 500€
+- Conditions: même logique. S'applique à partir de la 2ème année d'adhésion.
+
+### Orthodontie prise en charge par la SS
+- Unité: % BR - SS
+- Montant: E1: 100% | E2: 150% | E3: 200% | E4: 300% | E5: 400% | E6: 500%
+- Conditions: devis obligatoire >1000€. Progression très forte (×5 entre E1 et E6).
+
+### Parodontologie non prise en charge par la SS
+- Unité: forfait €/an
+- Montant: E1-E2: non couvert | E3: 100€ | E4: 150€ | E5: 200€ | E6: 350€
+- Conditions: par an et par bénéficiaire (année civile).
+- ⚠️ Non couvert E1-E2
+
+### Forfait Implantologie (prise en charge exclusive de l'implant)
+- Unité: €/implant
+- Montant: E1-E3: non couvert | E4: 250€ | E5: 500€ | E6: 700€
+- Conditions: limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Coût réel : 1000-2500€.
+- ⚠️ Non couvert avant E4.
+
+### Équipements auditifs 100% Santé Classe I
+- Unité: frais réels
+- Montant: Zéro reste à charge (tous niveaux)
+- Conditions: dispositif réglementaire 100% Santé.
+
+### Équipements auditifs Classe II - appareil
+- Unité: % BR - SS
+- Montant: 100% BR - SS (tous niveaux)
+- Conditions: devis obligatoire. Remboursement total (SS + complémentaire) plafonné à 1 700€/oreille.
+
+### Équipements auditifs Classe II - forfait supplémentaire
+- Unité: €/oreille
+- Montant: E1: pas de forfait | E2: 100€ | E3: 200€ | E4: 300€ | E5: 400€ | E6: 500€
+- Conditions: complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille.
+- ⚠️ E1 sans forfait. Le forfait reste dans la limite du plafond réglementaire de 1 700€/oreille.
+
+### Piles acoustiques, entretien et réparation pris en charge par la SS
+- Unité: % BR - SS
+- Montant: 100% BR - SS (tous niveaux)
+- Conditions: pas de différenciation.
