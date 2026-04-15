@@ -77,3 +77,9 @@
 - **Demande** : Ajouter une section Architecture au modele et simplifier les descriptions du diagramme de classes.
 - **Reponse** : Remplacement des paragraphes detailles par classe par 3 bullet points synthetiques (CaracteristiqueOffre, SubtiliteCategorie, Recommandation). Ajout d'une section Architecture : architecture hexagonale DDD avec diagramme mermaid (namespace Domain contenant ProfilUtilisateur en Value Object, Recommandation en Aggregate Root, MatchingService en Domain Service, RecommandationRepository en Port ; namespace Infrastructure avec RecommandationRepositoryImpl en Adapter). Recommandation reference la formule par formuleId, la persistence est interne a l'infrastructure.
 - **Statut** : Fait
+
+### Renforcement des prompts agents et execution du pipeline d'analyse
+
+- **Demande** : Lancer le pipeline `/analyser all` sur les 2 PDFs (APICIL et APRIL). Premier essai echoue car les sub-agents tentaient d'installer poppler via Bash pour lire les PDFs.
+- **Reponse** : Correction des prompts des 3 agents (extracteur, analyste, reviseur) : ajout d'une interdiction explicite de l'outil Bash, de l'installation de packages (poppler, pdftotext) et de toute proposition d'installation. Seul l'outil Read est autorise pour lire un PDF. Pipeline relance avec succes : extraction (6 offres identifiees), analyse (6 fichiers produits), revision (corrections de references croisees, confusion de notes de bas de page entre packs APICIL, ajout d'accents et de commentaires de pertinence pratique), bilan (6 fichiers, aucun echec, quelques ambiguites non resolues liees aux PDFs source).
+- **Statut** : Fait

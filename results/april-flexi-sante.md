@@ -37,12 +37,18 @@ L'offre est organisée en 2 modules indépendants, chacun décliné en 6 niveaux
 - Forfaits et plafonds par assuré (pas par contrat famille), mais le niveau souscrit s'applique à l'ensemble des assurés du contrat (pas de niveau différent par membre)
 - Remboursements sous déduction de ce que la Sécurité sociale rembourse quand elle intervient
 - Actes de prévention (arrêté du 8 juin 2006) : au moins remboursés au ticket modérateur
-- DPTAM (Dispositif de Pratique Tarifaire Maîtrisée) : médecins qui s'engagent à limiter leurs dépassements d'honoraires.
+- DPTAM (Dispositif de Pratique Tarifaire Maîtrisée) : médecins qui s'engagent à limiter leurs dépassements d'honoraires
+- Le document recommande de transmettre un devis pour une estimation exacte des remboursements
+- Le document contient des renvois numérotés (1) à (7) dont les définitions ne figurent pas dans les pages de garanties extraites — elles se trouvent probablement dans la notice valant Conditions Générales
 
 ## Lexique applicable
 
 - **% BR** : pourcentage de la Base de Remboursement de la Sécurité sociale. C'est le tarif de référence, pas le prix réel de l'acte. Exemple : un spécialiste facture 80€, la BR est de 25€. "200% BR" = 50€ au total (SS + mutuelle). L'assuré paie les 30€ restants de sa poche.
 - **Frais réels** : la mutuelle couvre l'intégralité des frais engagés (après remboursement SS). Attention : pour certains postes comme le forfait journalier hospitalier, les "frais réels" correspondent à un montant réglementé (20€/jour en 2024), pas à un montant variable. L'engagement est donc moins généreux qu'il n'y paraît.
+- **€/jour** : forfait journalier versé pour chaque jour d'hospitalisation ou de séjour. Exemple : "30€/jour" de chambre particulière signifie que la mutuelle verse 30€ par nuit, quel que soit le coût réel de la chambre.
+- **Forfait €** : montant global alloué pour un acte ou un équipement, incluant le remboursement SS et le ticket modérateur. Exemple : un forfait de 200€ pour un équipement optique couvre l'ensemble verres + monture, SS incluse.
+- **€/an d'adhésion** : plafond annuel de remboursement pour un poste donné. Exemple : un plafond de 1 500€/an sur les prothèses dentaires signifie qu'au-delà de ce montant cumulé sur l'année, le remboursement bascule à un niveau inférieur.
+- **% frais réels** : pourcentage appliqué aux frais réellement engagés (et non à la BR). Exemple : "50% frais réels" sur une prestation facturée 60€ = 30€ pris en charge.
 
 ---
 
@@ -64,7 +70,7 @@ L'offre est organisée en 2 modules indépendants, chacun décliné en 6 niveaux
 ### Honoraires médicaux et chirurgicaux (hospitalisation) - Médecins non DPTAM
 - Unité: % BR
 - Montant: N1: 100% | N2: 105% | N3: 125% | N4: 150% | N5: 200% | N6: 200%
-- Conditions: secteur conventionné. N5 et N6 sont identiques (plafond à 200% BR). Pour un médecin non DPTAM, les dépassements sont plus importants et moins encadrés — le 200% BR peut donc rester insuffisant face aux frais réels.
+- Conditions: secteur conventionné. N5 et N6 sont identiques (plafond à 200% BR). Pas de bonus fidélité sur ce poste. Pour un médecin non DPTAM, les dépassements sont plus importants et moins encadrés — le 200% BR peut donc rester insuffisant face aux frais réels.
 
 ### Chambre particulière (hospitalisation médecine/chirurgie/maternité)
 - Unité: €/jour
@@ -104,13 +110,13 @@ L'offre est organisée en 2 modules indépendants, chacun décliné en 6 niveaux
 ### Honoraires médicaux (soins courants) - Médecins non DPTAM
 - Unité: % BR
 - Montant: N1: 100% | N2: 100% | N3: 105% | N4: 125% | N5: 150% | N6: 200%
-- Conditions: bonus fidélité après 1 an → N2: 105% | N3: 125% | N4: 150% | N5: 200%. N6 n'a pas de bonus fidélité listé sur ce poste — déjà au plafond ou omission du document.
-- ⚠️ N6 non DPTAM sans bonus fidélité mentionné : ambigu
+- Conditions: bonus fidélité après 1 an → N2: 105% | N3: 125% | N4: 150% | N5: 200%. Pas de bonus pour N1. N6 affiche un tiret "-" pour le bonus fidélité : le N6 de base (200% BR) atteint déjà le même niveau que le bonus N5, ce qui explique vraisemblablement l'absence de progression supplémentaire.
+- ⚠️ Le document affiche explicitement un tiret "-" pour le bonus fidélité de N6, sans explication. L'interprétation la plus probable est que N6 est déjà au plafond non-DPTAM (200% BR), mais le document ne le confirme pas textuellement.
 
 ### Honoraires paramédicaux, analyses et examens de laboratoire
 - Unité: % BR
 - Montant: N1: 100% | N2: 100% | N3: 125% | N4: 150% | N5: 200% | N6: 250%
-- Conditions: y compris soins externes et à domicile. Bonus fidélité après 1 an → N2: 125% | N3: 150% | N4: 175% | N5: 225% | N6: 275%.
+- Conditions: y compris soins externes et à domicile. Bonus fidélité après 1 an → N2: 125% | N3: 150% | N4: 175% | N5: 225% | N6: 275%. Pas de bonus pour N1.
 
 ### Forfait Patient Urgences et actes lourds
 - Unité: frais réels
@@ -165,9 +171,8 @@ L'offre est organisée en 2 modules indépendants, chacun décliné en 6 niveaux
 
 ### Plafond prothèses Offre Modérée ou Offre Libre
 - Unité: €/an d'adhésion
-- Montant: N1-N3: aucun plafond mentionné | N4: 1 500€ | N5: 1 800€ | N6: 2 000€
-- Conditions: hors soins et prothèses 100% Santé. Au-delà du plafond, remboursement à 100% BR uniquement.
-- ⚠️ L'absence de plafond pour N1-N3 est ambiguë : le remboursement en % BR étant plus faible, un plafond n'est peut-être pas nécessaire, mais le document ne le confirme pas explicitement.
+- Montant: N1: pas de plafond | N2: pas de plafond | N3: pas de plafond | N4: 1 500€ | N5: 1 800€ | N6: 2 000€
+- Conditions: hors soins et prothèses 100% Santé. Au-delà du plafond, remboursement à 100% BR uniquement. Le tiret "-" dans le document pour N1-N3 indique l'absence de plafond : le remboursement en % BR (plus faible à ces niveaux) s'applique sans limite de montant annuel.
 
 ### Orthodontie remboursée par la SS
 - Unité: % BR
@@ -182,14 +187,14 @@ L'offre est organisée en 2 modules indépendants, chacun décliné en 6 niveaux
 ### Équipement optique Offre libre Classe B - verres simples (catégorie 1)
 - Unité: forfait €
 - Montant: N1: 100% BR | N2: 100€ | N3: 150€ | N4: 200€ | N5: 250€ | N6: 300€
-- Conditions: forfait pour 1 monture + 2 verres. Monture limitée à 100€ en Classe B, 30€ en Classe A. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Le forfait inclut le remboursement SS et le ticket modérateur. Non cumulable d'une année sur l'autre. Bonus fidélité après 2 ans → N3: 175€ | N4: 225€ | N5: 275€ | N6: 325€ | (375€ visible dans le tableau).
+- Conditions: forfait pour 1 monture + 2 verres. Monture limitée à 100€ en Classe B, 30€ en Classe A. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Renouvellement anticipé possible si justifié par l'un des cas visés par la liste mentionnée à l'article L165-1 du Code de la Sécurité sociale. Le forfait inclut le remboursement SS et le ticket modérateur. Non cumulable d'une année sur l'autre. Bonus fidélité après 2 ans → N2: 175€ | N3: 225€ | N4: 275€ | N5: 325€ | N6: 375€. Pas de bonus pour N1.
 - ⚠️ N1 est en % BR tandis que N2-N6 sont en forfait € : unités différentes selon le niveau, rendant la comparaison interne difficile
 
 ### Équipement optique Offre libre Classe B - verres complexes ou très complexes (catégorie 2 ou 3)
-- Unité: forfait €
-- Montant: N1: 200€ | N2: 200€ | N3: 250€ | N4: 300€ | N5: 350€ | N6: non lisible clairement
-- Conditions: 1 monture + 1 verre simple + 1 verre complexe/très complexe OU 1 monture + 2 verres complexes/très complexes. Mêmes conditions de renouvellement. Bonus fidélité après 2 ans → N4: 300€ | N5: 350€ | N6: 400€ (450€ visible). Pas de bonus pour N1-N3.
-- ⚠️ Montants N5/N6 et bonus fidélité difficiles à distinguer dans le PDF
+- Unité: forfait € (N2-N6) / % BR (N1)
+- Montant: N1: 100% BR | N2: 200€ | N3: 200€ | N4: 250€ | N5: 300€ | N6: 350€
+- Conditions: 1 monture + 1 verre simple + 1 verre complexe/très complexe OU 1 monture + 2 verres complexes/très complexes. Mêmes conditions de renouvellement que la catégorie 1 (période de 2 ans, 1 an pour enfants <16 ans ou évolution de la vue). Le forfait inclut le remboursement SS et le ticket modérateur. Non cumulable d'une année sur l'autre. Bonus fidélité après 2 ans → N3: 300€ | N4: 350€ | N5: 400€ | N6: 450€. Pas de bonus pour N1 et N2.
+- ⚠️ N1 est en % BR tandis que N2-N6 sont en forfait € : unités différentes selon le niveau, rendant la comparaison interne difficile (même logique que pour la catégorie 1)
 
 ### Équipement optique mixte (combinaison Classes A et B)
 - Unité: calcul
@@ -198,10 +203,10 @@ L'offre est organisée en 2 modules indépendants, chacun décliné en 6 niveaux
 - ⚠️ Pas de valeur exploitable directement pour la comparaison
 
 ### Prestations d'adaptation de la correction visuelle (équipement Classe B)
-- Unité: mixte
-- Montant: N1-N2: 100% BR | N3-N6: 50% des frais réels
+- Unité: mixte (% BR pour N1, % frais réels pour N2-N6)
+- Montant: N1: 100% BR | N2-N6: 50% frais réels
 - Conditions: pour 1 équipement complet Classe B
-- ⚠️ Changement d'unité entre niveaux : N1-N2 en % BR, N3-N6 en % frais réels. Ce changement rend la progression non linéaire — 50% des frais réels peut être supérieur ou inférieur à 100% BR selon le montant réel de la prestation.
+- ⚠️ Changement d'unité entre N1 et N2+ : % BR vs % frais réels. 50% des frais réels peut être supérieur ou inférieur à 100% BR selon le montant réel de la prestation.
 
 ### Lentilles remboursées par la SS
 - Unité: % BR

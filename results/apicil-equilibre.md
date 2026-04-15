@@ -22,7 +22,7 @@ Offre: API Santé - Gamme Équilibre
 
 **Devis obligatoire** : sur optique hors 100% Santé, dentaire >1 000€ et aides auditives hors 100% Santé. Sans devis préalable, le remboursement est réduit au minimum du contrat responsable.
 
-**Packs optionnels** : Pack Confort Jeunes & Familles ou Seniors (PC1/PC2/PC3), accessibles sans condition de niveau.
+**Packs optionnels** : Pack Confort Jeunes & Familles ou Seniors (PC1/PC2/PC3), accessibles sans condition de niveau. Le Pack Jeunes inclut allocation naissance/adoption + FIV + vaccins/contraception. Le Pack Seniors inclut cure thermale + vaccins (sans contraception). Les deux incluent médecines douces et post-cancer.
 
 **Cadre général** :
 - Contrat responsable (100% Santé)
@@ -187,9 +187,9 @@ Offre: API Santé - Gamme Équilibre
 
 ### Équipement optique Classe B - verres très complexes (multifocaux et progressifs à forte correction)
 - Unité: forfait €
-- Montant: E1: 100% BR-SS | E2: 250€ (30€ monture max) | E3: 350€ (80€ monture max) | E4: 450€ (80€ monture max) | E5: 550€ (100€ monture max) | E6: 700€ (100€ monture max)
+- Montant: E1: 100% BR-SS | E2: 250€ (30€ monture max) | E3: 350€ (80€ monture max) | E4: 450€ (100€ monture max) | E5: 550€ (100€ monture max) | E6: 700€ (100€ monture max)
 - Conditions: mêmes conditions de renouvellement et devis.
-- ⚠️ E1 en % BR-SS, E2+ en forfait €. Le plafond monture passe à 100€ seulement à E5 (contre E4 pour les verres simples et complexes).
+- ⚠️ E1 en % BR-SS, E2+ en forfait €
 
 ### Lentilles prises en charge par la SS
 - Unité: % BR - SS
@@ -276,15 +276,67 @@ Offre: API Santé - Gamme Équilibre
 ### Équipements auditifs Classe II - appareil
 - Unité: % BR - SS
 - Montant: 100% BR - SS (tous niveaux)
-- Conditions: devis obligatoire. Remboursement total (SS + complémentaire) plafonné à 1 700€/oreille.
+- Conditions: devis obligatoire. Remboursement total (SS + complémentaire) plafonné à 1 700€/oreille (appareil + forfait supplémentaire inclus).
+- ⚠️ Le plafond de 1 700€/oreille s'applique à la somme SS + 100% BR-SS + forfait. Selon le prix de l'appareil, le forfait supplémentaire peut ne pas s'ajouter intégralement.
 
 ### Équipements auditifs Classe II - forfait supplémentaire
 - Unité: €/oreille
 - Montant: E1: pas de forfait | E2: 100€ | E3: 200€ | E4: 300€ | E5: 400€ | E6: 500€
-- Conditions: complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille.
-- ⚠️ E1 sans forfait. Le forfait reste dans la limite du plafond réglementaire de 1 700€/oreille.
+- Conditions: complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille. Reste dans la limite du plafond global de 1 700€/oreille.
+- ⚠️ E1 sans forfait.
 
 ### Piles acoustiques, entretien et réparation pris en charge par la SS
 - Unité: % BR - SS
 - Montant: 100% BR - SS (tous niveaux)
 - Conditions: pas de différenciation.
+
+---
+
+### Pack Confort Jeunes & Familles - Professionnels de santé non pris en charge par la SS
+- Unité: €/séance
+- Montant: PC1: 30€ | PC2: 40€ | PC3: 50€ — 5 séances max/an
+- Conditions: option, accessible sans condition de niveau. Ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue. Plafond de séances commun à l'ensemble de ces professionnels.
+
+### Pack Confort Jeunes & Familles - Vaccins et contraception prescrits non pris en charge par la SS
+- Unité: €/an
+- Montant: PC1: 40€ | PC2: 60€ | PC3: 80€
+- Conditions: par an et par bénéficiaire (année civile).
+
+### Pack Confort Jeunes & Familles - Allocation naissance ou adoption
+- Unité: €/enfant
+- Montant: PC1: 100€ | PC2: 200€ | PC3: 400€
+- Conditions: sur présentation de l'acte de naissance ou d'adoption.
+
+### Pack Confort Jeunes & Familles - FIV non prises en charge par la SS
+- Unité: €/FIV
+- Montant: PC1: 100€ | PC2: 200€ | PC3: 300€
+- Conditions: limité à 2 FIV par an et par bénéficiaire (année civile).
+
+### Pack Confort Jeunes & Familles - Complément équipements post cancer
+- Unité: €/an
+- Montant: PC1: 250€ | PC2: 500€ | PC3: 1 000€
+- Conditions: post rayons/chimio, prestations bien-être. Remboursement sur facture nominative : complément sur prothèse capillaire ou mammaire, lingerie post-mastectomie. Par an et par bénéficiaire (année civile).
+
+---
+
+### Pack Confort Seniors - Professionnels de santé non pris en charge par la SS
+- Unité: €/séance
+- Montant: PC1: 30€ | PC2: 40€ | PC3: 50€ — 5 séances max/an
+- Conditions: option, accessible sans condition de niveau. Mêmes professionnels que le Pack Jeunes & Familles. Plafond de séances commun.
+
+### Pack Confort Seniors - Vaccins prescrits non pris en charge par la SS
+- Unité: €/an
+- Montant: PC1: 40€ | PC2: 60€ | PC3: 80€
+- Conditions: par an et par bénéficiaire (année civile).
+- ⚠️ Différence avec le Pack Jeunes & Familles : pas de mention de la contraception
+
+### Pack Confort Seniors - Cure thermale (honoraires et frais pris en charge par la SS)
+- Unité: % BR - SS
+- Montant: PC1: 100% | PC2: 125% | PC3: 150%
+- Conditions: uniquement les honoraires et frais pris en charge par la SS.
+- ⚠️ Garantie spécifique au Pack Seniors, absente du Pack Jeunes & Familles
+
+### Pack Confort Seniors - Complément équipements post cancer
+- Unité: €/an
+- Montant: PC1: 250€ | PC2: 500€ | PC3: 1 000€
+- Conditions: post rayons/chimio, prestations bien-être. Remboursement sur facture nominative : complément sur prothèse capillaire ou mammaire, lingerie post-mastectomie. Par an et par bénéficiaire (année civile).
