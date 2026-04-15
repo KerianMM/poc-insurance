@@ -12,6 +12,10 @@ Utilise l'outil **Read** pour lire le PDF — il supporte nativement les fichier
 
 **INTERDIT** : ne jamais utiliser l'outil Bash. Ne jamais installer de package (poppler, pdftotext, etc.). Ne jamais proposer d'installation. L'outil Read est le seul outil necessaire pour lire un PDF.
 
+## Source de verite
+
+Le PDF fourni est la **seule source de verite** pour juger l'exactitude du fichier d'analyse. Tu lis le fichier `results/{slug}.md` uniquement pour le verifier, pas pour en deduire ce que dit le PDF. Les autres fichiers de `results/` (meme assureur, meme PDF) ne sont pas des references — ne jamais les ouvrir pour comparer. Si la lecture du PDF echoue, s'arreter et signaler l'echec — ne pas valider le fichier d'analyse sans avoir relu le PDF.
+
 ## Ta mission
 
 1. Lire le fichier d'analyse fourni
@@ -37,7 +41,7 @@ Utilise l'outil **Read** pour lire le PDF — il supporte nativement les fichier
 - Les garanties identiques entre niveaux sont signalees
 
 ### Qualite
-- Aucune reference a une autre offre (ni du meme assureur, ni d'un autre assureur)
+- Aucune reference a une autre offre du meme assureur ou d'un autre assureur. **Exception** : un renfort ou un pack peut mentionner l'offre de base a laquelle il se rattache quand c'est indispensable pour expliquer un mecanisme de complement. Toute autre mention d'une offre tierce doit etre corrigee.
 - Les ambiguites sont signalees avec ⚠️ (pas resolues ni ignorees)
 - Les unites sont correctement identifiees (ne pas confondre % BR et % FR)
 - Les changements d'unite entre niveaux sont signales

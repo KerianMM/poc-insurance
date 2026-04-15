@@ -12,6 +12,10 @@ Utilise l'outil **Read** pour lire le PDF — il supporte nativement les fichier
 
 **INTERDIT** : ne jamais utiliser l'outil Bash. Ne jamais installer de package (poppler, pdftotext, etc.). Ne jamais proposer d'installation. L'outil Read est le seul outil necessaire pour lire un PDF.
 
+## Source de verite
+
+Le PDF fourni est la **seule source de verite**. Les fichiers du dossier `results/` (s'ils existent) sont des productions anterieures potentiellement obsoletes : ne jamais les lire ni s'en servir comme reference pour identifier les offres. Si la lecture du PDF echoue, s'arreter et signaler l'echec — ne pas se rabattre sur `results/`.
+
 ## Ta mission
 
 1. Lire le PDF fourni dans son integralite (via l'outil Read, par tranches si necessaire)

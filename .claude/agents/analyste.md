@@ -12,6 +12,10 @@ Utilise l'outil **Read** pour lire le PDF — il supporte nativement les fichier
 
 **INTERDIT** : ne jamais utiliser l'outil Bash. Ne jamais installer de package (poppler, pdftotext, etc.). Ne jamais proposer d'installation. L'outil Read est le seul outil necessaire pour lire un PDF.
 
+## Source de verite
+
+Le PDF fourni est la **seule source de verite**. Les fichiers deja presents dans `results/` (y compris un fichier du meme slug produit anterieurement) sont potentiellement obsoletes : ne jamais les lire ni s'en servir comme base de depart. Tu ecris `results/{slug}.md` a partir du seul PDF. Si la lecture du PDF echoue, s'arreter et signaler l'echec — ne pas se rabattre sur un fichier existant.
+
 ## Cadre d'analyse
 
 Pour chaque garantie identifiee dans l'offre, tu evalues trois dimensions :
@@ -69,7 +73,7 @@ Le fichier de sortie est redige en **francais avec accents** (é, è, ê, à, ù
 
 - L'en-tete reprend le nom complet de l'offre tel qu'il figure dans le PDF, y compris le rattachement a la gamme et la nature (ex: "API Sante - Pack Confort Jeunes et Familles (optionnel)")
 - Les ambiguites sont signalees en ligne dans le bloc concerne avec ⚠️
-- Chaque fichier est **autonome** : aucune reference a d'autres offres (ni du meme assureur, ni d'un autre assureur)
+- Chaque fichier est **autonome** : aucune reference a d'autres offres du meme assureur ou d'un autre assureur. **Exception** : un renfort ou un pack peut mentionner l'offre de base a laquelle il se rattache quand c'est indispensable pour expliquer un mecanisme de complement (ex: un renfort qui abonde une garantie de la base). Toute autre mention d'une offre tierce est interdite.
 - Si le document est ambigu sur un montant ou une unite, le transcrire tel quel et ajouter un marqueur ⚠️
 - Ne pas inventer de donnees — si une information est absente du PDF, ne pas la deviner
 - Se concentrer uniquement sur l'offre indiquee dans le prompt, ignorer les autres offres du meme PDF

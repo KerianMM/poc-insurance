@@ -83,3 +83,9 @@
 - **Demande** : Lancer le pipeline `/analyser all` sur les 2 PDFs (APICIL et APRIL). Premier essai echoue car les sub-agents tentaient d'installer poppler via Bash pour lire les PDFs.
 - **Reponse** : Correction des prompts des 3 agents (extracteur, analyste, reviseur) : ajout d'une interdiction explicite de l'outil Bash, de l'installation de packages (poppler, pdftotext) et de toute proposition d'installation. Seul l'outil Read est autorise pour lire un PDF. Pipeline relance avec succes : extraction (6 offres identifiees), analyse (6 fichiers produits), revision (corrections de references croisees, confusion de notes de bas de page entre packs APICIL, ajout d'accents et de commentaires de pertinence pratique), bilan (6 fichiers, aucun echec, quelques ambiguites non resolues liees aux PDFs source).
 - **Statut** : Fait
+
+### Comparaison systeme agentique vs ANALYSE.md et consolidation de la doctrine
+
+- **Demande** : Comparer les gains et pertes du systeme agentique (3 agents + /analyser) par rapport au guide mono-document ANALYSE.md. Puis corriger deux problemes identifies dans les prompts des agents et trancher sur la source de verite de la doctrine.
+- **Reponse** : Analyse des gains (parallelisation, specialisation, controle qualite, isolation des contextes, tracabilite) et des pertes (duplication de doctrine, cout en tokens, perte de vision transversale, complexite de maintenance). Deux corrections appliquees aux 3 agents : (1) un renfort ou pack peut mentionner son offre de base quand c'est indispensable, toute autre reference croisee reste interdite ; (2) le PDF est la seule source de verite, jamais de rabattement sur les fichiers results/ existants. Apres re-analyse, la divergence entre ANALYSE.md et les agents s'etait aggravee (agents plus precis). Decision finale : suppression d'ANALYSE.md, les 3 agents deviennent la source de verite unique de la doctrine d'analyse.
+- **Statut** : Fait
