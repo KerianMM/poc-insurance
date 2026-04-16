@@ -340,3 +340,65 @@ Freins identifies : maintenance du catalogue d'offres, calibration empirique des
 Principe de conception retenu : separer donnees (catalogue, ponderations) et logique (matching stable et isole). Aucun fichier modifie (reflexion d'architecture pure).
 
 **Statut** : Fait
+
+### Suppression des references tarifaires et introduction de la logique d'efficience
+
+**Demande**
+
+Supprimer toutes les references tarifaires de `FEATURE.md` (donnee indisponible), remplacer la logique "payer le moins cher" par une logique d'adequation, et introduire la notion d'efficience : une sur-couverture est penalisee au meme titre qu'une sous-couverture (une offre a 300€ quand le besoin est de 50€ n'est pas efficiente).
+
+**Reponse**
+
+Modifications dans `FEATURE.md` :
+
+- Suppression de toutes les mentions tarifaires (prix, €/mois, tarif d'entree, indication tarifaire)
+- Remplacement de l'option Q13 "Payer le moins cher possible" par "L'offre la plus ajustee a mes besoins reels"
+- Passage du scoring de 3 a 4 etats de couverture : adequat / sur-couvert / partiellement couvert / mal ou pas couvert
+- Mise a jour du tie-breaker : Q13 → adequation → moins de regrets possibles (tarif d'entree supprime)
+- Mise a jour du wireframe (suppression des lignes "a partir de XX €/mois"), des scenarios et de la description de l'ecran
+
+**Statut** : Fait
+
+### Refonte de Q13 : repartition de points sur 3 axes orthogonaux
+
+**Demande**
+
+Repenser Q13 dans `FEATURE.md`. L'adequation (efficience) et la couverture large ne sont pas des preferences utilisateur mais des mecanismes toujours appliques par le moteur de matching. Ils n'ont donc rien a faire comme choix dans Q13. L'utilisateur propose une repartition de points pour capter les profils mixtes qu'un choix unique ecraserait.
+
+**Reponse**
+
+- Q13 passe d'un choix unique ("Votre priorite avant tout ?") a une repartition de 5 points sur 3 axes orthogonaux :
+  - Immediatete (couvert des le 1er jour, sans delai)
+  - Lisibilite (offre simple, sans conditions cachees)
+  - Evolutivite (offre modulable qui s'adapte dans le temps)
+- Section "Temps 2 — Modulation par Q13" du matching mise a jour : chaque axe pondere concretement le scoring (immediatete → carences, lisibilite → simplicite structurelle, evolutivite → modularite/bonus fidelite)
+- Tie-breaker adapte : Q13 tranche par l'axe le plus pondere (et non plus par un terrain "nomme")
+- L'adequation reste un mecanisme toujours actif du scoring (Temps 1), retiree des choix Q13
+- La repartition de points produit directement les coefficients de ponderation du moteur, sans conversion intermediaire
+
+**Statut** : Fait
+
+### Audit de coherence et simplification de FEATURE.md
+
+**Demande**
+
+Simplifier `FEATURE.md` qui devenait trop volumineux. Avant la simplification, un audit de coherence a ete demande pour verifier que les changements recents (suppression tarif, refonte Q13) n'avaient pas laisse d'incoherences.
+
+**Reponse**
+
+Audit de coherence — 3 incoherences corrigees :
+
+- "Budget contraint" dans l'arbre de decision remplace par "Pas de preference"
+- "couverture large" dans le scenario "Profil a tension" remplace par "evolutivite"
+- "niveau d'adequation au profil" supprime du contenu de l'ecran (mecanisme interne, pas un affichage client)
+
+Simplification — 4 pistes identifiees, 3 appliquees :
+
+- Suppression de l'arbre de decision des besoins : REFUSE par l'utilisateur, conserve tel quel
+- Fusion de "Ce que l'ecran ne contient pas" dans "Regles de selection du contenu" : applique (les exclusions deviennent une ligne dans les regles)
+- Condensation des 3 sections "hors perimetre du POC" (Detail par offre, Comparaison detaillee, Souscription) en une seule section avec 3 bullet points : applique
+- Suppression de "Lecture du wireframe" (auto-evident depuis le wireframe lui-meme) : applique
+
+Gain net : environ 30 lignes retirees.
+
+**Statut** : Fait

@@ -71,7 +71,7 @@ Profil de l'assuré
     ├─ ? Moduler selon les postes → offre modulable
     ├─ ? Adhésion longue prévue → bonus fidélité
     ├─ ? Aversion aux surprises → devis préalable, absence de carence
-    └─ ? Budget contraint → identifier les plafonnements automatiques
+    └─ ? Pas de préférence → pondération neutre
 ```
 
 ## Matching profil ↔ offres
@@ -92,32 +92,32 @@ Transformer les réponses du questionnaire en une sélection de **1 ou 2 offres 
 **Temps 1 — Scoring par besoin**
 
 Pour chaque besoin exprimé (extrait des réponses Q1–Q12 selon les branches activées), chaque offre est évaluée sur :
-- un **état de couverture** : couvert / partiellement couvert / mal ou pas couvert
+- un **état de couverture** : adéquat / sur-couvert / partiellement couvert / mal ou pas couvert — une couverture très supérieure au besoin exprimé (sur-couverture) est pénalisée au même titre qu'une couverture insuffisante
 - la **subtilité distinctive** attachée (carence, bonus fidélité, plafond, condition de devis, modularité…) — réutilisée ensuite dans le rendu de l'écran matching
 
 **Temps 2 — Modulation par Q13**
 
-Q13 (priorité) agit comme **pondérateur** appliqué aux scores :
-- "dès le 1er jour, sans surprise" → augmente le poids de l'absence de carence et des garanties immédiates
-- "le moins cher possible" → augmente le poids du tarif d'entrée, relativise les carences
-- "la couverture la plus large" → augmente le poids des niveaux hauts et de la largeur fonctionnelle
+Q13 (répartition de 5 points) produit trois **coefficients de pondération** appliqués aux scores :
+- **Immédiateté** (points sur cet axe) → augmente le poids de l'absence de carence, des garanties actives dès le 1er jour, de l'absence de délai
+- **Lisibilité** (points sur cet axe) → augmente le poids de la simplicité structurelle : absence de devis préalable, conditions d'accès claires, peu de mécanismes complexes (bonus progressifs, modulation par poste…)
+- **Évolutivité** (points sur cet axe) → augmente le poids de la modularité, du bonus fidélité, de la capacité à ajouter/retirer des renforts
 
-Si Q13 = "pas de préférence" → pondération neutre, et le tie-breaker aval devient déterminant.
+Si répartition égale (ex. 2/2/1) → pondération quasi neutre, le tie-breaker aval devient déterminant.
 
 **Temps 3 — Agrégation et sélection**
 
 Le score agrégé de chaque offre se calcule par somme pondérée **+ mécanisme de veto** :
 - **Veto** : un besoin événementiel à court terme mal couvert (Q6 prothèse < 12 mois, Q12 grossesse en cours, Q12 post-cancer…) déclasse l'offre, même si tout le reste est bon.
 - **1ʳᵉ offre** : la meilleure après vetos.
-- **2ᵉ offre** : la meilleure **parmi celles qui diffèrent structurellement** de la 1ʳᵉ sur au moins un axe (modularité, immédiateté, positionnement tarifaire, largeur fonctionnelle). Si aucune alternative ne crée de tension narrative → **pas de 2ᵉ offre**.
+- **2ᵉ offre** : la meilleure **parmi celles qui diffèrent structurellement** de la 1ʳᵉ sur au moins un axe (modularité, immédiateté, adéquation, largeur fonctionnelle). Si aucune alternative ne crée de tension narrative → **pas de 2ᵉ offre**.
 
 ### Tie-breaker et règles de défaut
 
 Ordre de résolution quand deux offres sont proches :
 
-1. **Q13** tranche sur le terrain qu'elle a nommé
-2. À défaut, **moins de regrets possibles** : l'offre qui présente le moins de limites critiques non couvertes
-3. À défaut, **tarif d'entrée**
+1. **Q13** tranche sur l'axe le plus pondéré par l'utilisateur
+2. À défaut, **adéquation** : l'offre dont les niveaux de couverture correspondent le mieux aux besoins exprimés (ni sous-couverture, ni sur-couverture inutile)
+3. À défaut, **moins de regrets possibles** : l'offre qui présente le moins de limites critiques non couvertes
 
 ### Scénarios à traiter explicitement
 
@@ -125,8 +125,8 @@ La règle générale ne suffit pas à couvrir tous les cas. 4 scénarios nécess
 
 | Scénario            | Caractéristique                                                        | Traitement                                                                                                                          |
 | ------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Profil minimal      | Aucun besoin au-delà du socle                                          | Deux offres à leur prix d'entrée, angle = "simplicité / lisibilité" vs "modularité / évolutivité"                                   |
-| Profil à tension    | Plusieurs besoins conflictuels (ex. budget serré + carence critique)   | Q13 devient arbitre principal, limite critique affichée en premier                                                                  |
+| Profil minimal      | Aucun besoin au-delà du socle                                          | Deux offres au socle, angle = "simplicité / lisibilité" vs "modularité / évolutivité"                                               |
+| Profil à tension    | Plusieurs besoins en concurrence (ex. immédiateté vs évolutivité)      | Q13 devient arbitre principal, limite critique affichée en premier                                                                  |
 | Profil atypique     | Aucune offre du corpus ne couvre correctement un besoin clé            | Matching honnête : une offre + message explicite "aucune des offres ne couvre pleinement X, voici ce qui s'en rapproche le plus"    |
 | Offres convergentes | Les deux meilleures offres sur le profil racontent la même histoire    | Bascule automatique vers 1 offre dominante — pas de 2ᵉ forcée                                                                       |
 
@@ -141,7 +141,7 @@ La règle générale ne suffit pas à couvrir tous les cas. 4 scénarios nécess
 
 ### Ce que le matching ne fait pas
 
-- Ne calcule pas un prix exact (seulement un "à partir de")
+- Ne calcule pas de prix — l'information tarifaire n'est pas disponible à ce stade
 - Ne garantit pas la souscription effective (règles d'éligibilité de l'assureur hors périmètre)
 - Ne hiérarchise pas les postes hors questionnaire — un besoin non exprimé ne pèse ni positivement ni négativement
 
@@ -269,13 +269,22 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
 - Traitement oncologique récent ou en cours → active forfait post-cancer
 - Appareillage médical lourd (fauteuil, lit médicalisé…) → active grand appareillage
 
-### Q13 — Priorité
+### Q13 — Répartition des priorités
 
-> Votre priorité avant tout ?
+> Répartissez 5 points entre ces trois aspects selon ce qui compte le plus pour vous :
 
-- Être couvert dès le 1er jour, sans surprise → pondère contre carences
-- Payer le moins cher possible, même avec un délai → accepte carences
-- Avoir la couverture la plus large possible → pondère vers niveaux hauts
+| Aspect | Ce que ça signifie |
+|--------|--------------------|
+| **Immédiateté** | Être couvert dès le 1er jour, sans délai d'attente |
+| **Lisibilité** | Une offre simple à comprendre, sans conditions cachées |
+| **Évolutivité** | Une offre qui peut s'adapter si mes besoins changent |
+
+Exemples de répartitions :
+- 5 / 0 / 0 → "je veux être couvert tout de suite, le reste est secondaire"
+- 2 / 2 / 1 → profil équilibré, légère préférence pour le court terme et la clarté
+- 0 / 1 / 4 → "je m'inscris dans la durée, je veux pouvoir faire évoluer ma couverture"
+
+La répartition produit directement les **coefficients de pondération** utilisés par le moteur de matching. Une répartition égale (2 / 2 / 1 ou 1 / 2 / 2) donne un matching équilibré ; une répartition concentrée oriente fortement la sélection.
 
 ### Écran de matching
 
@@ -290,7 +299,6 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
    - **2 à 3 points forts ciblés** (rattachés à des besoins exprimés)
    - **1 point de friction critique** (limite qui touche directement le profil)
    - un **socle condensé** (rassure sans détailler)
-   - l'indication tarifaire
 4. **Accès au détail par offre** (niveau 2) et au **comparatif complet** (niveau 3).
 5. **Retour possible** sur les réponses (modifier sans repartir de zéro).
 
@@ -300,13 +308,7 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
 - Tout critère affiché doit différencier les offres ; ce qui est strictement équivalent est condensé dans le socle.
 - Toute limite affichée est critique pour ce profil (touche un besoin exprimé ET peut générer un regret post-souscription). Les limites neutres ou secondaires descendent au niveau 2.
 - Pas de jargon technique (% BR, OPTAM, Classe II…) — les termes sont traduits en formulations parlantes.
-
-**Ce que l'écran ne contient pas**
-
-- Tableau de garanties ligne à ligne
-- Postes sur lesquels le client n'a rien exprimé
-- Limites non critiques pour ce profil
-- Recommandation opaque ("on vous conseille X") sans justification visible
+- Pas de tableau ligne à ligne, pas de recommandation opaque sans justification visible.
 
 **Wireframe**
 
@@ -353,9 +355,6 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
 │    (100% Santé, soins courants,     │  │    (100% Santé, soins courants,     │
 │     hospitalisation standard…)      │  │     hospitalisation standard…)      │
 │                                     │  │                                     │
-│                                     │  │                                     │
-│  à partir de XX €/mois              │  │  à partir de XX €/mois              │
-│                                     │  │                                     │
 │  [  Souscrire  ]   [  Voir détail ] │  │  [  Souscrire  ]   [  Voir détail ] │
 └─────────────────────────────────────┘  └─────────────────────────────────────┘
 
@@ -363,33 +362,16 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
                   [  Comparer les deux offres en détail  →  ]
 ```
 
-**Lecture du wireframe**
-
-- Les deux cartes sont **symétriques en structure** (angle / pour vous / à accepter / socle / prix) pour permettre le balayage horizontal, mais **asymétriques en contenu** — c'est cette asymétrie qui raconte la tension entre les deux offres et nourrit la décision.
-- Le "Socle garanti" dépliable évacue la surcharge sans donner le sentiment que les bases manquent.
-- "Voir détail" ouvre le niveau 2 (carte offre enrichie par poste) ; "Comparer les deux offres en détail" ouvre le niveau 3 (analyse comparative exhaustive).
-- "Modifier mes réponses" permet de revenir en arrière sans repartir du début — point clé pour un client qui hésite après l'écran.
-
 **Cas dégradés (à préciser ultérieurement)**
 
 - Matching à une seule offre dominante : carte unique pleine largeur.
-- Aucun besoin exprimé au-delà du socle : écran minimal, deux offres à leur prix d'entrée.
+- Aucun besoin exprimé au-delà du socle : écran minimal, deux offres au socle.
 - Profil atypique que les offres du corpus couvrent mal : écran honnête ("voici ce qui s'en rapproche le plus").
 
-### Détail par offre *(hors périmètre du POC actuel)*
+### Hors périmètre du POC actuel
 
-Niveau 2 de la cinématique, accessible depuis l'écran de matching via le bouton **« Voir détail »** de chaque carte. Propose une vue enrichie d'une offre unique : tous les postes touchés par le profil, les limites structurelles (plafonds, bonus fidélité, modularité), les conditions (devis obligatoire, carences, durées). C'est le lieu où les **limites secondaires** (non affichées à l'écran de matching) sont rendues visibles.
+Les boutons du wireframe matérialisent l'intention mais n'ouvrent rien. À spécifier lors d'itérations ultérieures.
 
-**Non implémenté à ce stade.** Le bouton « Voir détail » du wireframe matérialise l'intention mais n'ouvre rien. À spécifier lors d'une itération ultérieure.
-
-### Comparaison détaillée *(hors périmètre du POC actuel)*
-
-Niveau 3 de la cinématique, accessible depuis l'écran de matching via le CTA **« Comparer les deux offres en détail »** en bas de page. Propose un tableau comparatif exhaustif poste par poste, incluant les éléments neutres pour le profil et l'ensemble des garanties de chaque offre. C'est le lieu de la **vérification** pour un client qui hésite réellement entre les deux propositions.
-
-**Non implémenté à ce stade.** Le CTA du wireframe matérialise l'intention mais n'ouvre rien. À spécifier lors d'une itération ultérieure.
-
-### Souscription *(hors périmètre du POC actuel)*
-
-Déclenchée depuis le bouton **« Souscrire »** de l'offre retenue sur l'écran de matching. Transmet la configuration correspondante (niveaux par module, renforts, bénéficiaires) au parcours contractuel de l'assureur.
-
-**Non implémentée à ce stade.** Le bouton « Souscrire » du wireframe marque le point de sortie du POC. L'intégration avec le parcours de souscription effectif (formulaires contractuels, pièces justificatives, signature) est à définir ultérieurement.
+- **Détail par offre** (« Voir détail ») — vue enrichie d'une offre unique : tous les postes touchés par le profil, limites structurelles, conditions. Lieu des limites secondaires non affichées à l'écran de matching.
+- **Comparaison détaillée** (« Comparer les deux offres en détail ») — tableau comparatif exhaustif poste par poste, incluant les éléments neutres. Lieu de la vérification.
+- **Souscription** (« Souscrire ») — transmet la configuration retenue au parcours contractuel de l'assureur.
