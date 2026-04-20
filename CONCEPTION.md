@@ -1,0 +1,191 @@
+# Conception
+
+## Modèle de données (contrat de stockage)
+
+Le modèle couvre le stockage uniquement. L'évaluation (adéquat / sur-couvert / etc.), les scores, les vetos et la sélection sont calculés par la couche métier.
+
+Trois zones :
+- **Catalogue questionnaire** : questions, options de réponse
+- **Catalogue offres** : offres, composants, garanties, besoins, caractéristiques structurelles
+- **Transactionnel** : données par utilisateur (profil, réponses, besoins exprimés, recommandation, évaluations)
+
+### Diagramme de classes
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Question {
+        id: String
+        libelle: String
+        type: TypeQuestion
+        conditionAffichage: String
+    }
+
+    class OptionReponse {
+        id: String
+        libelle: String
+    }
+
+    class Offre {
+        id: String
+        nom: String
+        assureur: String
+    }
+
+    class Composant {
+        id: String
+        nom: String
+        type: TypeComposant
+    }
+
+    class Besoin {
+        id: String
+        nom: String
+        categorie: String
+    }
+
+    class Garantie {
+        unite: String
+        montant: String
+        conditions: String
+        subtilite: String
+    }
+
+    class CaracteristiqueStructurelle {
+        axe: AxePreference
+        cle: String
+        valeur: String
+    }
+
+    class Profil {
+        id: String
+        dateCreation: DateTime
+        ponderationImmediatete: int
+        ponderationLisibilite: int
+        ponderationEvolutivite: int
+    }
+
+    class Reponse {
+        valeurs: List~String~
+    }
+
+    class BesoinExprime {
+        questionOrigine: String
+        contexte: String
+        eventuel: boolean
+    }
+
+    class Recommandation {
+        id: String
+        scenario: Scenario
+        dateCreation: DateTime
+    }
+
+    class OffreRecommandee {
+        rang: int
+        angle: String
+        pointsForts: List~String~
+        friction: String
+        socle: String
+    }
+
+    class EvaluationBesoin {
+        etat: EtatCouverture
+        detail: String
+        subtilite: String
+        veto: boolean
+    }
+
+    class TypeQuestion {
+        <<enumeration>>
+        CHOIX_UNIQUE
+        CHOIX_MULTIPLE
+        REPARTITION_POINTS
+    }
+
+    class TypeComposant {
+        <<enumeration>>
+        BASE
+        RENFORT
+    }
+
+    class AxePreference {
+        <<enumeration>>
+        IMMEDIATETE
+        LISIBILITE
+        EVOLUTIVITE
+    }
+
+    class Scenario {
+        <<enumeration>>
+        MINIMAL
+        TENSION
+        ATYPIQUE
+        CONVERGENT
+    }
+
+    class EtatCouverture {
+        <<enumeration>>
+        ADEQUAT
+        SUR_COUVERT
+        PARTIELLEMENT_COUVERT
+        MAL_COUVERT
+    }
+
+    Question "1" --> "*" OptionReponse
+    Offre "1" --> "*" Composant : propose
+    Offre "0..1" --> "*" CaracteristiqueStructurelle
+    Composant "1" --> "*" Garantie
+    Besoin "0..1" --> "*" Garantie
+    Composant "0..1" --> "*" CaracteristiqueStructurelle
+
+    Profil "1" --> "*" Reponse
+    Question "1" --> "*" Reponse
+    Profil "1" --> "*" BesoinExprime
+    Besoin "1" --> "*" BesoinExprime
+    Profil "1" --> "0..1" Recommandation
+    Recommandation "1" --> "1..2" OffreRecommandee
+    OffreRecommandee "*" --> "*" Composant : selectionne
+    OffreRecommandee "1" --> "*" EvaluationBesoin
+    BesoinExprime "1" --> "*" EvaluationBesoin
+```
+
+### Catalogue des besoins
+
+Chaque besoin correspond à un poste de couverture évaluable. La règle : **au moins une Garantie par Composant × Besoin**. Plusieurs garanties peuvent coexister sur un même croisement quand le poste se décline par sous-cas (ex. DPTAM / non OPTAM / non conventionné pour les dépassements d'honoraires ; plafond 1ère année / années suivantes ; honoraires chirurgicaux + chambre + allocation pour la maternité). L'absence de Garantie sur un croisement signifie que le composant ne couvre pas ce besoin.
+
+| Catégorie | id | nom | Question source |
+|-----------|----|-----|-----------------|
+| Optique | OPTIQUE | Correction optique | Q5, Q5.1 |
+| Optique | LENTILLES | Lentilles de contact | Q5.2 |
+| Optique | CHIRURGIE_REFRACTIVE | Chirurgie réfractive | Q5.3 |
+| Optique | OPTIQUE_ENFANT | Renouvellement optique enfant | Q4 |
+| Dentaire | PROTHESE_DENTAIRE | Prothèse dentaire | Q6 |
+| Dentaire | IMPLANT_DENTAIRE | Implant dentaire | Q6 |
+| Dentaire | ORTHODONTIE | Orthodontie | Q4, Q6 |
+| Hospitalisation | CHAMBRE_PARTICULIERE | Chambre particulière | Q7 |
+| Hospitalisation | LIT_ACCOMPAGNANT | Lit accompagnant | Q7 |
+| Médecine courante | DEPASSEMENTS_HONORAIRES | Dépassements d'honoraires | Q8 |
+| Bien-être | MEDECINES_DOUCES | Médecines douces | Q9 |
+| Audition | AUDITION_CLASSE_II | Audition Classe II | Q10 |
+| Cure | CURE_THERMALE | Cure thermale | Q11 |
+| Parentalité | MATERNITE | Maternité | Q3, Q12 |
+| Parentalité | CONTRACEPTION_HORS_SS | Contraception hors Sécurité sociale | Q3 |
+| Parentalité | FIV | Fécondation in vitro | Q3 |
+| Parentalité | ALLOCATION_NAISSANCE | Allocation naissance | Q3 |
+| Situation | POST_CANCER | Post-traitement oncologique | Q12 |
+| Situation | GRAND_APPAREILLAGE | Grand appareillage | Q12 |
+
+L'intensité et l'urgence sont portées par `BesoinExprime` (champs `contexte` et `eventuel`), pas par le catalogue.
+
+### Notes de conception
+
+- **Question** modélise le questionnaire Q1–Q13 avec ses branches conditionnelles. `conditionAffichage` est une expression textuelle interprétée par le métier (ex : "Q1 IN (couple, famille)"). `TypeQuestion` distingue choix unique (Q1–Q12), choix multiple (Q6) et répartition de points (Q13).
+- **Garantie** stocke les faits bruts du catalogue (unité, montant, conditions). L'état de couverture n'est pas précalculé — il est évalué par le métier au moment du matching. Le rattachement à un `Besoin` est optionnel : les garanties socle (pharmacie, biologie, transport, frais de séjour, paramédicaux…) uniformes entre offres et non interrogées par le questionnaire sont stockées sans besoin associé. Elles alimentent le "socle condensé" de l'écran matching mais n'entrent pas dans le scoring.
+- **CaracteristiqueStructurelle** porte ce que Q13 pondère, rattachée à un axe. Double accroche : à `Offre` pour les traits globaux (modulabilité, bonus fidélité) et à `Composant` pour les traits spécifiques (carence d'un renfort donné).
+- **BesoinExprime.eventuel** marque un besoin à court terme déclencheur de veto. Le même `Besoin` catalogue (ex : PROTHESE_DENTAIRE) peut être éventuel ou non selon le contexte utilisateur ("dans les 12 mois" → true, "un jour" → false).
+- **EvaluationBesoin** est le snapshot de la décision : pour chaque offre recommandée × chaque besoin exprimé, il fige l'évaluation telle qu'elle était au moment du matching. Le catalogue peut évoluer sans altérer les recommandations passées.
+- **Profil → Recommandation** : cardinalité 0..1. Un profil produit au plus une recommandation. Un nouveau matching écrase la précédente.
+- **OffreRecommandee → Composant** : sélectionne 1 composant BASE + 0..n RENFORT de la même offre. La contrainte "même offre" et "exactement 1 BASE" est un invariant métier appliqué par le code, pas par le stockage.
+- **Profil.ponderations** : dénormalisées depuis la Reponse Q13 pour accès direct. Le métier les synchronise à la création du profil.

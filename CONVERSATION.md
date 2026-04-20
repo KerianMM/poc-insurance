@@ -402,3 +402,39 @@ Simplification — 4 pistes identifiees, 3 appliquees :
 Gain net : environ 30 lignes retirees.
 
 **Statut** : Fait
+
+### Conception du modele de donnees (contrat de stockage)
+
+**Demande**
+
+Concevoir un modele de donnees pour le systeme de matching mutuelle, avec plusieurs iterations d'audit et de correction.
+
+**Reponse**
+
+- Premier diagramme : 5 classes + enums, distinction catalogue (reference) vs transactionnel (par utilisateur)
+- Ajout d'EvaluationBesoin : snapshot de tracabilite pour le devoir de conseil
+- Creation de `CONCEPTION.md` avec diagramme Mermaid, catalogue de besoins et notes de conception
+- Premier audit (6 points) : ajout lien CaracteristiqueStructurelle vers Offre, entites Question/OptionReponse, deplacement de "eventuel" vers BesoinExprime, catalogue de 16 besoins explicite
+- Second audit (3 corrections) : cardinalite "0..1" sur CaracteristiqueStructurelle, Q6 = fallback code (pas un besoin), ajout de 3 besoins parentalite manquants (catalogue passe a 19)
+
+**Statut** : Fait
+
+### Referencabilite des offres existantes dans le modele de donnees
+
+**Demande**
+
+Verifier si les 6 offres de `results/` sont referencables dans le modele de `CONCEPTION.md`.
+
+**Reponse**
+
+Diagnostic : contenu referencable mais 6 frictions identifiees (niveaux non modelises, regle "une seule Garantie" trop stricte, garanties socle sans Besoin, modularite APRIL et bonus fidelite non supportes, besoin multi-garanties).
+
+Modifications appliquees a `CONCEPTION.md` :
+
+- Regle "une seule Garantie par Composant × Besoin" remplacee par "au moins une Garantie"
+- Cardinalite `Besoin "1" --> "*" Garantie` passee a `"0..1" --> "*"` pour les garanties socle
+- Note enrichie sur `Garantie` : rattachement optionnel a un Besoin pour le socle condense
+
+Reporte aux skills de generation : niveaux, modularite APRIL, bonus fidelite.
+
+**Statut** : Fait
