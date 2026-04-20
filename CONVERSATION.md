@@ -438,3 +438,19 @@ Modifications appliquees a `CONCEPTION.md` :
 Reporte aux skills de generation : niveaux, modularite APRIL, bonus fidelite.
 
 **Statut** : Fait
+
+### Initialisation du projet client et implementation des types de stockage
+
+**Demande**
+
+Initialiser un projet 100% client a partir de `CONCEPTION.md` et implementer les types TypeScript avec un container in-memory pour la CRUD granulaire.
+
+**Reponse**
+
+- Stack : Vite + React + TS, Vitest, pnpm. Enums en union de string literals, types (pas de classes), structure a plat, pas de barrels
+- Types places dans `src/infrastructure/storage/` (stockage, pas domaine)
+- Store unique exposant 13 collections (une par entite), relations conservees en references directes entre types, ids ajoutes partout
+- Flux TDD respecte : contrats, puis 16 tests rouges, puis implementation (Map + Object.assign + crypto.randomUUID). 16/16 verts
+- Livrables : projet initialise + 5 fichiers de types (enums, questionnaire, offre, profil, recommandation) + `store.ts` + `store.test.ts`
+
+**Statut** : Fait

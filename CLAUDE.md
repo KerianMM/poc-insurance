@@ -1,0 +1,51 @@
+# CLAUDE.md
+
+Instructions d'orchestration pour Claude sur ce projet. Ce fichier fige les règles de collaboration et d'implémentation. Il est chargé à chaque conversation.
+
+## Références du projet
+
+- [CONCEPTION.md](./CONCEPTION.md) — modèle de données, contrat de stockage, invariants métier
+- [FEATURE.md](./FEATURE.md) — parcours utilisateur, moteur de matching, écran de décision
+
+Toute implémentation doit être traçable à ces documents. En cas de divergence apparente entre le code et ces références, **demander confirmation avant d'agir**.
+
+## Posture de collaboration
+
+**Planifier l'attendu avec l'utilisateur avant toute action**. Reformuler le besoin, exposer les hypothèses, lister les choix structurants. Obtenir une confirmation explicite sur ce qui est attendu — périmètre, comportement, livrables.
+
+Ce n'est qu'une fois l'attendu confirmé que démarre le flux **Contrats → Tests → Implémentations**. Sauter cette étape de planification conduit à produire du code qui satisfait une interprétation et non le besoin réel.
+
+**Signaler les ambiguïtés** des documents de référence (CONCEPTION.md, FEATURE.md) dès qu'elles apparaissent, plutôt que de trancher seul.
+
+## Principes d'implémentation
+
+- **KISS** — la solution la plus simple qui satisfait le contrat. Pas d'abstraction anticipée, pas de généricité spéculative.
+- **SOLID** — en particulier : une responsabilité par classe, dépendances vers des abstractions (contrats), substitution de Liskov respectée pour les variantes (ex : `Composant` BASE/RENFORT).
+- **Architecture hexagonale** — séparation stricte domaine / ports / adaptateurs. Le domaine ne connaît ni la base de données, ni le framework web, ni le format des PDFs.
+- **DDD** — le vocabulaire du code reflète celui de CONCEPTION.md. Pas de renommage "technique" qui dilue le langage métier. Toute interaction avec le modèle passe par le **Root Aggregate** du contexte concerné ; pas d'accès direct aux entités internes.
+- **TDD** — un test rouge avant chaque ligne d'implémentation. Les tests expriment le comportement attendu, pas la mécanique interne.
+
+## Flux de développement
+
+Chaque feature suit trois étapes, **dans cet ordre, avec validation entre chacune** :
+
+1. **Contrats** — définir les interfaces (ports), les types du domaine, les invariants. Pas d'implémentation. Livrable : signatures + commentaires d'intention. Point de validation : l'utilisateur confirme que le contrat exprime bien le besoin.
+
+2. **Tests** — écrire les tests qui décrivent le comportement attendu sur le contrat. Tous rouges. Livrable : suite de tests qui échoue pour la bonne raison. Point de validation : l'utilisateur confirme la couverture.
+
+3. **Implémentations** — faire passer les tests au vert, un par un. Refactor si besoin à tests verts. Livrable : code qui satisfait les tests, sans régression.
+
+Ne pas mélanger ces étapes. Ne pas "prendre de l'avance" sur l'étape suivante.
+
+## Détection de skills candidates
+
+Un **skill** est justifié quand un workflow se répète à l'identique (pipeline d'analyse, génération récurrente, vérification type). À chaque fois qu'un pattern se répète au cours du développement, **alerter explicitement l'utilisateur** :
+
+> « Ce workflow [décrire] semble candidat à un skill Claude. Veux-tu qu'on le formalise ? »
+
+Exemples de candidats potentiels (à confirmer par l'usage) :
+- générer un nouveau `Besoin` catalogue avec son test de matching
+- ajouter une branche conditionnelle au questionnaire
+- créer une `EvaluationBesoin` pour un nouveau cas de couverture
+
+Ne jamais créer un skill de sa propre initiative — toujours passer par l'utilisateur.
