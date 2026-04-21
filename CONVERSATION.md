@@ -531,3 +531,87 @@ Lancer `/generer-offre april`, auditer les deux seeds produits, corriger les fai
 - Patterns reutilisables releves : splitter multi-Besoins, nommage poste + valeur pour constantes partagees, script Node pour refactos de dedoublonnage
 
 **Statut** : Fait
+
+### Conception du contexte "Edition de profil" (domaine + adaptateur + mutation testing)
+
+**Demande**
+
+Concevoir la couche metier du contexte "Edition de profil" (recolte des reponses Q1-Q13) avec un root aggregate expose via un repository dont l'interface vit dans le domaine et l'implementation dans l'infrastructure, en s'appuyant sur `src/infrastructure/storage/` pour un mapping partiel.
+
+**Reponse**
+
+Iterations de conception :
+
+- Recadrage : `Profil` ne porte ni besoins exprimes ni ponderations Q13, uniquement les reponses brutes ; l'interpretation appartient au matching
+- Challenge sur `peutAfficher` : deplacee comme methode du root aggregate et renommee `peutRepondre` (point de vue utilisateur)
+- Challenge sur le root aggregate : l'utilisateur suggere Questionnaire comme root, contre-argument retenu (invariants user-scoped donc `Profil` reste root, `Questionnaire` devient contexte supportant : catalogue + regles pures)
+- Precision : Profil et Questionnaire ne sont pas deux domaines mais un seul bounded context "Edition de profil"
+- Regroupement final dans `src/domain/profil/`
+
+Livrables :
+
+- Contrats (5 fichiers dans `src/domain/profil/`) : `question.ts`, `reponse.ts`, `profil.ts` (class avec `peutRepondre`), `profil-repository.ts` (port)
+- Tests AST (24+ tests dans `profil.test.ts`) avec fixtures synthetiques (QU, QM, QR) pour couvrir strictement l'AST sans se rapprocher de cas reels
+- Implementation du Profil avec invariants I1 (unicite par question), I2 (branchage via `peutRepondre`), I3 (forme selon `TypeQuestion`)
+- Mutation testing avec Stryker (`@stryker-mutator/core` + `@stryker-mutator/vitest-runner`), config `stryker.config.json`, script `pnpm test:mutation` (installation via pnpm, plugins explicitement declares dans la config)
+- Adaptateur infra `ProfilRepositoryStore` dans `src/infrastructure/storage/` : mapping partiel (lit/ecrit id, dateCreation, reponses ; ignore ponderations, besoinsExprimes, recommandation, preserves intacts)
+
+Resultats finaux :
+
+- 91+ tests verts au total
+- Score mutation 85.16 % global (Profil 82.76 %, Adaptateur 90.24 %)
+- Survivants restants sur mutations de messages d'erreur (coherent avec la regle "AST only")
+
+Feedbacks utilisateur marquants : invitation au contre-argument structure, preference pour la recommandation la plus directe, tests strictement AST, fixtures synthetiques deconnectees des cas metier.
+
+**Statut** : Fait
+
+### Seed du questionnaire Q1-Q13 et integration dans createStore
+
+**Demande**
+
+Seeder les 16 questions et 45 options definies dans CONCEPTION.md conformement aux specifications de FEATURE.md (Q1-Q13 + sous-questions Q5.1/5.2/5.3), puis integrer le seed au `createStore()`.
+
+**Reponse**
+
+- Decisions validees en amont : cles metier stables `CleQuestion` (16) et `CleOption` (45) sur le modele de `CleBesoin`, format underscore pour les sous-questions (`Q5_1`, etc.), `conditionAffichage` en expressions positives referencant les cles, Q6 en `CHOIX_MULTIPLE` avec `Q6_AUCUN` explicite
+- Flux TDD applique : contrats dans `seed-questionnaire.ts` (types + signature `seedQuestionnaire(store): CatalogueQuestionnaire`), 11 tests rouges dans `seed-questionnaire.test.ts` (structure 16Q/45O, types, conditions positives, idempotence, partage d'instances), puis implementation idempotente scoped par libelle de question pour eviter la collision des options "Oui"/"Non" partagees
+- Extension : `createStore()` appelle desormais `seedQuestionnaire` puis `seedBesoinCatalogue` ; 10 autres collections restent vides. Les tests CRUD generiques de `Collection` ont ete migres de `store.besoins` vers `store.garanties` pour tester le contrat sans interference du seed
+- Resultat : 107/107 tests verts, tsc propre
+
+**Statut** : Fait
+
+### Repositionnement des types du seed questionnaire et mutation testing
+
+**Demande**
+
+Deplacer hors de `seed-questionnaire.ts` les types qui n'ont pas leur place dans un fichier de seed infra (`CleQuestion`, `CleOption`, `CatalogueQuestionnaire`, `DefinitionQuestion`), puis executer le skill `test-mutation-writer` sur le perimetre refactore.
+
+**Reponse**
+
+Repositionnement des types :
+
+- `CleQuestion` + `CleOption` deplaces dans `src/domain/profil/question.ts` (cles metier stables, donc domaine)
+- `CatalogueQuestionnaire` deplace dans `src/infrastructure/storage/questionnaire.ts` (valeur de retour du seed, legitimement infra)
+- `DefinitionQuestion` laisse local au fichier seed (purement interne)
+- Imports mis a jour dans `seed-questionnaire.ts` et `seed-questionnaire.test.ts`, 107 tests verts
+
+Execution du skill `test-mutation-writer` :
+
+- Config Stryker elargie en deux passes par l'utilisateur (`src/**/*.ts` + exclusion des tests) pour cibler le perimetre
+- 185 mutants generes dans `seed-questionnaire.ts`, 63 survivants (les 2 autres fichiers ne contiennent que des types)
+- 63 survivants categorises A (tuables sans piner les litteraux) : 2 `ObjectLiteral` structurels + 61 `StringLiteral` → `""` (45 sur `LIBELLE_OPTION`, 16 sur les `libelle` de Questions)
+- 2 tests structuraux ajoutes a `seed-questionnaire.test.ts` : "libelle non vide" sur chaque Question et sur chaque OptionReponse
+- Stryker relance sur `seed-questionnaire.ts` : 100 % mutation score, 0 survivant
+
+Point de methode : des tests structuraux de non-vacuite tuent les 61 mutants `StringLiteral → ""` sans piner les litteraux exacts ; le contenu exact des libelles reste hors contrat d'un test unitaire de seed.
+
+Fichiers touches :
+
+- `src/domain/profil/question.ts` (ajout `CleQuestion`, `CleOption`)
+- `src/infrastructure/storage/questionnaire.ts` (ajout `CatalogueQuestionnaire`)
+- `src/infrastructure/storage/seed/seed-questionnaire.ts` (suppression types deplaces)
+- `src/infrastructure/storage/seed/seed-questionnaire.test.ts` (imports + 2 tests structuraux)
+- `stryker.config.json` (elargi par l'utilisateur)
+
+**Statut** : Fait

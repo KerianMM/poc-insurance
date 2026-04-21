@@ -5,6 +5,7 @@ import type {
   Garantie,
   Offre,
 } from './offre';
+import { seedBesoinCatalogue } from './catalogue-besoins';
 import type { BesoinExprime, Profil, Reponse } from './profil';
 import type { OptionReponse, Question } from './questionnaire';
 import type {
@@ -12,6 +13,7 @@ import type {
   OffreRecommandee,
   Recommandation,
 } from './recommandation';
+import { seedQuestionnaire } from './seed/seed-questionnaire.ts';
 
 /**
  * Collection CRUD in-memory indexée par `id`. Le container génère l'id à la
@@ -81,9 +83,14 @@ function createCollection<T extends { id: string }>(): Collection<T> {
   };
 }
 
-/** Construit un store in-memory vide. */
+/**
+ * Construit un store in-memory avec le questionnaire Q1–Q13 et le catalogue
+ * des 20 Besoin pré-seedés. Les 10 collections restantes (offres,
+ * composants, garanties, caractéristiques, profils et tout le
+ * transactionnel) restent vides — les seeds de gammes restent explicites.
+ */
 export function createStore(): Store {
-  return {
+  const store: Store = {
     questions: createCollection<Question>(),
     optionsReponse: createCollection<OptionReponse>(),
     offres: createCollection<Offre>(),
@@ -98,4 +105,7 @@ export function createStore(): Store {
     offresRecommandees: createCollection<OffreRecommandee>(),
     evaluationsBesoin: createCollection<EvaluationBesoin>(),
   };
+  seedQuestionnaire(store);
+  seedBesoinCatalogue(store);
+  return store;
 }

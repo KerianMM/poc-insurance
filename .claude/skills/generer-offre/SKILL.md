@@ -12,7 +12,7 @@ Une gamme (ex: APICIL Equilibre) donne naissance a **N Offres** (ex: 96 configur
 - **Chemin du markdown de base** (obligatoire).
 - **Chemins de markdowns de renforts / packs** (optionnels, zero ou plusieurs) : chacun decrit un pack / renfort rattache a la meme gamme commerciale que la base. Leurs composants sont RENFORT.
 
-Slug du fichier produit : derive du markdown de base → `src/infrastructure/storage/seed-<slug-base>.ts`.
+Slug du fichier produit : derive du markdown de base → `src/infrastructure/storage/seed/seed-<slug-base>.ts`.
 
 ## Regle de rattachement
 

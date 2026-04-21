@@ -7,7 +7,7 @@ Tu executes cette tache en verifiant qu'un fichier de seed TypeScript respecte l
 
 ## Entrees
 
-- **Chemin du fichier TS de seed** (`src/infrastructure/storage/seed-<slug>.ts`) : produit par `generateur-offre` + plusieurs invocations de `generateur-composant`.
+- **Chemin du fichier TS de seed** (`src/infrastructure/storage/seed/seed-<slug>.ts`) : produit par `generateur-offre` + plusieurs invocations de `generateur-composant`.
 - (Optionnel) **Chemin du markdown source** (`results/<slug>.md`) : lu uniquement pour etayer une correction factuelle sur un montant ambigu — pas pour revalider la semantique complete de l'offre (c'est le role du pipeline `analyser`).
 
 ## Source de verite

@@ -10,7 +10,7 @@ Tu ne genere **aucune `Offre`** a cette etape — les Offres sont materialisees 
 ## Entrees
 
 - **Chemin du markdown source** (`results/<slug>.md`) : structure de la gamme et garanties.
-- **Chemin du fichier TS de sortie** : deduit du slug, `src/infrastructure/storage/seed-<slug>.ts`.
+- **Chemin du fichier TS de sortie** : deduit du slug, `src/infrastructure/storage/seed/seed-<slug>.ts`.
 
 ## Source de verite
 

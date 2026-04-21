@@ -1,6 +1,6 @@
-import type { Offre, CaracteristiqueStructurelle, Composant } from './offre';
-import type { Store } from './store';
-import type { BesoinCatalogue } from './catalogue-besoins';
+import type { Offre, CaracteristiqueStructurelle, Composant } from '../offre.ts';
+import type { Store } from '../store.ts';
+import type { BesoinCatalogue } from '../catalogue-besoins.ts';
 
 /**
  * Seed de la gamme "API Santé - Gamme Équilibre" (APICIL).

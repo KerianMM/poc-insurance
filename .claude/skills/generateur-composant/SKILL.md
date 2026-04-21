@@ -10,7 +10,7 @@ Tu ne cree **aucune `Offre`** — les Offres (configurations souscriptibles) son
 ## Entrees
 
 - **Chemin du markdown source** (`results/<slug>.md`) : source de verite pour les garanties.
-- **Chemin du fichier TS de seed** (`src/infrastructure/storage/seed-<slug>.ts`) : existe deja.
+- **Chemin du fichier TS de seed** (`src/infrastructure/storage/seed/seed-<slug>.ts`) : existe deja.
 - **Identifiant metier du composant** : cle courte stable (ex: `E3`, `HSC_N2`, `PackJeunesPC1`). Sert d'index dans `composants[...]`.
 - **Label lisible** : ex: "Equilibre E3", "HSC Niveau 2", "Pack Confort Jeunes PC1".
 - **Type de composant** : `BASE` ou `RENFORT`.

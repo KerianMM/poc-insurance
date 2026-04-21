@@ -1,3 +1,4 @@
+import type { CleOption, CleQuestion } from '../../domain/profil/question.ts';
 import type { TypeQuestion } from './enums';
 
 export interface OptionReponse {
@@ -15,4 +16,15 @@ export interface Question {
    */
   conditionAffichage: string;
   options: OptionReponse[];
+}
+
+/**
+ * Catalogue indexé par clé métier. `questions` donne accès direct à chaque
+ * Question seedée ; `options` donne accès direct à chaque OptionReponse
+ * seedée. Les deux maps contiennent les mêmes instances que celles stockées
+ * dans le `Store` — muter une entrée mute l'entité du store.
+ */
+export interface CatalogueQuestionnaire {
+  questions: Map<CleQuestion, Question>;
+  options: Map<CleOption, OptionReponse>;
 }

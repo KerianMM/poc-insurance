@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { createStore } from './store';
 
 describe('createStore', () => {
-  it('renvoie un store dont les 13 collections sont vides', () => {
+  it('pré-seede questionnaire (16 Q / 45 options) et catalogue besoins (20) et laisse vides les 10 autres collections', () => {
     const store = createStore();
-    expect(store.questions.list()).toEqual([]);
-    expect(store.optionsReponse.list()).toEqual([]);
+    expect(store.questions.list()).toHaveLength(16);
+    expect(store.optionsReponse.list()).toHaveLength(45);
+    expect(store.besoins.list()).toHaveLength(20);
     expect(store.offres.list()).toEqual([]);
     expect(store.composants.list()).toEqual([]);
-    expect(store.besoins.list()).toEqual([]);
     expect(store.garanties.list()).toEqual([]);
     expect(store.caracteristiquesStructurelles.list()).toEqual([]);
     expect(store.profils.list()).toEqual([]);
@@ -22,63 +22,68 @@ describe('createStore', () => {
   it('renvoie à chaque appel un store indépendant', () => {
     const a = createStore();
     const b = createStore();
-    a.besoins.create({ nom: 'X', categorie: 'Y' });
-    expect(b.besoins.list()).toEqual([]);
+    a.garanties.create({ unite: '%', montant: '100', conditions: '', subtilite: '' });
+    expect(b.garanties.list()).toEqual([]);
   });
 });
+
+// Les tests CRUD ci-dessous valident l'abstraction Collection via `store.garanties`
+// (collection non pré-seedée) pour isoler le comportement de la Collection du
+// contenu seedé par `createStore` (questionnaire + besoins).
 
 describe('Collection.create', () => {
   it('génère un id non vide et renvoie l\'entité complète', () => {
     const store = createStore();
-    const besoin = store.besoins.create({ nom: 'Optique', categorie: 'OPTIQUE' });
-    expect(typeof besoin.id).toBe('string');
-    expect(besoin.id).not.toBe('');
-    expect(besoin.nom).toBe('Optique');
-    expect(besoin.categorie).toBe('OPTIQUE');
+    const garantie = store.garanties.create({ unite: '%', montant: '100', conditions: '', subtilite: '' });
+    expect(typeof garantie.id).toBe('string');
+    expect(garantie.id).not.toBe('');
+    expect(garantie.unite).toBe('%');
+    expect(garantie.montant).toBe('100');
   });
 
   it('génère des ids distincts pour chaque appel', () => {
     const store = createStore();
-    const a = store.besoins.create({ nom: 'A', categorie: 'X' });
-    const b = store.besoins.create({ nom: 'B', categorie: 'X' });
+    const a = store.garanties.create({ unite: 'A', montant: '1', conditions: '', subtilite: '' });
+    const b = store.garanties.create({ unite: 'B', montant: '2', conditions: '', subtilite: '' });
     expect(a.id).not.toBe(b.id);
   });
 
   it('rend l\'entité accessible via read', () => {
     const store = createStore();
-    const besoin = store.besoins.create({ nom: 'Optique', categorie: 'OPTIQUE' });
-    expect(store.besoins.read(besoin.id)).toBe(besoin);
+    const garantie = store.garanties.create({ unite: '%', montant: '100', conditions: '', subtilite: '' });
+    expect(store.garanties.read(garantie.id)).toBe(garantie);
   });
 });
 
 describe('Collection.read', () => {
   it('renvoie undefined pour un id inconnu', () => {
     const store = createStore();
-    expect(store.besoins.read('inconnu')).toBeUndefined();
+    expect(store.garanties.read('inconnu')).toBeUndefined();
   });
 });
 
 describe('Collection.update', () => {
   it('renvoie undefined si l\'entité n\'existe pas', () => {
     const store = createStore();
-    expect(store.besoins.update('inconnu', { nom: 'X' })).toBeUndefined();
+    expect(store.garanties.update('inconnu', { montant: '999' })).toBeUndefined();
   });
 
   it('applique un patch partiel et préserve les autres champs', () => {
     const store = createStore();
-    const besoin = store.besoins.create({ nom: 'Optique', categorie: 'OPTIQUE' });
-    const updated = store.besoins.update(besoin.id, { nom: 'Optique adulte' });
+    const garantie = store.garanties.create({ unite: '%', montant: '100', conditions: 'c', subtilite: 's' });
+    const updated = store.garanties.update(garantie.id, { montant: '200' });
     expect(updated).toBeDefined();
-    expect(updated!.id).toBe(besoin.id);
-    expect(updated!.nom).toBe('Optique adulte');
-    expect(updated!.categorie).toBe('OPTIQUE');
+    expect(updated!.id).toBe(garantie.id);
+    expect(updated!.montant).toBe('200');
+    expect(updated!.unite).toBe('%');
+    expect(updated!.conditions).toBe('c');
   });
 
   it('rend la mise à jour visible depuis read', () => {
     const store = createStore();
-    const besoin = store.besoins.create({ nom: 'Optique', categorie: 'OPTIQUE' });
-    store.besoins.update(besoin.id, { nom: 'Modifié' });
-    expect(store.besoins.read(besoin.id)!.nom).toBe('Modifié');
+    const garantie = store.garanties.create({ unite: '%', montant: '100', conditions: '', subtilite: '' });
+    store.garanties.update(garantie.id, { montant: '500' });
+    expect(store.garanties.read(garantie.id)!.montant).toBe('500');
   });
 
   it('mute l\'instance existante — les références externes voient la mise à jour', () => {
@@ -103,38 +108,38 @@ describe('Collection.update', () => {
 describe('Collection.delete', () => {
   it('renvoie false si l\'entité n\'existe pas', () => {
     const store = createStore();
-    expect(store.besoins.delete('inconnu')).toBe(false);
+    expect(store.garanties.delete('inconnu')).toBe(false);
   });
 
   it('renvoie true et retire l\'entité de la collection', () => {
     const store = createStore();
-    const besoin = store.besoins.create({ nom: 'Optique', categorie: 'OPTIQUE' });
-    expect(store.besoins.delete(besoin.id)).toBe(true);
-    expect(store.besoins.read(besoin.id)).toBeUndefined();
-    expect(store.besoins.list()).toEqual([]);
+    const garantie = store.garanties.create({ unite: '%', montant: '100', conditions: '', subtilite: '' });
+    expect(store.garanties.delete(garantie.id)).toBe(true);
+    expect(store.garanties.read(garantie.id)).toBeUndefined();
+    expect(store.garanties.list()).toEqual([]);
   });
 });
 
 describe('Collection.list', () => {
   it('renvoie un tableau vide sur une collection vide', () => {
     const store = createStore();
-    expect(store.besoins.list()).toEqual([]);
+    expect(store.garanties.list()).toEqual([]);
   });
 
   it('renvoie les entités dans l\'ordre d\'insertion', () => {
     const store = createStore();
-    const a = store.besoins.create({ nom: 'A', categorie: 'X' });
-    const b = store.besoins.create({ nom: 'B', categorie: 'X' });
-    const c = store.besoins.create({ nom: 'C', categorie: 'X' });
-    expect(store.besoins.list()).toEqual([a, b, c]);
+    const a = store.garanties.create({ unite: 'A', montant: '1', conditions: '', subtilite: '' });
+    const b = store.garanties.create({ unite: 'B', montant: '2', conditions: '', subtilite: '' });
+    const c = store.garanties.create({ unite: 'C', montant: '3', conditions: '', subtilite: '' });
+    expect(store.garanties.list()).toEqual([a, b, c]);
   });
 
   it('reflète suppressions', () => {
     const store = createStore();
-    const a = store.besoins.create({ nom: 'A', categorie: 'X' });
-    const b = store.besoins.create({ nom: 'B', categorie: 'X' });
-    store.besoins.delete(a.id);
-    expect(store.besoins.list()).toEqual([b]);
+    const a = store.garanties.create({ unite: 'A', montant: '1', conditions: '', subtilite: '' });
+    const b = store.garanties.create({ unite: 'B', montant: '2', conditions: '', subtilite: '' });
+    store.garanties.delete(a.id);
+    expect(store.garanties.list()).toEqual([b]);
   });
 });
 

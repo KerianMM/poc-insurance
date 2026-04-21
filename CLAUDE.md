@@ -33,7 +33,7 @@ Chaque feature suit trois étapes, **dans cet ordre, avec validation entre chacu
 
 2. **Tests** — écrire les tests qui décrivent le comportement attendu sur le contrat. Tous rouges. Livrable : suite de tests qui échoue pour la bonne raison. Point de validation : l'utilisateur confirme la couverture.
 
-3. **Implémentations** — faire passer les tests au vert, un par un. Refactor si besoin à tests verts. Livrable : code qui satisfait les tests, sans régression.
+3. **Implémentations** — faire passer les tests au vert, un par un (KISS, refactor à vert). Une fois tous verts, invoquer le skill `test-mutation-writer` pour analyser les survivants de mutation (Stryker) sur le périmètre modifié. Livrable : code vert + **rapport des survivants** (tests ajoutés pour tuer ceux qui relèvent du contrat, justification pour ceux qui n'en relèvent pas).
 
 Ne pas mélanger ces étapes. Ne pas "prendre de l'avance" sur l'étape suivante.
 
