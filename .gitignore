@@ -4,3 +4,5 @@ dist
 dist-ssr
 .vite
 *.log
+.stryker-tmp/
+reports/

@@ -615,3 +615,32 @@ Fichiers touches :
 - `stryker.config.json` (elargi par l'utilisateur)
 
 **Statut** : Fait
+
+### Implementation de `Profil.peutRepondre` et regle code auto-documente
+
+**Demande**
+
+Remplacer l'implementation triviale `return true` de `Profil.peutRepondre(question)` par la regle de branchage reelle, en suivant le flux Contrats → Tests → Implementations.
+
+**Reponse**
+
+Planification et levee d'ambiguite :
+
+- Type `Question` du domaine n'exposait pas la cle ni une condition d'affichage typee, et `Profil` ne connaissait pas le catalogue des questions
+- Decisions validees avant code : condition portee par la `Question` (design A), type `ConditionAffichage` discrimine (`TOUJOURS` vs `REPONSE_PARMI`), ajout des cles metier (`CleQuestion` sur `Question`, `CleOption` sur `OptionReponse`), catalogue injecte au constructeur de `Profil` (`questions: readonly Question[]`), appartenance evaluee par `id`, resolution des reponses via `OptionReponse.cle`
+
+Flux TDD suivi :
+
+- Contrats poses en un commit coherent (domaine enrichi, projection stock → domaine, seed restructure, fixtures de tests enrichies)
+- 7 tests rouges ecrits : `TOUJOURS`, `REPONSE_PARMI` sans reponse / match / no-match en `CHOIX_UNIQUE`, match / no-match en `CHOIX_MULTIPLE`, question hors catalogue (erreur)
+- Implementation au vert avec levee sur hors-catalogue, court-circuit `TOUJOURS`, resolution `id → cle` pour `REPONSE_PARMI`
+- Skill `test-mutation-writer` execute : 18 survivants initiaux, 4 tests ajoutes (resolution cle+id independante de la position, valeur non resolue, `repondre` levee quand `peutRepondre=false`, decimal valide via somme `parseInt`), 11 survivants justifies (messages d'erreur, regex mutation equivalente sur domaine mono-digit, branche defensive catalogue malformee)
+- Score mutation sur `profil.ts` : 83.59 % → 90.63 %
+
+Regle projet ajoutee au `CLAUDE.md` : `Code auto-documente — pas de JSDoc ni de commentaires narratifs. Le nommage, le typage et la structure portent l'intention. Un commentaire ne se justifie que pour ce qui n'est pas exprimable en code.`
+
+Nettoyage JSDoc applique aux fichiers modifies dans la session (`question.ts`, `profil.ts`, `questionnaire.ts`, `seed-questionnaire.ts`, `profil-repository-store.ts`, tests associes). Seul commentaire conserve : invariant d'ordre d'insertion stable dans le seed.
+
+Etat final : 187 tests verts, typecheck vert, score mutation 90.63 % sur `profil.ts`.
+
+**Statut** : Fait

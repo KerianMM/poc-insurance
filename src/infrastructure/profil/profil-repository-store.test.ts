@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { Profil } from '../../domain/profil/profil.ts';
 import type { Question as DomainQuestion } from '../../domain/profil/question.ts';
 import { ProfilRepositoryStore } from './profil-repository-store.ts';
 import { createStore, type Store } from '../storage/store.ts';
@@ -10,12 +11,13 @@ import type { Question as StockQuestion } from '../storage/questionnaire.ts';
 
 function seedQuestionStock(store: Store): StockQuestion {
   return store.questions.create({
+    cle: 'Q1',
     libelle: 'Q',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: '',
+    conditionAffichage: { type: 'TOUJOURS' },
     options: [
-      { id: 'OPT_A', libelle: 'A' },
-      { id: 'OPT_B', libelle: 'B' },
+      { id: 'OPT_A', cle: 'Q1_SEUL', libelle: 'A' },
+      { id: 'OPT_B', cle: 'Q1_CONJOINT', libelle: 'B' },
     ],
   });
 }
@@ -23,9 +25,11 @@ function seedQuestionStock(store: Store): StockQuestion {
 function toQuestionDomain(q: StockQuestion): DomainQuestion {
   return {
     id: q.id,
+    cle: q.cle,
     libelle: q.libelle,
     type: q.type,
-    options: q.options.map((o) => ({ id: o.id, libelle: o.libelle })),
+    options: q.options.map((o) => ({ id: o.id, cle: o.cle, libelle: o.libelle })),
+    conditionAffichage: q.conditionAffichage,
   };
 }
 
@@ -109,8 +113,8 @@ describe('ProfilRepositoryStore — charger', () => {
     const charge = await repo.charger(profilDomain.id);
     const question = charge!.reponseA(stockQuestion.id)!.question;
     expect(question.options).toEqual([
-      { id: 'OPT_A', libelle: 'A' },
-      { id: 'OPT_B', libelle: 'B' },
+      { id: 'OPT_A', cle: 'Q1_SEUL', libelle: 'A' },
+      { id: 'OPT_B', cle: 'Q1_CONJOINT', libelle: 'B' },
     ]);
   });
 });
@@ -163,16 +167,24 @@ describe('ProfilRepositoryStore — enregistrer', () => {
 
   it('met à jour la bonne réponse parmi plusieurs', async () => {
     const qA = store.questions.create({
+      cle: 'Q1',
       libelle: 'A',
       type: 'CHOIX_UNIQUE',
-      conditionAffichage: '',
-      options: [{ id: 'A1', libelle: 'A1' }, { id: 'A2', libelle: 'A2' }],
+      conditionAffichage: { type: 'TOUJOURS' },
+      options: [
+        { id: 'A1', cle: 'Q1_SEUL', libelle: 'A1' },
+        { id: 'A2', cle: 'Q1_CONJOINT', libelle: 'A2' },
+      ],
     });
     const qB = store.questions.create({
+      cle: 'Q2',
       libelle: 'B',
       type: 'CHOIX_UNIQUE',
-      conditionAffichage: '',
-      options: [{ id: 'B1', libelle: 'B1' }, { id: 'B2', libelle: 'B2' }],
+      conditionAffichage: { type: 'TOUJOURS' },
+      options: [
+        { id: 'B1', cle: 'Q2_MOINS_30', libelle: 'B1' },
+        { id: 'B2', cle: 'Q2_30_50', libelle: 'B2' },
+      ],
     });
     const profil = await repo.creerNouveau();
     profil.repondre(toQuestionDomain(qA), ['A1']);
@@ -196,15 +208,29 @@ describe('ProfilRepositoryStore — enregistrer', () => {
     await expect(repo.enregistrer(profil)).rejects.toThrow();
   });
 
-  it("lève si la Question d'une réponse n'existe pas dans le catalogue storage", async () => {
-    const profil = await repo.creerNouveau();
+  it("lève si la Question d'une réponse hydratée n'existe pas dans le catalogue storage", async () => {
+    const stock = store.profils.create({
+      dateCreation: new Date(),
+      ponderationImmediatete: 0,
+      ponderationLisibilite: 0,
+      ponderationEvolutivite: 0,
+      reponses: [],
+      besoinsExprimes: [],
+    });
     const questionOrpheline: DomainQuestion = {
       id: 'Q_ABSENTE',
+      cle: 'Q1',
       libelle: 'orpheline',
       type: 'CHOIX_UNIQUE',
-      options: [{ id: 'X', libelle: 'X' }],
+      options: [{ id: 'X', cle: 'Q1_SEUL', libelle: 'X' }],
+      conditionAffichage: { type: 'TOUJOURS' },
     };
-    profil.repondre(questionOrpheline, ['X']);
+    const profil = new Profil(
+      stock.id,
+      stock.dateCreation,
+      [questionOrpheline],
+      [{ id: 'r-orph', question: questionOrpheline, valeurs: ['X'] }],
+    );
     await expect(repo.enregistrer(profil)).rejects.toThrow();
   });
 

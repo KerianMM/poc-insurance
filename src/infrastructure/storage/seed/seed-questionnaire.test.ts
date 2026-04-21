@@ -126,7 +126,7 @@ describe('seedQuestionnaire — structure', () => {
 
   it('seede chaque OptionReponse avec un libellé non vide', () => {
     const store = createStore();
-    const catalogue = seedQuestionnaire(store);
+    seedQuestionnaire(store);
 
     for (const option of store.optionsReponse.list()) {
       expect(typeof option.libelle, `libellé de l'option ${option.id}`).toBe('string');
@@ -136,7 +136,7 @@ describe('seedQuestionnaire — structure', () => {
 });
 
 describe('seedQuestionnaire — conditionAffichage', () => {
-  it('laisse vides les conditions des questions toujours affichées', () => {
+  it('marque comme TOUJOURS les questions toujours affichées', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
 
@@ -144,43 +144,55 @@ describe('seedQuestionnaire — conditionAffichage', () => {
       'Q1', 'Q2', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q12', 'Q13',
     ];
     for (const cle of toujoursAffichees) {
-      expect(catalogue.questions.get(cle)!.conditionAffichage, `condition de ${cle}`).toBe('');
+      expect(catalogue.questions.get(cle)!.conditionAffichage, `condition de ${cle}`).toEqual({
+        type: 'TOUJOURS',
+      });
     }
   });
 
   it('conditionne Q3 à un foyer incluant un conjoint (couple ou famille)', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
-    expect(catalogue.questions.get('Q3')!.conditionAffichage).toBe(
-      'Q1 IN (Q1_CONJOINT, Q1_FAMILLE)',
-    );
+    expect(catalogue.questions.get('Q3')!.conditionAffichage).toEqual({
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q1',
+      optionsCles: ['Q1_CONJOINT', 'Q1_FAMILLE'],
+    });
   });
 
   it('conditionne Q4 à un foyer incluant des enfants', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
-    expect(catalogue.questions.get('Q4')!.conditionAffichage).toBe(
-      'Q1 IN (Q1_ENFANTS, Q1_FAMILLE)',
-    );
+    expect(catalogue.questions.get('Q4')!.conditionAffichage).toEqual({
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q1',
+      optionsCles: ['Q1_ENFANTS', 'Q1_FAMILLE'],
+    });
   });
 
   it('conditionne Q5.1, Q5.2 et Q5.3 au port de lunettes/lentilles', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
-    expect(catalogue.questions.get('Q5_1')!.conditionAffichage).toBe('Q5 = Q5_OUI');
-    expect(catalogue.questions.get('Q5_2')!.conditionAffichage).toBe('Q5 = Q5_OUI');
-    expect(catalogue.questions.get('Q5_3')!.conditionAffichage).toBe('Q5 = Q5_OUI');
+    const attendu = {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q5',
+      optionsCles: ['Q5_OUI'],
+    };
+    expect(catalogue.questions.get('Q5_1')!.conditionAffichage).toEqual(attendu);
+    expect(catalogue.questions.get('Q5_2')!.conditionAffichage).toEqual(attendu);
+    expect(catalogue.questions.get('Q5_3')!.conditionAffichage).toEqual(attendu);
   });
 
   it('conditionne Q10 et Q11 aux tranches 50 ans et plus', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
-    expect(catalogue.questions.get('Q10')!.conditionAffichage).toBe(
-      'Q2 IN (Q2_50_65, Q2_65_PLUS)',
-    );
-    expect(catalogue.questions.get('Q11')!.conditionAffichage).toBe(
-      'Q2 IN (Q2_50_65, Q2_65_PLUS)',
-    );
+    const attendu = {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q2',
+      optionsCles: ['Q2_50_65', 'Q2_65_PLUS'],
+    };
+    expect(catalogue.questions.get('Q10')!.conditionAffichage).toEqual(attendu);
+    expect(catalogue.questions.get('Q11')!.conditionAffichage).toEqual(attendu);
   });
 });
 

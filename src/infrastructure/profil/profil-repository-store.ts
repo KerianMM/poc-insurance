@@ -9,24 +9,15 @@ import type { Reponse as StockReponse } from '../storage/profil.ts';
 import type { OptionReponse as StockOption, Question as StockQuestion } from '../storage/questionnaire.ts';
 import type { Store } from '../storage/store.ts';
 
-/**
- * Adaptateur du port `ProfilRepository` branché sur le Store in-memory.
- *
- * Mapping partiel assumé :
- *  - charger : id, dateCreation, reponses (projection Question storage → domaine
- *    sans `conditionAffichage`). Ignore ponderations, besoinsExprimes, recommandation.
- *  - creerNouveau : crée un Profil storage avec pondérations à 0 et listes vides.
- *  - enregistrer : upsert (par question.id) des reponses ; laisse intacts les
- *    champs non gérés par ce contexte.
- */
 export class ProfilRepositoryStore implements ProfilRepository {
   constructor(private readonly store: Store) {}
 
   async charger(id: string): Promise<Profil | null> {
     const stock = this.store.profils.read(id);
     if (stock === undefined) return null;
+    const questions = this.catalogueQuestions();
     const reponses = stock.reponses.map(projectReponse);
-    return new Profil(stock.id, stock.dateCreation, reponses);
+    return new Profil(stock.id, stock.dateCreation, questions, reponses);
   }
 
   async creerNouveau(): Promise<Profil> {
@@ -38,7 +29,8 @@ export class ProfilRepositoryStore implements ProfilRepository {
       reponses: [],
       besoinsExprimes: [],
     });
-    return new Profil(stock.id, stock.dateCreation, []);
+    const questions = this.catalogueQuestions();
+    return new Profil(stock.id, stock.dateCreation, questions, []);
   }
 
   async enregistrer(profil: Profil): Promise<void> {
@@ -69,6 +61,10 @@ export class ProfilRepositoryStore implements ProfilRepository {
       }
     }
   }
+
+  private catalogueQuestions(): DomainQuestion[] {
+    return this.store.questions.list().map(projectQuestion);
+  }
 }
 
 function projectReponse(stock: StockReponse): DomainReponse {
@@ -82,12 +78,14 @@ function projectReponse(stock: StockReponse): DomainReponse {
 function projectQuestion(stock: StockQuestion): DomainQuestion {
   return {
     id: stock.id,
+    cle: stock.cle,
     libelle: stock.libelle,
     type: stock.type,
     options: stock.options.map(projectOption),
+    conditionAffichage: stock.conditionAffichage,
   };
 }
 
 function projectOption(stock: StockOption): DomainOptionReponse {
-  return { id: stock.id, libelle: stock.libelle };
+  return { id: stock.id, cle: stock.cle, libelle: stock.libelle };
 }

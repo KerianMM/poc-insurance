@@ -4,54 +4,63 @@ import type { Question } from './question';
 import type { Reponse } from './reponse';
 
 // ============================================================================
-// Fixtures synthétiques — ne reflètent aucun cas métier, servent uniquement
-// à instancier des entités valides pour exercer l'API de Profil.
+// Fixtures synthétiques
 // ============================================================================
 
 const QU: Question = {
   id: 'QU',
+  cle: 'Q1',
   libelle: 'Question choix unique',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'A', libelle: 'A' },
-    { id: 'B', libelle: 'B' },
+    { id: 'A', cle: 'Q1_SEUL', libelle: 'A' },
+    { id: 'B', cle: 'Q1_CONJOINT', libelle: 'B' },
   ],
+  conditionAffichage: { type: 'TOUJOURS' },
 };
 
 const QU2: Question = {
   id: 'QU2',
+  cle: 'Q2',
   libelle: 'Autre question choix unique',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'X', libelle: 'X' },
-    { id: 'Y', libelle: 'Y' },
+    { id: 'X', cle: 'Q2_MOINS_30', libelle: 'X' },
+    { id: 'Y', cle: 'Q2_30_50', libelle: 'Y' },
   ],
+  conditionAffichage: { type: 'TOUJOURS' },
 };
 
 const QM: Question = {
   id: 'QM',
+  cle: 'Q6',
   libelle: 'Question choix multiple',
   type: 'CHOIX_MULTIPLE',
   options: [
-    { id: 'P', libelle: 'P' },
-    { id: 'Q', libelle: 'Q' },
-    { id: 'R', libelle: 'R' },
+    { id: 'P', cle: 'Q6_PROTHESE', libelle: 'P' },
+    { id: 'Q', cle: 'Q6_IMPLANT', libelle: 'Q' },
+    { id: 'R', cle: 'Q6_ORTHODONTIE', libelle: 'R' },
   ],
+  conditionAffichage: { type: 'TOUJOURS' },
 };
 
 const QR: Question = {
   id: 'QR',
+  cle: 'Q13',
   libelle: 'Question répartition',
   type: 'REPARTITION_POINTS',
   options: [
-    { id: 'AXE1', libelle: 'Axe 1' },
-    { id: 'AXE2', libelle: 'Axe 2' },
-    { id: 'AXE3', libelle: 'Axe 3' },
+    { id: 'AXE1', cle: 'Q13_IMMEDIATETE', libelle: 'Axe 1' },
+    { id: 'AXE2', cle: 'Q13_LISIBILITE', libelle: 'Axe 2' },
+    { id: 'AXE3', cle: 'Q13_EVOLUTIVITE', libelle: 'Axe 3' },
   ],
+  conditionAffichage: { type: 'TOUJOURS' },
 };
 
+const CATALOGUE: readonly Question[] = [QU, QU2, QM, QR];
+
 function profilVide(): Profil {
-  return new Profil('p1', new Date('2026-04-21'), []);
+  return new Profil('p1', new Date('2026-04-21'), CATALOGUE, []);
 }
 
 function reponseFigee(id: string, question: Question, valeurs: string[]): Reponse {
@@ -64,19 +73,19 @@ function reponseFigee(id: string, question: Question, valeurs: string[]): Repons
 
 describe('Profil — constructor', () => {
   it("expose l'id fourni", () => {
-    const p = new Profil('p-42', new Date(), []);
+    const p = new Profil('p-42', new Date(), CATALOGUE, []);
     expect(p.id).toBe('p-42');
   });
 
   it('expose la dateCreation fournie', () => {
     const date = new Date('2026-04-21T10:00:00Z');
-    const p = new Profil('p1', date, []);
+    const p = new Profil('p1', date, CATALOGUE, []);
     expect(p.dateCreation).toBe(date);
   });
 
   it('accepte une liste de réponses initiale (hydratation)', () => {
     const reponses = [reponseFigee('r1', QU, ['A'])];
-    const p = new Profil('p1', new Date(), reponses);
+    const p = new Profil('p1', new Date(), CATALOGUE, reponses);
     expect(p.toutesLesReponses()).toHaveLength(1);
   });
 });
@@ -91,7 +100,7 @@ describe('Profil — reponseA', () => {
   });
 
   it('renvoie la Reponse quand elle existe', () => {
-    const p = new Profil('p1', new Date(), [reponseFigee('r1', QU, ['A'])]);
+    const p = new Profil('p1', new Date(), CATALOGUE, [reponseFigee('r1', QU, ['A'])]);
     const r = p.reponseA('QU');
     expect(r).toBeDefined();
     expect(r!.question).toBe(QU);
@@ -126,6 +135,68 @@ describe('Profil — toutesLesReponses', () => {
 });
 
 // ============================================================================
+// peutRepondre — fixtures
+// ============================================================================
+
+const Q1_PARENT: Question = {
+  id: 'q1-id',
+  cle: 'Q1',
+  libelle: 'Bénéficiaires',
+  type: 'CHOIX_UNIQUE',
+  options: [
+    { id: 'opt-seul', cle: 'Q1_SEUL', libelle: 'Seul' },
+    { id: 'opt-conjoint', cle: 'Q1_CONJOINT', libelle: 'Conjoint' },
+    { id: 'opt-famille', cle: 'Q1_FAMILLE', libelle: 'Famille' },
+  ],
+  conditionAffichage: { type: 'TOUJOURS' },
+};
+
+const Q3_ENFANT: Question = {
+  id: 'q3-id',
+  cle: 'Q3',
+  libelle: 'Projet parental',
+  type: 'CHOIX_UNIQUE',
+  options: [
+    { id: 'opt-oui', cle: 'Q3_OUI', libelle: 'Oui' },
+    { id: 'opt-non', cle: 'Q3_NON', libelle: 'Non' },
+  ],
+  conditionAffichage: {
+    type: 'REPONSE_PARMI',
+    questionCle: 'Q1',
+    optionsCles: ['Q1_CONJOINT', 'Q1_FAMILLE'],
+  },
+};
+
+const Q6_MULTI: Question = {
+  id: 'q6-id',
+  cle: 'Q6',
+  libelle: 'Dentaire',
+  type: 'CHOIX_MULTIPLE',
+  options: [
+    { id: 'opt-aucun', cle: 'Q6_AUCUN', libelle: 'Aucun' },
+    { id: 'opt-prothese', cle: 'Q6_PROTHESE', libelle: 'Prothèse' },
+    { id: 'opt-implant', cle: 'Q6_IMPLANT', libelle: 'Implant' },
+  ],
+  conditionAffichage: { type: 'TOUJOURS' },
+};
+
+const Q10_DEP_MULTI: Question = {
+  id: 'q10-id',
+  cle: 'Q10',
+  libelle: 'Dépendante de Q6',
+  type: 'CHOIX_UNIQUE',
+  options: [
+    { id: 'opt-o', cle: 'Q10_OUI', libelle: 'Oui' },
+    { id: 'opt-n', cle: 'Q10_NON', libelle: 'Non' },
+  ],
+  conditionAffichage: {
+    type: 'REPONSE_PARMI',
+    questionCle: 'Q6',
+    optionsCles: ['Q6_PROTHESE', 'Q6_IMPLANT'],
+  },
+};
+
+// ============================================================================
 // peutRepondre
 // ============================================================================
 
@@ -133,6 +204,77 @@ describe('Profil — peutRepondre', () => {
   it('renvoie un booléen', () => {
     const p = profilVide();
     expect(typeof p.peutRepondre(QU)).toBe('boolean');
+  });
+
+  it('renvoie true quand conditionAffichage est TOUJOURS', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT], []);
+    expect(p.peutRepondre(Q1_PARENT)).toBe(true);
+  });
+
+  describe('REPONSE_PARMI (CHOIX_UNIQUE dépendance)', () => {
+    it("renvoie false si la question dépendance n'a pas encore été répondue", () => {
+      const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+      expect(p.peutRepondre(Q3_ENFANT)).toBe(false);
+    });
+
+    it('renvoie true si la réponse à la dépendance correspond à une option acceptée', () => {
+      const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+      p.repondre(Q1_PARENT, ['opt-conjoint']);
+      expect(p.peutRepondre(Q3_ENFANT)).toBe(true);
+    });
+
+    it('renvoie false si la réponse à la dépendance est hors des options acceptées', () => {
+      const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+      p.repondre(Q1_PARENT, ['opt-seul']);
+      expect(p.peutRepondre(Q3_ENFANT)).toBe(false);
+    });
+  });
+
+  describe('REPONSE_PARMI (CHOIX_MULTIPLE dépendance)', () => {
+    it("renvoie true si au moins une valeur du choix multiple est acceptée", () => {
+      const p = new Profil('p', new Date(), [Q6_MULTI, Q10_DEP_MULTI], []);
+      p.repondre(Q6_MULTI, ['opt-aucun', 'opt-prothese']);
+      expect(p.peutRepondre(Q10_DEP_MULTI)).toBe(true);
+    });
+
+    it("renvoie false si aucune valeur du choix multiple n'est acceptée", () => {
+      const p = new Profil('p', new Date(), [Q6_MULTI, Q10_DEP_MULTI], []);
+      p.repondre(Q6_MULTI, ['opt-aucun']);
+      expect(p.peutRepondre(Q10_DEP_MULTI)).toBe(false);
+    });
+  });
+
+  it("lève si la question ne fait pas partie du catalogue injecté", () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT], []);
+    expect(() => p.peutRepondre(Q3_ENFANT)).toThrow();
+  });
+
+  it("résout la dépendance par cle et la réponse par question.id, indépendamment de leur position", () => {
+    const QDummy: Question = {
+      id: 'qdummy-id',
+      cle: 'Q7',
+      libelle: 'Dummy placée avant la dépendance',
+      type: 'CHOIX_UNIQUE',
+      options: [{ id: 'd1', cle: 'Q7_ESSENTIEL', libelle: 'D1' }],
+      conditionAffichage: { type: 'TOUJOURS' },
+    };
+    const p = new Profil('p', new Date(), [QDummy, Q1_PARENT, Q3_ENFANT], []);
+    p.repondre(QDummy, ['d1']);
+    p.repondre(Q1_PARENT, ['opt-conjoint']);
+    expect(p.peutRepondre(Q3_ENFANT)).toBe(true);
+  });
+
+  it("renvoie false si aucune valeur de la réponse ne correspond à une option de la dépendance", () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+    p.repondre(Q1_PARENT, ['id-inconnu']);
+    expect(p.peutRepondre(Q3_ENFANT)).toBe(false);
+  });
+});
+
+describe('Profil — repondre (accessibilité)', () => {
+  it("rejette une question dont peutRepondre est false", () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+    expect(() => p.repondre(Q3_ENFANT, ['opt-oui'])).toThrow();
   });
 });
 
@@ -209,6 +351,11 @@ describe('Profil — repondre (REPARTITION_POINTS)', () => {
     const p2 = profilVide();
     expect(() => p1.repondre(QR, ['2.5', '1.5', '1'])).toThrow();
     expect(() => p2.repondre(QR, ['abc', '2', '3'])).toThrow();
+  });
+
+  it('rejette une valeur décimale même si parseInt donne une somme valide', () => {
+    const p = profilVide();
+    expect(() => p.repondre(QR, ['2.5', '2', '1'])).toThrow();
   });
 });
 

@@ -1,26 +1,12 @@
-import type { CleOption, CleQuestion } from '../../../domain/profil/question.ts';
+import type {
+  CleOption,
+  CleQuestion,
+  ConditionAffichage,
+} from '../../../domain/profil/question.ts';
 import type { TypeQuestion } from '../enums.ts';
 import type { CatalogueQuestionnaire, OptionReponse, Question } from '../questionnaire.ts';
 import type { Store } from '../store.ts';
 
-/**
- * Seed idempotent du questionnaire Q1–Q13 dans `store.questions` et
- * `store.optionsReponse`.
- *
- * Produit 16 Question (les 13 questions racines + Q5.1 / Q5.2 / Q5.3) et
- * leurs 45 OptionReponse. Les `conditionAffichage` sont formulés en
- * expressions positives référençant `CleQuestion` et `CleOption` (ex :
- * "Q1 IN (Q1_CONJOINT, Q1_FAMILLE)", "Q5 = Q5_OUI"). Chaîne vide si la
- * question est toujours affichée.
- *
- * Types : Q13 est REPARTITION_POINTS (répartir 5 points entre 3 axes),
- * Q6 est CHOIX_MULTIPLE (cocher plusieurs postes dentaires, ou Q6_AUCUN),
- * les 14 autres sont CHOIX_UNIQUE.
- *
- * Idempotence : une question déjà présente (match sur `libelle`) est
- * réutilisée plutôt que recréée ; de même pour les options (match sur
- * `libelle`).
- */
 const LIBELLE_OPTION: Record<CleOption, string> = {
   Q1_SEUL: 'Moi seul',
   Q1_CONJOINT: 'Moi + conjoint(e)',
@@ -72,106 +58,136 @@ const LIBELLE_OPTION: Record<CleOption, string> = {
 interface DefinitionQuestion {
   libelle: string;
   type: TypeQuestion;
-  conditionAffichage: string;
+  conditionAffichage: ConditionAffichage;
   options: CleOption[];
 }
+
+const TOUJOURS: ConditionAffichage = { type: 'TOUJOURS' };
 
 const DEFINITION_QUESTION: Record<CleQuestion, DefinitionQuestion> = {
   Q1: {
     libelle: 'Qui voulez-vous couvrir ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q1_SEUL', 'Q1_CONJOINT', 'Q1_ENFANTS', 'Q1_FAMILLE'],
   },
   Q2: {
     libelle: "Votre tranche d'âge ?",
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q2_MOINS_30', 'Q2_30_50', 'Q2_50_65', 'Q2_65_PLUS'],
   },
   Q3: {
     libelle: 'Un enfant dans les 2 prochaines années ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: 'Q1 IN (Q1_CONJOINT, Q1_FAMILLE)',
+    conditionAffichage: {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q1',
+      optionsCles: ['Q1_CONJOINT', 'Q1_FAMILLE'],
+    },
     options: ['Q3_OUI', 'Q3_NON'],
   },
   Q4: {
     libelle: 'Un enfant a moins de 16 ans ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: 'Q1 IN (Q1_ENFANTS, Q1_FAMILLE)',
+    conditionAffichage: {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q1',
+      optionsCles: ['Q1_ENFANTS', 'Q1_FAMILLE'],
+    },
     options: ['Q4_OUI', 'Q4_NON'],
   },
   Q5: {
     libelle: 'Portez-vous des lunettes ou des lentilles ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q5_OUI', 'Q5_NON'],
   },
   Q5_1: {
     libelle: 'Verres progressifs ou forte correction ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: 'Q5 = Q5_OUI',
+    conditionAffichage: {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q5',
+      optionsCles: ['Q5_OUI'],
+    },
     options: ['Q5_1_OUI', 'Q5_1_NON'],
   },
   Q5_2: {
     libelle: 'Lentilles au quotidien ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: 'Q5 = Q5_OUI',
+    conditionAffichage: {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q5',
+      optionsCles: ['Q5_OUI'],
+    },
     options: ['Q5_2_OUI', 'Q5_2_NON'],
   },
   Q5_3: {
     libelle: 'Opération des yeux envisagée ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: 'Q5 = Q5_OUI',
+    conditionAffichage: {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q5',
+      optionsCles: ['Q5_OUI'],
+    },
     options: ['Q5_3_OUI', 'Q5_3_NON'],
   },
   Q6: {
     libelle: 'Soins dentaires importants prévus ?',
     type: 'CHOIX_MULTIPLE',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q6_AUCUN', 'Q6_PROTHESE', 'Q6_IMPLANT', 'Q6_ORTHODONTIE', 'Q6_INCERTAIN'],
   },
   Q7: {
     libelle: "En cas d'hospitalisation, vous préférez :",
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q7_ESSENTIEL', 'Q7_CHAMBRE_SEULE', 'Q7_CONFORT_MAX'],
   },
   Q8: {
     libelle: 'Consultez-vous des spécialistes (dermato, gynéco, ophtalmo…) ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q8_JAMAIS', 'Q8_PARFOIS', 'Q8_REGULIEREMENT'],
   },
   Q9: {
     libelle: 'Ostéopathe, psychologue, acupuncteur… vous y allez ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q9_JAMAIS', 'Q9_OCCASIONNEL', 'Q9_REGULIER'],
   },
   Q10: {
     libelle: 'Appareil auditif, actuel ou à prévoir ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: 'Q2 IN (Q2_50_65, Q2_65_PLUS)',
+    conditionAffichage: {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q2',
+      optionsCles: ['Q2_50_65', 'Q2_65_PLUS'],
+    },
     options: ['Q10_OUI', 'Q10_NON'],
   },
   Q11: {
     libelle: 'Cure thermale prescrite ou envisagée ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: 'Q2 IN (Q2_50_65, Q2_65_PLUS)',
+    conditionAffichage: {
+      type: 'REPONSE_PARMI',
+      questionCle: 'Q2',
+      optionsCles: ['Q2_50_65', 'Q2_65_PLUS'],
+    },
     options: ['Q11_OUI', 'Q11_NON'],
   },
   Q12: {
     libelle: 'Une situation particulière à signaler ?',
     type: 'CHOIX_UNIQUE',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q12_AUCUNE', 'Q12_GROSSESSE', 'Q12_ONCOLOGIE', 'Q12_APPAREILLAGE'],
   },
   Q13: {
     libelle:
       'Répartissez 5 points entre ces trois aspects selon ce qui compte le plus pour vous',
     type: 'REPARTITION_POINTS',
-    conditionAffichage: '',
+    conditionAffichage: TOUJOURS,
     options: ['Q13_IMMEDIATETE', 'Q13_LISIBILITE', 'Q13_EVOLUTIVITE'],
   },
 };
@@ -188,8 +204,7 @@ export function seedQuestionnaire(store: Store): CatalogueQuestionnaire {
     const existante = existantParLibelle.get(definition.libelle);
 
     if (existante !== undefined) {
-      // La question est déjà seedée : on réassocie ses options existantes
-      // aux CleOption, en s'appuyant sur l'ordre d'insertion stable.
+      // Réassociation CleOption → OptionReponse existante via l'ordre d'insertion stable.
       definition.options.forEach((cleOption, index) => {
         options.set(cleOption, existante.options[index]!);
       });
@@ -198,12 +213,16 @@ export function seedQuestionnaire(store: Store): CatalogueQuestionnaire {
     }
 
     const optionsDeLaQuestion: OptionReponse[] = definition.options.map((cleOption) => {
-      const option = store.optionsReponse.create({ libelle: LIBELLE_OPTION[cleOption] });
+      const option = store.optionsReponse.create({
+        cle: cleOption,
+        libelle: LIBELLE_OPTION[cleOption],
+      });
       options.set(cleOption, option);
       return option;
     });
 
     const question = store.questions.create({
+      cle: cleQuestion,
       libelle: definition.libelle,
       type: definition.type,
       conditionAffichage: definition.conditionAffichage,

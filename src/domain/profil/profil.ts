@@ -1,37 +1,21 @@
 import type { Question } from './question';
 import type { Reponse } from './reponse';
 
-/**
- * Root aggregate du contexte "Édition de profil". Matérialise le recueil
- * progressif des réponses d'un utilisateur au questionnaire Q1–Q13.
- *
- * Responsabilités :
- *  - conserver les réponses de l'utilisateur ;
- *  - savoir quelles questions restent accessibles dans l'état courant
- *    (règles de branchage Q1–Q13) ;
- *  - garantir que toute écriture respecte ces règles et la forme attendue.
- *
- * Hors périmètre (autres contextes) :
- *  - interprétation en besoins exprimés (matching) ;
- *  - pondérations Q13 dérivées (matching) ;
- *  - recommandation et évaluations d'offres (matching).
- *
- * Invariants protégés par l'aggregate :
- *  (I1) `reponses` ne contient pas deux Reponse pour la même Question.
- *  (I2) Toute Reponse présente satisfait `peutRepondre(question)` à l'instant
- *       de son enregistrement (les réponses tierces ayant pu l'invalider
- *       ultérieurement ne sont pas rejouées — la validation est ponctuelle).
- *  (I3) `reponse.valeurs` respecte la forme imposée par `reponse.question.type`
- *       (voir `Reponse`).
- */
 export class Profil {
   readonly id: string;
   readonly dateCreation: Date;
+  private readonly _questions: readonly Question[];
   private readonly _reponses: Reponse[];
 
-  constructor(id: string, dateCreation: Date, reponses: Reponse[]) {
+  constructor(
+    id: string,
+    dateCreation: Date,
+    questions: readonly Question[],
+    reponses: Reponse[],
+  ) {
     this.id = id;
     this.dateCreation = dateCreation;
+    this._questions = questions;
     this._reponses = [...reponses];
   }
 
@@ -43,8 +27,27 @@ export class Profil {
     return [...this._reponses];
   }
 
-  peutRepondre(_question: Question): boolean {
-    return true;
+  peutRepondre(question: Question): boolean {
+    const dansCatalogue = this._questions.some((q) => q.id === question.id);
+    if (!dansCatalogue) {
+      throw new Error(
+        `Question "${question.cle}" absente du catalogue du profil`,
+      );
+    }
+    const condition = question.conditionAffichage;
+    if (condition.type === 'TOUJOURS') return true;
+    const dependance = this._questions.find(
+      (q) => q.cle === condition.questionCle,
+    );
+    if (dependance === undefined) return false;
+    const reponseDependance = this._reponses.find(
+      (r) => r.question.id === dependance.id,
+    );
+    if (reponseDependance === undefined) return false;
+    return reponseDependance.valeurs.some((valeur) => {
+      const option = dependance.options.find((o) => o.id === valeur);
+      return option !== undefined && condition.optionsCles.includes(option.cle);
+    });
   }
 
   repondre(question: Question, valeurs: string[]): void {

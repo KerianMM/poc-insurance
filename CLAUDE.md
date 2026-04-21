@@ -24,6 +24,7 @@ Ce n'est qu'une fois l'attendu confirmé que démarre le flux **Contrats → Tes
 - **Architecture hexagonale** — séparation stricte domaine / ports / adaptateurs. Le domaine ne connaît ni la base de données, ni le framework web, ni le format des PDFs.
 - **DDD** — le vocabulaire du code reflète celui de CONCEPTION.md. Pas de renommage "technique" qui dilue le langage métier. Toute interaction avec le modèle passe par le **Root Aggregate** du contexte concerné ; pas d'accès direct aux entités internes.
 - **TDD** — un test rouge avant chaque ligne d'implémentation. Les tests expriment le comportement attendu, pas la mécanique interne.
+- **Code auto-documenté** — pas de JSDoc ni de commentaires narratifs. Le nommage, le typage et la structure portent l'intention. Un commentaire ne se justifie que pour ce qui n'est pas exprimable en code (invariant subtil, contournement daté).
 
 ## Flux de développement
 
