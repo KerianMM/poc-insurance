@@ -454,3 +454,80 @@ Initialiser un projet 100% client a partir de `CONCEPTION.md` et implementer les
 - Livrables : projet initialise + 5 fichiers de types (enums, questionnaire, offre, profil, recommandation) + `store.ts` + `store.test.ts`
 
 **Statut** : Fait
+
+### Alignement modele, systeme agentique de generation et seed APICIL Equilibre
+
+**Demande**
+
+Verifier la referencabilite des offres `results/*.md` dans le modele `CONCEPTION.md`, construire un systeme agentique pour generer les donnees de catalogue depuis les analyses d'offres, puis produire le seed APICIL Equilibre. L'utilisateur a ensuite demande une critique honnete du systeme agentique pour en extraire des regles de comportement.
+
+**Reponse**
+
+Plusieurs frictions identifiees sur `CONCEPTION.md` et corrigees :
+
+- Regle "une seule Garantie par Composant × Besoin" relachee en "au moins une Garantie" (OPTAM/non OPTAM, paniers dentaires, plafond 1ere/2e annee, maternite multi-garanties)
+- Cardinalite `Besoin "1" --> "*" Garantie` passee a `"0..1" --> "*"` pour autoriser les garanties socle sans Besoin rattache
+- Note enrichie sur le rattachement optionnel du Besoin pour le socle (pharmacie, biologie, transport, paramedicaux)
+
+Systeme de generation mis en place sous `.claude/skills/` apres rejet des patterns command+agent :
+
+- `generateur-offre` (scaffold + caracteristiques globales + manifeste)
+- `generateur-composant` (un Composant par niveau + ses Garanties)
+- `generateur-configuration` (ajoute apres coup)
+- `reviseur-modele` (validation des invariants)
+- `generer-offre` (orchestrateur)
+
+Prerequis code cree dans `src/infrastructure/storage/catalogue-besoins.ts` : type `CleBesoin` (union stricte), `BesoinCatalogue = Map<CleBesoin, Besoin>`, `seedBesoinCatalogue(store)` idempotent. Catalogue passe de 19 a 20 ids apres ajout de `PARODONTOLOGIE`.
+
+Pivot conceptuel majeur apres generation de 12 Composants + 303 Garanties + 1 Offre : la semantique d'`Offre` bascule de "gamme commerciale" vers "configuration souscriptible" (ex: "APICIL Equilibre E3 + Pack Jeunes PC2"). Les 4 skills et `seed-apicil-equilibre.ts` sont refactores en consequence.
+
+Resultat final du seed APICIL :
+
+- 5 CaracteristiqueStructurelle globales partagees par reference
+- 12 Composants (6 BASE E1-E6, 6 RENFORT PackJeunes/Seniors PC1-PC3) indexes dans un `Record<string, Composant>`
+- 96 Offres (6 × 4 × 4 configurations souscriptibles) generees par boucle triple avec tuples `as const`
+- Environ 303 Garanties, 17 ids Besoin sollicites sur 20
+- Typecheck TS OK, tous les invariants reviseur verifies
+
+Corrections complementaires : ajout de `PARODONTOLOGIE` au catalogue (rattachement auparavant flou a `PROTHESE_DENTAIRE`), split du Grand Appareillage en 2 garanties distinctes (unite `% BR - SS` + unite `€/an`) au lieu d'une unite composite.
+
+Critique du systeme agentique en fin d'echange : over-engineering systematique (options A/B/C au lieu d'une recommandation directe), clarification conceptuelle tardive des entites, lenteur a diagnostiquer les blocages sub-agent (6 tentatives avortees avant pivot vers agent principal), relapsations vers defaults generiques malgre les memoires.
+
+**Statut** : Fait
+
+### Execution du pipeline `/generer-offre apicil` et corrections
+
+**Demande**
+
+Lancer le pipeline `/generer-offre apicil`, corriger les regressions detectees et nettoyer les subtilites client-facing qui contenaient des references internes.
+
+**Reponse**
+
+- Pipeline execute sur `apicil-equilibre.md` + packs Jeunes/Seniors, production de `src/infrastructure/storage/seed-apicil-equilibre.ts` (12 Composants, 42 Offres)
+- 4 regressions corrigees vs. version precedente : caracteristique `complexite_structurelle` retablie, Grand appareillage re-splitte, accent sur "Equilibre", separation conditions/subtilite
+- Skill `generateur-composant` enrichi d'une "Regle cardinale" interdisant les patterns internes ("E1", "E4", "saut E3→E4", "niveau maximum") dans les `subtilite` ; environ 100 subtilites du seed nettoyees via `replace_all`
+- Analyse des zones d'ombre residuelles dans les 5 skills : 10 points identifies, top 3 = regles de combinaison des renforts, unites composites, controle du contenu client-facing par le reviseur
+- Nouvelle memory durable : toute decision d'interpretation ou d'arbitrage doit etre validee avant edition
+- Plan de modification du `reviseur-modele` (ajout d'un check client-facing des subtilites) presente, en attente de confirmation
+
+**Statut** : Fait
+
+### Generation APRIL, audit croise et refacto de deduplication des deux seeds
+
+**Demande**
+
+Lancer `/generer-offre april`, auditer les deux seeds produits, corriger les faiblesses retenues et appliquer une refacto de deduplication sur APRIL puis APICIL.
+
+**Reponse**
+
+- Pipeline `/generer-offre april` execute sur `april-flexi-sante.md` + renforts Confort/Senior : 12 composants BASE (HSC N1-N6 + ODA N1-N6), 4 RENFORT (Confort N1/N2 + Senior N1/N2), 147 Offres, revision PASS, livrable `seed-april-flexi-sante.ts` avec 224 garanties
+- Audit des deux seeds : 17 faiblesses classees, 2 bloquantes (unites `% BR` vs `% BR - SS` divergentes entre APICIL et APRIL, Besoin `MATERNITE` non rattache cote APRIL) + 2 fortes (rattachement unique a `GRAND_APPAREILLAGE`, pas de tests automatises)
+- Correction 1.4 appliquee : 6 garanties `garantieFraisSejourHospiHscN*` rattachees a `MATERNITE`, condition precisant que seule l'hospitalisation est couverte (pas les forfaits naissance)
+- Pattern retenu pour garanties multi-Besoins : splitter en N Garanties partageant unite/montant avec fongibilite dans les conditions (deja en place sur Senior dentaire) ; alternative migration `Garantie.besoins: Besoin[]` evoquee mais reportee
+- Analyse doublons : APICIL -108 garanties potentielles (-36 %), APRIL -99 (-44 %), causees par la repetition a l'identique des garanties socle et uniformes sur chaque niveau
+- Refacto APRIL : garanties partagees declarees en tete (11 HSC + 8 ODA invariantes + 4 partielles), nommage value-centric (ex. `garantieChambreParticuliereHospi30`) ; 224 → 121 garanties (-46 %), 2346 → 1492 lignes (-36 %), tsc PASS, 147 Offres identiques
+- Refacto APICIL via script Node (extraction, dedup par tuple, categorisation invariant/partiel/unique/pack, noms deterministes poste + valeur slugifiee) ; 303 → 195 garanties (-36 %), 2545 → 1890 lignes (-26 %), tsc PASS, 42 Offres identiques
+- Cumul : 527 → 316 garanties (-40 %), 4891 → 3382 lignes (-31 %)
+- Patterns reutilisables releves : splitter multi-Besoins, nommage poste + valeur pour constantes partagees, script Node pour refactos de dedoublonnage
+
+**Statut** : Fait
