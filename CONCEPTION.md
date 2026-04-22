@@ -160,7 +160,7 @@ Chaque besoin correspond à un poste de couverture évaluable. La règle : **au 
 | Optique | LENTILLES | Lentilles de contact | Q5.2 |
 | Optique | CHIRURGIE_REFRACTIVE | Chirurgie réfractive | Q5.3 |
 | Optique | OPTIQUE_ENFANT | Renouvellement optique enfant | Q4 |
-| Dentaire | PROTHESE_DENTAIRE | Prothèse dentaire | Q6 |
+| Dentaire | PROTHESE_DENTAIRE | Prothèse dentaire | Q6, Q6.1 |
 | Dentaire | IMPLANT_DENTAIRE | Implant dentaire | Q6 |
 | Dentaire | ORTHODONTIE | Orthodontie | Q4, Q6 |
 | Dentaire | PARODONTOLOGIE | Parodontologie hors Sécurité sociale | Q6 |
@@ -172,7 +172,7 @@ Chaque besoin correspond à un poste de couverture évaluable. La règle : **au 
 | Cure | CURE_THERMALE | Cure thermale | Q11 |
 | Parentalité | MATERNITE | Maternité | Q3, Q12 |
 | Parentalité | CONTRACEPTION_HORS_SS | Contraception hors Sécurité sociale | Q3 |
-| Parentalité | FIV | Fécondation in vitro | Q3 |
+| Parentalité | FIV | Fécondation in vitro | — *(non exprimé par le matching, présent au catalogue pour rattacher les Garantie ; valorisé comme plus à la présentation d'offre)* |
 | Parentalité | ALLOCATION_NAISSANCE | Allocation naissance | Q3 |
 | Situation | POST_CANCER | Post-traitement oncologique | Q12 |
 | Situation | GRAND_APPAREILLAGE | Grand appareillage | Q12 |

@@ -644,3 +644,41 @@ Nettoyage JSDoc applique aux fichiers modifies dans la session (`question.ts`, `
 Etat final : 187 tests verts, typecheck vert, score mutation 90.63 % sur `profil.ts`.
 
 **Statut** : Fait
+
+### Mise en place du contexte bounded "Matching — expression des besoins"
+
+**Demande**
+
+Implementer la premiere brique du moteur de matching selon DDD + hexagonal + TDD : transformer les reponses du questionnaire en besoins exprimes.
+
+**Reponse**
+
+Decisions structurantes posees en amont :
+
+- Un seul bounded context `Matching` couvrant expression des besoins + 1re offre + 2e offre (meme langage ubiquitaire, la 2e offre n'est pas un algo distinct mais un scoring sous contrainte narrative)
+- `BesoinExprime` rattache au contexte Matching (pas au domaine Profil) car sa creation suppose le catalogue Besoin
+- Root Aggregate = `Recommandation`
+
+Livrables :
+
+- Contrats : `BesoinId`, `BesoinExprime`, port `RegleExpressionBesoin`, service `ExpressionBesoinsService`
+- Cycle TDD complet (Contrats → Tests → Implementations + Stryker) sur le service orchestrateur puis `RegleOptique`
+- 18 regles supplementaires ecrites en autonomie (regle "confirmer chaque decision" levee ponctuellement pour ce workflow repetitif) — 19 regles au total, une par `BesoinId`
+- Helpers `trouverReponse` / `contientOption` factorises dans `reponse-utils.ts`
+- Factory `matching-setup.ts` exposant `creerCatalogueRegles()` et `creerExpressionBesoinsService()` comme point d'entree du contexte
+
+Decisions produit prises a froid :
+
+- `PARODONTOLOGIE` : ajout d'une option `Q6_PARODONTOLOGIE` (Q6 en CHOIX_MULTIPLE)
+- `PROTHESE_DENTAIRE` + horizon court-terme : sous-question `Q6_1` « Envisagez-vous une prothese dans les 12 prochains mois ? » conditionnelle a `Q6_PROTHESE`, pour porter le flag `eventuel=true` attendu par le veto
+- `FIV` : retire du matching (pas exprime comme besoin), conserve dans `catalogue-besoins.ts` pour rattachement Garantie et valorisation "plus" a la presentation d'offre
+- Survivant Stryker `?.` defensif dans `reponse-utils.ts` laisse tel quel (decision consciente)
+
+Etat final :
+
+- 19 regles a 100 % de mutation score
+- Score global du perimetre matching : 99.51 % (2 survivants categorie B justifies)
+- 233/233 tests verts, typecheck propre
+- `FEATURE.md` et `CONCEPTION.md` mis a jour (Q6 + Q6.1 + note FIV)
+
+**Statut** : Fait

@@ -220,7 +220,15 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
   - Couronne / bridge / prothèse → active prothèses + signalement carence 1ère année
   - Implant → active forfait implantologie
   - Appareil dentaire → active orthodontie
+  - Soins de parodontologie (hors Sécurité sociale) → active forfait parodontologie
   - Je ne sais pas encore → niveau dentaire "confort" par défaut
+
+### Q6.1 — Horizon prothèse *(si prothèse cochée à Q6)*
+
+> Envisagez-vous une prothèse dans les 12 prochains mois ?
+
+- Oui → flag court-terme : déclencheur potentiel de veto sur carence 1ère année
+- Non
 
 ### Q7 — Hospitalisation
 

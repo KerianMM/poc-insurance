@@ -1,0 +1,31 @@
+import type { Reponse } from '../profil/reponse';
+import type { BesoinExprime } from './besoin-exprime';
+import type { RegleExpressionBesoin } from './regle-expression-besoin';
+import { contientOption, trouverReponse } from './reponse-utils';
+
+/**
+ * Règle d'expression du Besoin GRAND_APPAREILLAGE à partir de Q12.
+ *
+ * Invariants de sortie (quand non-null) :
+ *  - besoinId === 'GRAND_APPAREILLAGE'
+ *  - eventuel === true (appareillage médical lourd est un déclencheur
+ *    de veto court-terme, cf. FEATURE.md)
+ *  - questionOrigine strictement égal à ['Q12']
+ *  - contexte === 'actif'
+ *
+ * Retourne null si Q12 absente ou Q12 ≠ Q12_APPAREILLAGE.
+ */
+export class RegleGrandAppareillage implements RegleExpressionBesoin {
+  readonly besoinId = 'GRAND_APPAREILLAGE' as const;
+
+  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+    const q12 = trouverReponse(reponses, 'Q12');
+    if (q12 === undefined || !contientOption(q12, 'Q12_APPAREILLAGE')) return null;
+    return {
+      besoinId: 'GRAND_APPAREILLAGE',
+      contexte: 'actif',
+      eventuel: true,
+      questionOrigine: ['Q12'],
+    };
+  }
+}

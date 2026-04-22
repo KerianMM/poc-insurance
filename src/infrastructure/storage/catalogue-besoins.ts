@@ -2,7 +2,10 @@ import type { Besoin } from './offre';
 import type { Store } from './store';
 
 /**
- * Clé métier stable des 19 besoins interrogés par le questionnaire.
+ * Clé métier stable des 20 besoins du catalogue. 19 sont exprimables par
+ * le matching via `src/domain/matching/`. FIV est présent au catalogue
+ * pour rattacher les `Garantie` mais n'est pas exprimé par le
+ * questionnaire — il est valorisé comme "plus" à la présentation d'offre.
  * Indépendante de `Besoin.id` (généré par la Collection).
  */
 export type CleBesoin =
@@ -58,7 +61,7 @@ const DEFINITIONS: Record<CleBesoin, { nom: string; categorie: string }> = {
 };
 
 /**
- * Seed idempotent du catalogue des 19 Besoin dans `store.besoins`.
+ * Seed idempotent du catalogue des 20 Besoin dans `store.besoins`.
  * Un besoin déjà présent (match sur `nom`) est réutilisé plutôt que recréé.
  */
 export function seedBesoinCatalogue(store: Store): BesoinCatalogue {

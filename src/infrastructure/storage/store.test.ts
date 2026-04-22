@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createStore } from './store';
 
 describe('createStore', () => {
-  it('pré-seede questionnaire (16 Q / 45 options) et catalogue besoins (20) et laisse vides les 10 autres collections', () => {
+  it('pré-seede questionnaire (17 Q / 48 options) et catalogue besoins (20) et laisse vides les 10 autres collections', () => {
     const store = createStore();
-    expect(store.questions.list()).toHaveLength(16);
-    expect(store.optionsReponse.list()).toHaveLength(45);
+    expect(store.questions.list()).toHaveLength(17);
+    expect(store.optionsReponse.list()).toHaveLength(48);
     expect(store.besoins.list()).toHaveLength(20);
     expect(store.offres.list()).toEqual([]);
     expect(store.composants.list()).toEqual([]);

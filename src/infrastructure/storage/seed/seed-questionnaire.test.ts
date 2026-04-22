@@ -7,7 +7,7 @@ import { createStore } from '../store.ts';
 const TOUTES_CLES_QUESTIONS: CleQuestion[] = [
   'Q1', 'Q2', 'Q3', 'Q4',
   'Q5', 'Q5_1', 'Q5_2', 'Q5_3',
-  'Q6', 'Q7', 'Q8', 'Q9',
+  'Q6', 'Q6_1', 'Q7', 'Q8', 'Q9',
   'Q10', 'Q11', 'Q12', 'Q13',
 ];
 
@@ -21,6 +21,7 @@ const TYPE_PAR_CLE: Record<CleQuestion, TypeQuestion> = {
   Q5_2: 'CHOIX_UNIQUE',
   Q5_3: 'CHOIX_UNIQUE',
   Q6: 'CHOIX_MULTIPLE',
+  Q6_1: 'CHOIX_UNIQUE',
   Q7: 'CHOIX_UNIQUE',
   Q8: 'CHOIX_UNIQUE',
   Q9: 'CHOIX_UNIQUE',
@@ -33,7 +34,7 @@ const TYPE_PAR_CLE: Record<CleQuestion, TypeQuestion> = {
 const NB_OPTIONS_PAR_CLE: Record<CleQuestion, number> = {
   Q1: 4, Q2: 4, Q3: 2, Q4: 2,
   Q5: 2, Q5_1: 2, Q5_2: 2, Q5_3: 2,
-  Q6: 5, Q7: 3, Q8: 3, Q9: 3,
+  Q6: 6, Q6_1: 2, Q7: 3, Q8: 3, Q9: 3,
   Q10: 2, Q11: 2, Q12: 4, Q13: 3,
 };
 
@@ -46,7 +47,15 @@ const CLES_OPTIONS_PAR_QUESTION: Record<CleQuestion, CleOption[]> = {
   Q5_1: ['Q5_1_OUI', 'Q5_1_NON'],
   Q5_2: ['Q5_2_OUI', 'Q5_2_NON'],
   Q5_3: ['Q5_3_OUI', 'Q5_3_NON'],
-  Q6: ['Q6_AUCUN', 'Q6_PROTHESE', 'Q6_IMPLANT', 'Q6_ORTHODONTIE', 'Q6_INCERTAIN'],
+  Q6: [
+    'Q6_AUCUN',
+    'Q6_PROTHESE',
+    'Q6_IMPLANT',
+    'Q6_ORTHODONTIE',
+    'Q6_PARODONTOLOGIE',
+    'Q6_INCERTAIN',
+  ],
+  Q6_1: ['Q6_1_OUI', 'Q6_1_NON'],
   Q7: ['Q7_ESSENTIEL', 'Q7_CHAMBRE_SEULE', 'Q7_CONFORT_MAX'],
   Q8: ['Q8_JAMAIS', 'Q8_PARFOIS', 'Q8_REGULIEREMENT'],
   Q9: ['Q9_JAMAIS', 'Q9_OCCASIONNEL', 'Q9_REGULIER'],
@@ -57,23 +66,23 @@ const CLES_OPTIONS_PAR_QUESTION: Record<CleQuestion, CleOption[]> = {
 };
 
 describe('seedQuestionnaire — structure', () => {
-  it('crée les 16 questions du catalogue', () => {
+  it('crée les 17 questions du catalogue', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
 
-    expect(catalogue.questions.size).toBe(16);
+    expect(catalogue.questions.size).toBe(17);
     for (const cle of TOUTES_CLES_QUESTIONS) {
       expect(catalogue.questions.get(cle)).toBeDefined();
     }
-    expect(store.questions.list()).toHaveLength(16);
+    expect(store.questions.list()).toHaveLength(17);
   });
 
-  it('crée les 45 options de réponse du catalogue', () => {
+  it('crée les 48 options de réponse du catalogue', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
 
-    expect(catalogue.options.size).toBe(45);
-    expect(store.optionsReponse.list()).toHaveLength(45);
+    expect(catalogue.options.size).toBe(48);
+    expect(store.optionsReponse.list()).toHaveLength(48);
   });
 
   it('attribue le bon TypeQuestion à chaque question', () => {
@@ -202,8 +211,8 @@ describe('seedQuestionnaire — idempotence', () => {
     const premier = seedQuestionnaire(store);
     const second = seedQuestionnaire(store);
 
-    expect(store.questions.list()).toHaveLength(16);
-    expect(store.optionsReponse.list()).toHaveLength(45);
+    expect(store.questions.list()).toHaveLength(17);
+    expect(store.optionsReponse.list()).toHaveLength(48);
 
     for (const cle of TOUTES_CLES_QUESTIONS) {
       expect(second.questions.get(cle)).toBe(premier.questions.get(cle));
