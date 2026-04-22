@@ -720,3 +720,19 @@ Decisions architecturales marquantes :
 Etat final : 295 tests verts, 0 violation architecturale (seulement 3 cycles infra/storage pre-existants hors perimetre), scripts `pnpm deps:check` et `pnpm deps:graph` ajoutes, build OK.
 
 **Statut** : Fait
+
+### Basculer l'agent conversation en mode append pur
+
+**Demande**
+
+CONVERSATION.md atteint 722 lignes ; chaque invocation de l'agent `conversation` lit puis edite le fichier, ce qui devient couteux. L'utilisateur demande si la pagination est la bonne reponse.
+
+**Reponse**
+
+- Diagnostic : l'outil `Edit` du harness impose une lecture complete du fichier avant toute modification ; c'est la lecture systematique qui coute, pas la taille en soi
+- Proposition initiale d'un decoupage courant/archive ecartee : elle reduit le volume lu mais n'evite pas la lecture
+- Deux options proposees : (A) remplacer `Edit` par un `Bash` append, (B) borner la lecture via rotation courant/archive
+- Option A retenue par l'utilisateur
+- Modifications appliquees a `.claude/agents/conversation.md` : outil `Read, Edit` remplace par `Bash`, ajout des instructions d'append via `cat >> CONVERSATION.md <<'EOF' ... EOF`, retrait de la regle "mettre a jour le statut si la demande evolue" (incompatible avec l'append pur), ajout d'une regle explicite interdisant la lecture de CONVERSATION.md
+
+**Statut** : Fait
