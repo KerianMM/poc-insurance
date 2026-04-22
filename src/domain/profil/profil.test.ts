@@ -386,3 +386,120 @@ describe('Profil — repondre (persistance)', () => {
     expect(p.reponseA('QU2')?.valeurs).toEqual(['X']);
   });
 });
+
+// ============================================================================
+// questionCourante
+// ============================================================================
+
+const Q5_DEPEND_Q3: Question = {
+  id: 'q5-id',
+  cle: 'Q5',
+  libelle: 'Dépend de Q3',
+  type: 'CHOIX_UNIQUE',
+  options: [
+    { id: 'opt-o5', cle: 'Q5_OUI', libelle: 'Oui' },
+    { id: 'opt-n5', cle: 'Q5_NON', libelle: 'Non' },
+  ],
+  conditionAffichage: {
+    type: 'REPONSE_PARMI',
+    questionCle: 'Q3',
+    optionsCles: ['Q3_OUI'],
+  },
+};
+
+describe('Profil — questionCourante', () => {
+  it('renvoie la première question du catalogue si aucune réponse', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q6_MULTI], []);
+    expect(p.questionCourante()).toBe(Q1_PARENT);
+  });
+
+  it('respecte l\'ordre du catalogue, pas l\'ordre des réponses', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q6_MULTI], []);
+    p.repondre(Q1_PARENT, ['opt-seul']);
+    expect(p.questionCourante()).toBe(Q6_MULTI);
+  });
+
+  it('skippe les questions non répondables (branchage)', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT, Q6_MULTI], []);
+    p.repondre(Q1_PARENT, ['opt-seul']);
+    expect(p.questionCourante()).toBe(Q6_MULTI);
+  });
+
+  it('inclut une question précédemment skippée quand le branchage l\'active', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT, Q6_MULTI], []);
+    p.repondre(Q1_PARENT, ['opt-conjoint']);
+    expect(p.questionCourante()).toBe(Q3_ENFANT);
+  });
+
+  it('renvoie undefined quand toutes les questions répondables sont répondues', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+    p.repondre(Q1_PARENT, ['opt-seul']);
+    expect(p.questionCourante()).toBeUndefined();
+  });
+
+  it('renvoie undefined si le catalogue est vide', () => {
+    const p = new Profil('p', new Date(), [], []);
+    expect(p.questionCourante()).toBeUndefined();
+  });
+
+  it('renvoie undefined si aucune question n\'est répondable (toutes dépendantes non satisfaites)', () => {
+    const p = new Profil('p', new Date(), [Q3_ENFANT], []);
+    expect(p.questionCourante()).toBeUndefined();
+  });
+});
+
+// ============================================================================
+// repondre — purge en cascade (I4)
+// ============================================================================
+
+describe('Profil — repondre (purge en cascade)', () => {
+  it('purge une réponse devenue non répondable après changement de la dépendance', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+    p.repondre(Q1_PARENT, ['opt-conjoint']);
+    p.repondre(Q3_ENFANT, ['opt-oui']);
+    p.repondre(Q1_PARENT, ['opt-seul']);
+    expect(p.reponseA('q3-id')).toBeUndefined();
+  });
+
+  it('laisse intactes les réponses qui restent répondables', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q6_MULTI, Q3_ENFANT], []);
+    p.repondre(Q1_PARENT, ['opt-conjoint']);
+    p.repondre(Q6_MULTI, ['opt-prothese']);
+    p.repondre(Q3_ENFANT, ['opt-oui']);
+    p.repondre(Q1_PARENT, ['opt-seul']);
+    expect(p.reponseA('q6-id')?.valeurs).toEqual(['opt-prothese']);
+  });
+
+  it('itère la purge jusqu\'au point fixe (cascade multi-niveaux)', () => {
+    const p = new Profil(
+      'p',
+      new Date(),
+      [Q1_PARENT, Q3_ENFANT, Q5_DEPEND_Q3],
+      [],
+    );
+    p.repondre(Q1_PARENT, ['opt-conjoint']);
+    p.repondre(Q3_ENFANT, ['opt-oui']);
+    p.repondre(Q5_DEPEND_Q3, ['opt-o5']);
+    p.repondre(Q1_PARENT, ['opt-seul']);
+    expect(p.reponseA('q3-id')).toBeUndefined();
+    expect(p.reponseA('q5-id')).toBeUndefined();
+  });
+
+  it('ne purge rien si la nouvelle réponse maintient le branchage aval', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+    p.repondre(Q1_PARENT, ['opt-conjoint']);
+    p.repondre(Q3_ENFANT, ['opt-oui']);
+    p.repondre(Q1_PARENT, ['opt-famille']);
+    expect(p.reponseA('q3-id')?.valeurs).toEqual(['opt-oui']);
+  });
+
+  it('garantit que toutesLesReponses ne contient que des réponses répondables (I4)', () => {
+    const p = new Profil('p', new Date(), [Q1_PARENT, Q3_ENFANT], []);
+    p.repondre(Q1_PARENT, ['opt-conjoint']);
+    p.repondre(Q3_ENFANT, ['opt-oui']);
+    p.repondre(Q1_PARENT, ['opt-seul']);
+    for (const r of p.toutesLesReponses()) {
+      expect(p.peutRepondre(r.question)).toBe(true);
+    }
+  });
+});

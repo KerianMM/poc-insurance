@@ -27,6 +27,12 @@ export class Profil {
     return [...this._reponses];
   }
 
+  questionCourante(): Question | undefined {
+    return this._questions.find(
+      (q) => this.peutRepondre(q) && this.reponseA(q.id) === undefined,
+    );
+  }
+
   peutRepondre(question: Question): boolean {
     const dansCatalogue = this._questions.some((q) => q.id === question.id);
     if (!dansCatalogue) {
@@ -69,6 +75,20 @@ export class Profil {
       this._reponses[idx] = reponse;
     } else {
       this._reponses.push(reponse);
+    }
+    this.purgerOrphelines();
+  }
+
+  private purgerOrphelines(): void {
+    let purge = true;
+    while (purge) {
+      purge = false;
+      for (let i = this._reponses.length - 1; i >= 0; i--) {
+        if (!this.peutRepondre(this._reponses[i]!.question)) {
+          this._reponses.splice(i, 1);
+          purge = true;
+        }
+      }
     }
   }
 
