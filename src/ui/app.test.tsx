@@ -5,6 +5,8 @@ import { EvaluationBesoinsService } from '../domain/matching/evaluation-besoins-
 import { ExpressionBesoinsService } from '../domain/matching/expression-besoins-service.ts';
 import { creerCatalogueEvaluations } from '../domain/matching/evaluation-setup.ts';
 import { creerCatalogueRegles } from '../domain/matching/matching-setup.ts';
+import type { PonderationsRepository } from '../domain/matching/ponderations-repository.ts';
+import type { ReponsesMatchingRepository } from '../domain/matching/reponses-matching-repository.ts';
 import { Profil } from '../domain/profil/profil.ts';
 import type { ProfilRepository } from '../domain/profil/profil-repository.ts';
 import type { Question } from '../domain/profil/question.ts';
@@ -46,6 +48,13 @@ class FakeProfilRepository implements ProfilRepository {
   }
 }
 
+const reponsesVides: ReponsesMatchingRepository = {
+  chargerPourProfil: () => [],
+};
+const ponderationsNulles: PonderationsRepository = {
+  chargerPourProfil: () => null,
+};
+
 function rendre() {
   const repository = new FakeProfilRepository([Q1]);
   return render(
@@ -53,6 +62,8 @@ function rendre() {
       <MatchingProvider
         expressionService={new ExpressionBesoinsService(creerCatalogueRegles())}
         evaluationService={new EvaluationBesoinsService(creerCatalogueEvaluations())}
+        reponsesRepository={reponsesVides}
+        ponderationsRepository={ponderationsNulles}
         offres={[]}
       >
         <App />

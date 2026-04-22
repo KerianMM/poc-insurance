@@ -15,7 +15,7 @@ export function App(): ReactElement {
   if (etat === 'chargement') return <div>Chargement…</div>;
 
   if (etat.termine) {
-    return <EcranCalcul profil={etat.profil} onModifier={revenir} />;
+    return <EcranCalcul profilId={etat.profil.id} onModifier={revenir} />;
   }
 
   return (

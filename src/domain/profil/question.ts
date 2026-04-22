@@ -1,4 +1,4 @@
-import type { CleOption, CleQuestion } from '../questionnaire-cles';
+import type { CleOption, CleQuestion } from '../shared/questionnaire-cles';
 
 export type { CleOption, CleQuestion };
 

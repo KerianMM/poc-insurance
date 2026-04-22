@@ -1,33 +1,39 @@
-import { useContext, useMemo } from 'react';
+import { useContext } from 'react';
 import type { BesoinExprime } from '../../domain/matching/besoin-exprime';
 import type { EvaluationBesoin } from '../../domain/matching/evaluation-besoin';
 import type { Offre } from '../../domain/matching/offre';
-import type { Profil } from '../../domain/profil/profil';
+import type { Ponderations } from '../../domain/matching/ponderations';
+import type { ReponseMatching } from '../../domain/matching/reponse-matching';
 import { MatchingContext } from './matching-context.tsx';
-import { mapperReponses } from './mapper-reponses.ts';
 
 export interface UseMatching {
+  reponses: readonly ReponseMatching[];
+  ponderations: Ponderations | null;
   besoinsExprimes: readonly BesoinExprime[];
   offres: readonly Offre[];
   evaluerOffre(offre: Offre): EvaluationBesoin[];
 }
 
-export function useMatching(profil: Profil): UseMatching {
+export function useMatching(profilId: string): UseMatching {
   const ctx = useContext(MatchingContext);
   if (ctx === null) {
     throw new Error('useMatching doit être utilisé dans un MatchingProvider');
   }
-  const { expressionService, evaluationService, offres } = ctx;
-  const reponses = profil.toutesLesReponses();
+  const {
+    expressionService,
+    evaluationService,
+    reponsesRepository,
+    ponderationsRepository,
+    offres,
+  } = ctx;
 
-  const besoinsExprimes = useMemo(
-    () => expressionService.exprimer(mapperReponses(reponses)),
-    [expressionService, reponses],
-  );
+  const reponses = reponsesRepository.chargerPourProfil(profilId);
+  const ponderations = ponderationsRepository.chargerPourProfil(profilId);
+  const besoinsExprimes = expressionService.exprimer(reponses);
 
   function evaluerOffre(offre: Offre): EvaluationBesoin[] {
     return evaluationService.evaluer(besoinsExprimes, offre);
   }
 
-  return { besoinsExprimes, offres, evaluerOffre };
+  return { reponses, ponderations, besoinsExprimes, offres, evaluerOffre };
 }

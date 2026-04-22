@@ -1,4 +1,4 @@
-import type { CleQuestion } from '../questionnaire-cles';
+import type { CleQuestion } from '../shared/questionnaire-cles';
 import type { BesoinId } from './besoin';
 
 /**

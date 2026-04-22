@@ -1,4 +1,4 @@
-import type { CleOption, CleQuestion } from '../questionnaire-cles';
+import type { CleOption, CleQuestion } from '../shared/questionnaire-cles';
 import type { ReponseMatching } from './reponse-matching';
 
 export function trouverReponse(

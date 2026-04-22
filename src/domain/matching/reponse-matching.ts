@@ -1,4 +1,4 @@
-import type { CleOption, CleQuestion } from '../questionnaire-cles';
+import type { CleOption, CleQuestion } from '../shared/questionnaire-cles';
 
 /**
  * Représentation interne d'une réponse du profil, vue du contexte Matching.

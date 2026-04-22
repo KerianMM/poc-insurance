@@ -700,3 +700,23 @@ Trois decisions architecturales structurantes :
 Etat final : 291 tests verts, mutation matching 98.37 % (reponse-utils passe a 100 %, le `?.` defensif cross-domain a disparu), build vite OK, dev server lance pour validation manuelle.
 
 **Statut** : Fait
+
+### Enforcement des regles d'architecture via dependency-cruiser
+
+**Demande**
+
+Installer et durcir un outil de controle d'architecture pour enforcer les regles d'isolation des contextes et couches (domain / infrastructure / ui), puis resoudre les violations revelees.
+
+**Reponse**
+
+Decisions architecturales marquantes :
+
+- Regles dep-cruiser formulees **par couche, pas par contexte** (captures regex `$1` sur `domain/$1`, `infrastructure/$1`, `ui/$1`) : ajouter un nouveau contexte ne demande aucune modification de config
+- Shared kernel minimaliste en directory (`src/domain/shared/`) : uniquement les cles stables strictement identiques entre contextes ; exceptions explicites pour `shared/` (domain, ui) et `storage/` (infra)
+- **UI ne connait que SON domain** : la traduction cross-domain passe obligatoirement par un port cote domain cible + adapter cote infra. Le mapper UI `mapper-reponses.ts` est supprime, remplace par le port `ReponsesMatchingRepository` (domain matching) et son adapter `ReponsesMatchingRepositoryStore` (infra) ; `useMatching(profilId)` remplace `useMatching(profil)`
+- **Une projection domain par intention de calcul** plutot qu'un type fourre-tout : creation de `Ponderations` + `PonderationsRepository` (distinct de `ReponseMatching`) pour reinjecter les pondérations Q13 dans le recap apres la coupure, car Q1-Q12 alimentent l'expression des besoins (Temps 1) et Q13 module le scoring (Temps 2)
+- Deux regles supplementaires ajoutees : `ui-context-accesses-only-its-domain` et `infrastructure-context-accesses-only-its-domain` (storage exempte)
+
+Etat final : 295 tests verts, 0 violation architecturale (seulement 3 cycles infra/storage pre-existants hors perimetre), scripts `pnpm deps:check` et `pnpm deps:graph` ajoutes, build OK.
+
+**Statut** : Fait

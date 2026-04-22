@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:mutation": "stryker run",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "deps:check": "depcruise src --config .dependency-cruiser.cjs",
+    "deps:graph": "depcruise src --config .dependency-cruiser.cjs --output-type dot | dot -Tsvg > deps.svg"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -23,6 +25,7 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "dependency-cruiser": "^17.3.10",
     "happy-dom": "^20.9.0",
     "typescript": "^5.6.3",
     "vite": "^6.0.3",

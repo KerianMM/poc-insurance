@@ -1,19 +1,18 @@
 import { useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
-import type { Offre } from '../../domain/matching/offre';
-import type { Profil } from '../../domain/profil/profil';
 import { useMatching } from './use-matching.ts';
 
 export interface ProprietesEcranCalcul {
-  profil: Profil;
+  profilId: string;
   onModifier: () => void;
 }
 
 export function EcranCalcul({
-  profil,
+  profilId,
   onModifier,
 }: ProprietesEcranCalcul): ReactElement {
-  const { besoinsExprimes, offres, evaluerOffre } = useMatching(profil);
+  const { reponses, ponderations, besoinsExprimes, offres, evaluerOffre } =
+    useMatching(profilId);
 
   const assureurs = useMemo(
     () => Array.from(new Set(offres.map((o) => o.assureur))).sort(),
@@ -44,30 +43,57 @@ export function EcranCalcul({
       <h1>Écran de calcul — matching</h1>
 
       <section>
-        <h2>Entrées — profil ({profil.toutesLesReponses().length} réponses)</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Question</th>
-              <th>Réponse(s)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {profil.toutesLesReponses().map((r) => (
-              <tr key={r.id}>
-                <td>{r.question.cle}</td>
-                <td>
-                  {r.valeurs
-                    .map((v) => {
-                      const o = r.question.options.find((op) => op.id === v);
-                      return o?.cle ?? v;
-                    })
-                    .join(', ')}
-                </td>
+        <h2>Entrées — réponses ({reponses.length})</h2>
+        {reponses.length === 0 ? (
+          <p>Aucune réponse enregistrée.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Option(s) cochée(s)</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {reponses.map((r) => (
+                <tr key={r.cleQuestion}>
+                  <td>{r.cleQuestion}</td>
+                  <td>{r.clesOptions.join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section>
+        <h2>Entrées — pondérations Q13</h2>
+        {ponderations === null ? (
+          <p>Q13 non répondue.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Axe</th>
+                <th>Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Immédiateté</td>
+                <td>{ponderations.immediatete}</td>
+              </tr>
+              <tr>
+                <td>Lisibilité</td>
+                <td>{ponderations.lisibilite}</td>
+              </tr>
+              <tr>
+                <td>Évolutivité</td>
+                <td>{ponderations.evolutivite}</td>
+              </tr>
+            </tbody>
+          </table>
+        )}
       </section>
 
       <section>
