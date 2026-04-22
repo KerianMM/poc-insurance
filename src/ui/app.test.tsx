@@ -5,8 +5,12 @@ import { EvaluationBesoinsService } from '../domain/matching/evaluation-besoins-
 import { ExpressionBesoinsService } from '../domain/matching/expression-besoins-service.ts';
 import { creerCatalogueEvaluations } from '../domain/matching/evaluation-setup.ts';
 import { creerCatalogueRegles } from '../domain/matching/matching-setup.ts';
+import { creerFabriqueMateriauNarratif } from '../domain/matching/narratif-setup.ts';
 import type { PonderationsRepository } from '../domain/matching/ponderations-repository.ts';
+import type { Recommandation } from '../domain/matching/recommandation.ts';
+import type { RecommandationRepository } from '../domain/matching/recommandation-repository.ts';
 import type { ReponsesMatchingRepository } from '../domain/matching/reponses-matching-repository.ts';
+import { SelectionService } from '../domain/matching/selection-service.ts';
 import { Profil } from '../domain/profil/profil.ts';
 import type { ProfilRepository } from '../domain/profil/profil-repository.ts';
 import type { Question } from '../domain/profil/question.ts';
@@ -54,16 +58,26 @@ const reponsesVides: ReponsesMatchingRepository = {
 const ponderationsNulles: PonderationsRepository = {
   chargerPourProfil: () => null,
 };
+const recoRepoVide: RecommandationRepository = {
+  chargerPourProfil: () => null,
+  enregistrer: (_id: string, _reco: Recommandation) => {},
+};
 
 function rendre() {
   const repository = new FakeProfilRepository([FOYER]);
+  const evaluationService = new EvaluationBesoinsService(
+    creerCatalogueEvaluations(),
+  );
   return render(
     <ProfilProvider repository={repository}>
       <MatchingProvider
         expressionService={new ExpressionBesoinsService(creerCatalogueRegles())}
-        evaluationService={new EvaluationBesoinsService(creerCatalogueEvaluations())}
+        evaluationService={evaluationService}
+        selectionService={new SelectionService(evaluationService)}
+        fabriqueMateriauNarratif={creerFabriqueMateriauNarratif()}
         reponsesRepository={reponsesVides}
         ponderationsRepository={ponderationsNulles}
+        recommandationRepository={recoRepoVide}
         offres={[]}
       >
         <App />
@@ -80,7 +94,7 @@ describe('App — routing Profil ↔ Matching', () => {
     );
   });
 
-  it("transite vers l'écran de calcul matching après la dernière question", async () => {
+  it("transite vers l'écran de matching après la dernière question", async () => {
     const user = userEvent.setup();
     rendre();
     await waitFor(() =>
@@ -90,12 +104,12 @@ describe('App — routing Profil ↔ Matching', () => {
     await user.click(screen.getByRole('button', { name: /valider/i }));
     await waitFor(() =>
       expect(
-        screen.queryByRole('heading', { name: /Écran de calcul — matching/i }),
+        screen.queryByRole('button', { name: /modifier mes réponses/i }),
       ).not.toBeNull(),
     );
   });
 
-  it('revient au Questionnaire via "Modifier mes réponses" depuis l\'écran de calcul', async () => {
+  it('revient au Questionnaire via "Modifier mes réponses" depuis l\'écran de matching', async () => {
     const user = userEvent.setup();
     rendre();
     await waitFor(() =>
@@ -105,7 +119,7 @@ describe('App — routing Profil ↔ Matching', () => {
     await user.click(screen.getByRole('button', { name: /valider/i }));
     await waitFor(() =>
       expect(
-        screen.queryByRole('heading', { name: /Écran de calcul — matching/i }),
+        screen.queryByRole('button', { name: /modifier mes réponses/i }),
       ).not.toBeNull(),
     );
     await user.click(

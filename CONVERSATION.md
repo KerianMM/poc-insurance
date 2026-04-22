@@ -777,3 +777,26 @@ L'utilisateur a remarque qu'il etait possible de valider une question a reponse 
 - Methode retenue : `key={instance.id}` comme pattern idiomatique pour reinitialiser un sous-arbre quand l'identite change alors que type et position sont identiques, preferable a un `useEffect` de reset (anti-pattern). A garder en tete pour tout composant consommant une entite metier via `useState(propsInitiales)`
 
 **Statut** : Fait
+### Vague 2 du matching — materiau narratif et ecran dedie
+
+**Demande**
+
+- Auto-critique de la vague 1 du matching pour identifier les points faibles
+- Implementer la vague 2 : enrichissement narratif (angle / pointsForts / friction / socle) et ecran conforme au wireframe FEATURE.md
+- Finaliser les regles narratives, nettoyer les incoherences, seeder les angles de gamme et humaniser les libelles UI
+
+**Reponse**
+
+- Auto-critique vague 1 : 10 points identifies, 6 fixes (commentaire snapshot, useMemo sur reponses/ponderations/besoins, suppression `BesoinExprime` storage + alignement CONCEPTION.md, filtrage veto dans `construireNominal`, ajout `id: string` a `Offre`, renommage `ScoringService` -> `CompteurScoreOffre`), 4 laisses en dette consciente
+- Vague 2 etape A (contrats) : `OffreRecommandee` enrichi, `Offre.anglesParAxe`, port `RegleNarratif` + 5 regles stubs + `FabriqueMateriauNarratif`
+- Vague 2 etape B (impl) : `RegleNarratifNominal` + 29 tests, Stryker 96.24%
+- Vague 2 etape C (branchement) : `FabriqueMateriauNarratif` dans `useMatching` via factory
+- Vague 2 etape D (UI) : nouveau composant `EcranMatching` conforme wireframe FEATURE.md §322, routing via `App`, `EcranCalcul` conserve comme dashboard debug
+- Finition regles : impl Minimal (angles opposes rang 1/2), Atypique (friction = MAL, classement MAL > veto > SUR > PARTIEL), Convergent (pointsForts = ADEQUAT), Tension (axes ponderes dominants differents, prioritaire sur Convergent)
+- Nettoyage : extraction `QUALITE_ETAT`, `SEVERITE_FRICTION`, `CLE_PONDERATION` dans `narratif-helpers.ts`, fonction `niveauFriction(evaluation)` pour clarifier ATYPIQUE
+- Seeds angles : 3 angles par gamme APICIL + APRIL via constante `ANGLES_GAMME`
+- Libelles UI : helper `libelle-besoin.ts` (`libelleBesoin` + `humaniser`) applique dans `EcranMatching`
+- Audit : 474 tests verts, `tsc` propre, Stryker ~93-96% sur narratif, 98.24% sur scoring/selection, `npm run dev` repond 200
+- Dette identifiee : 4 cycles preexistants dans `infrastructure/storage/` autour de `store.ts` (non introduits par la vague 2)
+
+**Statut** : Fait

@@ -49,9 +49,12 @@ describe('evaluation-setup', () => {
       questionOrigine: ['DENTAIRE', 'DENTAIRE_HORIZON_12M'],
     };
     const offreSansDentaire: Offre = {
+      id: 'test',
       nom: 'test',
       assureur: 't',
       composants: [],
+      caracteristiques: [],
+      anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' },
     };
     const [evaluation] = creerEvaluationBesoinsService().evaluer(
       [besoin],
@@ -76,7 +79,7 @@ describe('evaluation-setup', () => {
       besoinId: 'OPTIQUE',
     };
     const composant: Composant = { nom: 'BASE', type: 'BASE', garanties: [garantie] };
-    const offre: Offre = { nom: 'test', assureur: 't', composants: [composant] };
+    const offre: Offre = { id: 'test', nom: 'test', assureur: 't', composants: [composant], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
 
     const [evaluation] = creerEvaluationBesoinsService().evaluer([besoin], offre);
     expect(evaluation.etat).toBe('ADEQUAT');

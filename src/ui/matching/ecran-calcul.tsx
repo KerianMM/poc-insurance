@@ -11,8 +11,14 @@ export function EcranCalcul({
   profilId,
   onModifier,
 }: ProprietesEcranCalcul): ReactElement {
-  const { reponses, ponderations, besoinsExprimes, offres, evaluerOffre } =
-    useMatching(profilId);
+  const {
+    reponses,
+    ponderations,
+    besoinsExprimes,
+    offres,
+    evaluerOffre,
+    recommandation,
+  } = useMatching(profilId);
 
   const assureurs = useMemo(
     () => Array.from(new Set(offres.map((o) => o.assureur))).sort(),
@@ -193,6 +199,42 @@ export function EcranCalcul({
               </table>
             )}
           </div>
+        )}
+      </section>
+
+      <section>
+        <h2>Étape 3 — Recommandation</h2>
+        {recommandation === null ? (
+          <p>Recommandation indisponible (priorités ou offres manquantes).</p>
+        ) : (
+          <>
+            <p>
+              Scénario : <strong>{recommandation.scenario}</strong>
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Rang</th>
+                  <th>Assureur</th>
+                  <th>Offre</th>
+                  <th>Évaluations (non-veto / veto)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recommandation.offres.map((or) => (
+                  <tr key={`${or.offre.assureur}-${or.offre.nom}`}>
+                    <td>{or.rang}</td>
+                    <td>{or.offre.assureur}</td>
+                    <td>{or.offre.nom}</td>
+                    <td>
+                      {or.evaluations.filter((e) => !e.veto).length} /{' '}
+                      {or.evaluations.filter((e) => e.veto).length}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
       </section>
 

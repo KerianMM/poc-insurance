@@ -18,10 +18,10 @@ function offreAvecGaranties(...garanties: Garantie[]): Offre {
     type: 'BASE',
     garanties,
   };
-  return { nom: 'test', assureur: 'test', composants: [composant] };
+  return { id: 'test', nom: 'test', assureur: 'test', composants: [composant], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
 }
 
-const OFFRE_VIDE: Offre = { nom: 'test', assureur: 'test', composants: [] };
+const OFFRE_VIDE: Offre = { id: 'test', nom: 'test', assureur: 'test', composants: [], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
 
 describe('RegleEvaluationGenerique — absence de garantie', () => {
   it('retourne MAL_COUVERT et veto=false si besoin non eventuel', () => {

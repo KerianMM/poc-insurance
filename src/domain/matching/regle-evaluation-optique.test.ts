@@ -14,7 +14,7 @@ function besoin(contexte: string): BesoinExprime {
 
 function offreAvec(...garanties: Garantie[]): Offre {
   const composant: Composant = { nom: 'BASE', type: 'BASE', garanties };
-  return { nom: 't', assureur: 't', composants: [composant] };
+  return { id: 't', nom: 't', assureur: 't', composants: [composant], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
 }
 
 const G_POURCENT_BR: Garantie = {
@@ -35,7 +35,7 @@ const G_FORFAIT_EURO: Garantie = {
 
 describe('RegleEvaluationOptique', () => {
   it('MAL_COUVERT si aucune garantie OPTIQUE', () => {
-    const offreVide: Offre = { nom: 't', assureur: 't', composants: [] };
+    const offreVide: Offre = { id: 't', nom: 't', assureur: 't', composants: [], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
     expect(new RegleEvaluationOptique().evaluer(besoin('simples'), offreVide).etat).toBe(
       'MAL_COUVERT',
     );
@@ -69,7 +69,7 @@ describe('RegleEvaluationOptique', () => {
   });
 
   it("contexte 'complexes' + pas de garantie OPTIQUE → MAL_COUVERT (pas PARTIELLEMENT)", () => {
-    const offreVide: Offre = { nom: 't', assureur: 't', composants: [] };
+    const offreVide: Offre = { id: 't', nom: 't', assureur: 't', composants: [], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
     expect(new RegleEvaluationOptique().evaluer(besoin('complexes'), offreVide).etat).toBe(
       'MAL_COUVERT',
     );

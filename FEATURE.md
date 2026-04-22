@@ -92,7 +92,7 @@ Transformer les réponses du questionnaire en une sélection de **1 ou 2 offres 
 **Temps 1 — Scoring par besoin**
 
 Pour chaque besoin exprimé (extrait des réponses aux questions de profilage selon les branches activées), chaque offre est évaluée sur :
-- un **état de couverture** : adéquat / sur-couvert / partiellement couvert / mal ou pas couvert — une couverture très supérieure au besoin exprimé (sur-couverture) est pénalisée au même titre qu'une couverture insuffisante
+- un **état de couverture** : adéquat / sur-couvert / partiellement couvert / mal ou pas couvert — une couverture très supérieure au besoin exprimé (sur-couverture) est légèrement pénalisée par rapport à une couverture adéquate (surpaiement perçu), mais reste préférable à une couverture insuffisante
 - la **subtilité distinctive** attachée (carence, bonus fidélité, plafond, condition de devis, modularité…) — réutilisée ensuite dans le rendu de l'écran matching
 
 **Temps 2 — Modulation par PRIORITES**

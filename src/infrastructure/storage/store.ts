@@ -6,7 +6,7 @@ import type {
   Offre,
 } from './offre';
 import { seedBesoinCatalogue } from './catalogue-besoins';
-import type { BesoinExprime, Profil, Reponse } from './profil';
+import type { Profil, Reponse } from './profil';
 import type { OptionReponse, Question } from './questionnaire';
 import type {
   EvaluationBesoin,
@@ -50,7 +50,6 @@ export interface Store {
   caracteristiquesStructurelles: Collection<CaracteristiqueStructurelle>;
   profils: Collection<Profil>;
   reponses: Collection<Reponse>;
-  besoinsExprimes: Collection<BesoinExprime>;
   recommandations: Collection<Recommandation>;
   offresRecommandees: Collection<OffreRecommandee>;
   evaluationsBesoin: Collection<EvaluationBesoin>;
@@ -100,7 +99,6 @@ export function createStore(): Store {
     caracteristiquesStructurelles: createCollection<CaracteristiqueStructurelle>(),
     profils: createCollection<Profil>(),
     reponses: createCollection<Reponse>(),
-    besoinsExprimes: createCollection<BesoinExprime>(),
     recommandations: createCollection<Recommandation>(),
     offresRecommandees: createCollection<OffreRecommandee>(),
     evaluationsBesoin: createCollection<EvaluationBesoin>(),

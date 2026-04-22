@@ -11,7 +11,12 @@ export type TypeComposant = 'BASE' | 'RENFORT';
 export type AxePreference = 'IMMEDIATETE' | 'LISIBILITE' | 'EVOLUTIVITE';
 
 /** Scénario de matching identifié lors de la recommandation. */
-export type Scenario = 'MINIMAL' | 'TENSION' | 'ATYPIQUE' | 'CONVERGENT';
+export type Scenario =
+  | 'MINIMAL'
+  | 'TENSION'
+  | 'ATYPIQUE'
+  | 'CONVERGENT'
+  | 'NOMINAL';
 
 /** État d'évaluation d'un besoin par une offre recommandée. */
 export type EtatCouverture =

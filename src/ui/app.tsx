@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { EcranCalcul } from './matching/ecran-calcul.tsx';
+import { EcranMatching } from './matching/ecran-matching.tsx';
 import { Questionnaire } from './profil/questionnaire.tsx';
 import { useProfil } from './profil/use-profil.ts';
 
@@ -15,7 +15,7 @@ export function App(): ReactElement {
   if (etat === 'chargement') return <div>Chargement…</div>;
 
   if (etat.termine) {
-    return <EcranCalcul profilId={etat.profil.id} onModifier={revenir} />;
+    return <EcranMatching profilId={etat.profil.id} onModifier={revenir} />;
   }
 
   return (

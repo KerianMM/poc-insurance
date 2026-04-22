@@ -2,8 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { creerExpressionBesoinsService } from './domain/matching/matching-setup.ts';
 import { creerEvaluationBesoinsService } from './domain/matching/evaluation-setup.ts';
+import { SelectionService } from './domain/matching/selection-service.ts';
 import { mapperOffre } from './infrastructure/matching/map-offre.ts';
 import { PonderationsRepositoryStore } from './infrastructure/matching/ponderations-repository-store.ts';
+import { RecommandationRepositoryStore } from './infrastructure/matching/recommandation-repository-store.ts';
 import { ReponsesMatchingRepositoryStore } from './infrastructure/matching/reponses-matching-repository-store.ts';
 import { ProfilRepositoryStore } from './infrastructure/profil/profil-repository-store.ts';
 import { seedBesoinCatalogue } from './infrastructure/storage/catalogue-besoins.ts';
@@ -22,8 +24,10 @@ seedAprilFlexiSante(store, catalogue);
 const repository = new ProfilRepositoryStore(store);
 const expressionService = creerExpressionBesoinsService();
 const evaluationService = creerEvaluationBesoinsService();
+const selectionService = new SelectionService(evaluationService);
 const reponsesRepository = new ReponsesMatchingRepositoryStore(store);
 const ponderationsRepository = new PonderationsRepositoryStore(store);
+const recommandationRepository = new RecommandationRepositoryStore(store);
 const offres = store.offres.list().map((o) => mapperOffre(o, catalogue));
 
 createRoot(document.getElementById('root')!).render(
@@ -32,8 +36,10 @@ createRoot(document.getElementById('root')!).render(
       <MatchingProvider
         expressionService={expressionService}
         evaluationService={evaluationService}
+        selectionService={selectionService}
         reponsesRepository={reponsesRepository}
         ponderationsRepository={ponderationsRepository}
+        recommandationRepository={recommandationRepository}
         offres={offres}
       >
         <App />

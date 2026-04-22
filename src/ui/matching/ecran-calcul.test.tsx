@@ -5,11 +5,15 @@ import { EvaluationBesoinsService } from '../../domain/matching/evaluation-besoi
 import { ExpressionBesoinsService } from '../../domain/matching/expression-besoins-service';
 import { creerCatalogueEvaluations } from '../../domain/matching/evaluation-setup';
 import { creerCatalogueRegles } from '../../domain/matching/matching-setup';
+import { creerFabriqueMateriauNarratif } from '../../domain/matching/narratif-setup';
 import type { Offre } from '../../domain/matching/offre';
 import type { Ponderations } from '../../domain/matching/ponderations';
 import type { PonderationsRepository } from '../../domain/matching/ponderations-repository';
+import type { Recommandation } from '../../domain/matching/recommandation';
+import type { RecommandationRepository } from '../../domain/matching/recommandation-repository';
 import type { ReponseMatching } from '../../domain/matching/reponse-matching';
 import type { ReponsesMatchingRepository } from '../../domain/matching/reponses-matching-repository';
+import { SelectionService } from '../../domain/matching/selection-service';
 import { EcranCalcul } from './ecran-calcul';
 import { MatchingProvider } from './matching-context';
 
@@ -19,6 +23,16 @@ function repoFixe(reponses: readonly ReponseMatching[]): ReponsesMatchingReposit
 
 function ponderationsFixe(ponderations: Ponderations | null): PonderationsRepository {
   return { chargerPourProfil: () => ponderations };
+}
+
+function recoRepoMemoire(): RecommandationRepository {
+  const store = new Map<string, Recommandation>();
+  return {
+    chargerPourProfil: (id) => store.get(id) ?? null,
+    enregistrer: (id, reco) => {
+      store.set(id, reco);
+    },
+  };
 }
 
 const PONDERATIONS_EQUILIBRE: Ponderations = {
@@ -33,6 +47,7 @@ const REPONSES_OPTIQUE: ReponseMatching[] = [
 ];
 
 const OFFRE_TEST: Offre = {
+  id: 'offre-a',
   nom: 'Offre A',
   assureur: 'ASSURTEST',
   composants: [
@@ -50,6 +65,8 @@ const OFFRE_TEST: Offre = {
       ],
     },
   ],
+  caracteristiques: [],
+  anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' },
 };
 
 function rendreEcran(
@@ -57,13 +74,20 @@ function rendreEcran(
   offres: readonly Offre[] = [OFFRE_TEST],
   onModifier: () => void = () => {},
   ponderations: Ponderations | null = PONDERATIONS_EQUILIBRE,
+  recommandationRepository: RecommandationRepository = recoRepoMemoire(),
 ) {
+  const evaluationService = new EvaluationBesoinsService(
+    creerCatalogueEvaluations(),
+  );
   return render(
     <MatchingProvider
       expressionService={new ExpressionBesoinsService(creerCatalogueRegles())}
-      evaluationService={new EvaluationBesoinsService(creerCatalogueEvaluations())}
+      evaluationService={evaluationService}
+      selectionService={new SelectionService(evaluationService)}
+      fabriqueMateriauNarratif={creerFabriqueMateriauNarratif()}
       reponsesRepository={repoFixe(reponses)}
       ponderationsRepository={ponderationsFixe(ponderations)}
+      recommandationRepository={recommandationRepository}
       offres={offres}
     >
       <EcranCalcul profilId="p-test" onModifier={onModifier} />
@@ -131,5 +155,26 @@ describe('EcranCalcul', () => {
   it("affiche 'Priorités non renseignées' quand les pondérations sont null", () => {
     rendreEcran(REPONSES_OPTIQUE, [OFFRE_TEST], () => {}, null);
     expect(screen.getByText(/Priorités non renseignées/)).toBeDefined();
+  });
+
+  it('affiche la recommandation calculée avec son scénario et ses offres', () => {
+    rendreEcran(REPONSES_OPTIQUE);
+    const sectionReco = screen.getByRole('heading', {
+      name: /Étape 3 — Recommandation/i,
+    }).parentElement!;
+    expect(within(sectionReco).getByText(/Scénario/)).toBeDefined();
+    expect(within(sectionReco).getByText('Offre A')).toBeDefined();
+    expect(within(sectionReco).getByText('ASSURTEST')).toBeDefined();
+  });
+
+  it("affiche 'Recommandation indisponible' quand pondérations null", () => {
+    rendreEcran(REPONSES_OPTIQUE, [OFFRE_TEST], () => {}, null);
+    expect(screen.getByText(/Recommandation indisponible/)).toBeDefined();
+  });
+
+  it('persiste la recommandation via le repository à chaque render', () => {
+    const repository = recoRepoMemoire();
+    rendreEcran(REPONSES_OPTIQUE, [OFFRE_TEST], () => {}, PONDERATIONS_EQUILIBRE, repository);
+    expect(repository.chargerPourProfil('p-test')).not.toBeNull();
   });
 });

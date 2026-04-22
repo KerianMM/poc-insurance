@@ -1,14 +1,17 @@
 import type { EtatCouverture, Scenario } from './enums';
-import type { Composant } from './offre';
-import type { BesoinExprime } from './profil';
+import type { CleBesoin } from './catalogue-besoins';
+import type { Offre } from './offre';
 
 /**
  * Snapshot figé au moment du matching : le catalogue peut évoluer sans
  * altérer les recommandations passées.
+ *
+ * Auto-suffisant : `besoinId` est la CleBesoin (pas de référence vers un
+ * BesoinExprime infra, qui n'est pas peuplé par le pipeline POC).
  */
 export interface EvaluationBesoin {
   id: string;
-  besoinExprime: BesoinExprime;
+  besoinId: CleBesoin;
   etat: EtatCouverture;
   detail: string;
   subtilite: string;
@@ -22,8 +25,13 @@ export interface OffreRecommandee {
   pointsForts: string[];
   friction: string;
   socle: string;
-  /** Composants sélectionnés (BASE + RENFORT) pour cette offre recommandée. */
-  composants: Composant[];
+  /**
+   * L'Offre recommandée (configuration souscriptible complète).
+   * Pointe par référence vers l'entrée du catalogue : l'exigence de
+   * "snapshot figé" (CONCEPTION.md §190) est portée par l'invariant
+   * métier "le catalogue n'est pas muté en cours de vie applicative".
+   */
+  offre: Offre;
   evaluations: EvaluationBesoin[];
 }
 

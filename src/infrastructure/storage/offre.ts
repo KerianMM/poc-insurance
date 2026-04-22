@@ -1,5 +1,7 @@
 import type { AxePreference, TypeComposant } from './enums';
 
+type AnglesParAxe = Record<AxePreference, string>;
+
 export interface Besoin {
   id: string;
   nom: string;
@@ -52,4 +54,10 @@ export interface Offre {
   assureur: string;
   composants: Composant[];
   caracteristiques: CaracteristiqueStructurelle[];
+  /**
+   * Angles pré-écrits par axe PRIORITES. Optionnel côté storage pour ne
+   * pas casser les seeds APICIL/APRIL existants ; le mapper fournit des
+   * placeholders vides si absent.
+   */
+  anglesParAxe?: AnglesParAxe;
 }

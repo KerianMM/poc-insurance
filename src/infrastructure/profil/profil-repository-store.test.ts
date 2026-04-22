@@ -71,7 +71,6 @@ describe('ProfilRepositoryStore — creerNouveau', () => {
     const p = await repo.creerNouveau();
     const stock = store.profils.read(p.id)!;
     expect(stock.reponses).toEqual([]);
-    expect(stock.besoinsExprimes).toEqual([]);
     expect(stock.ponderationImmediatete).toBe(0);
     expect(stock.ponderationLisibilite).toBe(0);
     expect(stock.ponderationEvolutivite).toBe(0);
@@ -215,7 +214,6 @@ describe('ProfilRepositoryStore — enregistrer', () => {
       ponderationLisibilite: 0,
       ponderationEvolutivite: 0,
       reponses: [],
-      besoinsExprimes: [],
     });
     const questionOrpheline: DomainQuestion = {
       id: 'Q_ABSENTE',
@@ -232,23 +230,5 @@ describe('ProfilRepositoryStore — enregistrer', () => {
       [{ id: 'r-orph', question: questionOrpheline, valeurs: ['X'] }],
     );
     await expect(repo.enregistrer(profil)).rejects.toThrow();
-  });
-
-  it('ne modifie pas les besoinsExprimes du Profil storage', async () => {
-    const profil = await repo.creerNouveau();
-    const besoinExprime = store.besoinsExprimes.create({
-      besoin: { id: 'b1', nom: 'B', categorie: 'C' },
-      questionOrigine: 'Q',
-      contexte: 'ctx',
-      eventuel: false,
-    });
-    store.profils.update(profil.id, {
-      besoinsExprimes: [besoinExprime],
-    });
-    await repo.enregistrer(profil);
-
-    const persisted = store.profils.read(profil.id)!;
-    expect(persisted.besoinsExprimes).toHaveLength(1);
-    expect(persisted.besoinsExprimes[0]).toBe(besoinExprime);
   });
 });

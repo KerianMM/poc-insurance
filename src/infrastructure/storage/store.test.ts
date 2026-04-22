@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createStore } from './store';
 
 describe('createStore', () => {
-  it('pré-seede questionnaire (17 Q / 48 options) et catalogue besoins (20) et laisse vides les 10 autres collections', () => {
+  it('pré-seede questionnaire (17 Q / 48 options) et catalogue besoins (20) et laisse vides les 9 autres collections', () => {
     const store = createStore();
     expect(store.questions.list()).toHaveLength(17);
     expect(store.optionsReponse.list()).toHaveLength(48);
@@ -13,7 +13,6 @@ describe('createStore', () => {
     expect(store.caracteristiquesStructurelles.list()).toEqual([]);
     expect(store.profils.list()).toEqual([]);
     expect(store.reponses.list()).toEqual([]);
-    expect(store.besoinsExprimes.list()).toEqual([]);
     expect(store.recommandations.list()).toEqual([]);
     expect(store.offresRecommandees.list()).toEqual([]);
     expect(store.evaluationsBesoin.list()).toEqual([]);

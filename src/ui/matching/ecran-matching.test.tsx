@@ -1,0 +1,248 @@
+import { render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { EvaluationBesoinsService } from '../../domain/matching/evaluation-besoins-service';
+import { ExpressionBesoinsService } from '../../domain/matching/expression-besoins-service';
+import { creerCatalogueEvaluations } from '../../domain/matching/evaluation-setup';
+import { creerCatalogueRegles } from '../../domain/matching/matching-setup';
+import { creerFabriqueMateriauNarratif } from '../../domain/matching/narratif-setup';
+import type { Offre } from '../../domain/matching/offre';
+import type { Ponderations } from '../../domain/matching/ponderations';
+import type { PonderationsRepository } from '../../domain/matching/ponderations-repository';
+import type { Recommandation } from '../../domain/matching/recommandation';
+import type { RecommandationRepository } from '../../domain/matching/recommandation-repository';
+import type { ReponseMatching } from '../../domain/matching/reponse-matching';
+import type { ReponsesMatchingRepository } from '../../domain/matching/reponses-matching-repository';
+import { SelectionService } from '../../domain/matching/selection-service';
+import { EcranMatching } from './ecran-matching';
+import { MatchingProvider } from './matching-context';
+
+function repoFixe(reponses: readonly ReponseMatching[]): ReponsesMatchingRepository {
+  return { chargerPourProfil: () => reponses };
+}
+
+function ponderationsFixe(p: Ponderations | null): PonderationsRepository {
+  return { chargerPourProfil: () => p };
+}
+
+function recoRepoMemoire(): RecommandationRepository {
+  const store = new Map<string, Recommandation>();
+  return {
+    chargerPourProfil: (id) => store.get(id) ?? null,
+    enregistrer: (id, reco) => {
+      store.set(id, reco);
+    },
+  };
+}
+
+const EQUILIBRE: Ponderations = { immediatete: 2, lisibilite: 2, evolutivite: 1 };
+
+const ANGLES_A = {
+  IMMEDIATETE: 'A : couvert dès le 1er jour',
+  LISIBILITE: 'A : simple et sans surprise',
+  EVOLUTIVITE: 'A : évolue avec vous',
+};
+
+const ANGLES_B = {
+  IMMEDIATETE: 'B : protection immédiate',
+  LISIBILITE: 'B : lisibilité maximale',
+  EVOLUTIVITE: 'B : adaptable dans le temps',
+};
+
+function offreComplete(
+  id: string,
+  nom: string,
+  angles: Offre['anglesParAxe'],
+): Offre {
+  return {
+    id,
+    nom,
+    assureur: 'ASSURTEST',
+    composants: [
+      {
+        nom: 'BASE',
+        type: 'BASE',
+        garanties: [
+          {
+            unite: 'forfait €',
+            montant: '200€',
+            conditions: '',
+            subtilite: '',
+            besoinId: 'OPTIQUE',
+          },
+          {
+            unite: '€/an',
+            montant: '300€/an',
+            conditions: '',
+            subtilite: '',
+            besoinId: 'MEDECINES_DOUCES',
+          },
+        ],
+      },
+    ],
+    caracteristiques: [],
+    anglesParAxe: angles,
+  };
+}
+
+function offreIncomplete(
+  id: string,
+  nom: string,
+  angles: Offre['anglesParAxe'],
+): Offre {
+  return {
+    id,
+    nom,
+    assureur: 'ASSURTEST',
+    composants: [
+      {
+        nom: 'BASE',
+        type: 'BASE',
+        garanties: [
+          {
+            unite: 'forfait €',
+            montant: '200€',
+            conditions: '',
+            subtilite: '',
+            besoinId: 'OPTIQUE',
+          },
+        ],
+      },
+    ],
+    caracteristiques: [],
+    anglesParAxe: angles,
+  };
+}
+
+const REPONSES_OPTIQUE: ReponseMatching[] = [
+  { cleQuestion: 'OPTIQUE', clesOptions: ['OPTIQUE_OUI'] },
+  { cleQuestion: 'OPTIQUE_COMPLEXE', clesOptions: ['OPTIQUE_COMPLEXE_NON'] },
+  { cleQuestion: 'MEDECINES_DOUCES', clesOptions: ['MEDECINES_DOUCES_REGULIER'] },
+];
+
+function rendreEcran(
+  reponses: readonly ReponseMatching[],
+  offres: readonly Offre[],
+  onModifier: () => void = () => {},
+  ponderations: Ponderations | null = EQUILIBRE,
+) {
+  const evaluationService = new EvaluationBesoinsService(creerCatalogueEvaluations());
+  return render(
+    <MatchingProvider
+      expressionService={new ExpressionBesoinsService(creerCatalogueRegles())}
+      evaluationService={evaluationService}
+      selectionService={new SelectionService(evaluationService)}
+      fabriqueMateriauNarratif={creerFabriqueMateriauNarratif()}
+      reponsesRepository={repoFixe(reponses)}
+      ponderationsRepository={ponderationsFixe(ponderations)}
+      recommandationRepository={recoRepoMemoire()}
+      offres={offres}
+    >
+      <EcranMatching profilId="p-test" onModifier={onModifier} />
+    </MatchingProvider>,
+  );
+}
+
+describe('EcranMatching — restitution du profil', () => {
+  it("affiche une section 'Voici ce que nous avons compris'", () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    expect(
+      screen.getByRole('heading', { name: /voici ce que nous avons compris/i }),
+    ).toBeDefined();
+  });
+
+  it('liste les besoins exprimés du profil (avec libellés humains)', () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    expect(screen.getByText(/Optique/)).toBeDefined();
+  });
+
+  it("appelle onModifier au clic sur le bouton 'modifier mes réponses'", async () => {
+    const onModifier = vi.fn<() => void>();
+    const user = userEvent.setup();
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)], onModifier);
+    await user.click(screen.getByRole('button', { name: /modifier mes réponses/i }));
+    expect(onModifier).toHaveBeenCalled();
+  });
+});
+
+describe('EcranMatching — affichage des offres', () => {
+  it('rend une carte par offre recommandée', () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+  });
+
+  it("affiche l'angle de la gamme sur chaque carte", () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    // Répartition équilibrée 2/2/1 → IMMEDIATETE gagne (ORDRE_AXES)
+    const articles = screen.getAllByRole('article');
+    expect(within(articles[0]).getByText(/1er jour|immédiate/i)).toBeDefined();
+  });
+
+  it("affiche la section 'Pour vous' avec les points forts", () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    expect(screen.getAllByText(/pour vous/i).length).toBeGreaterThan(0);
+  });
+
+  it("affiche la section 'À accepter' pour chaque offre", () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    expect(screen.getAllByText(/à accepter/i).length).toBeGreaterThan(0);
+  });
+
+  it("affiche la section 'Socle garanti' repliable", () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    expect(screen.getAllByText(/socle garanti/i).length).toBeGreaterThan(0);
+  });
+
+  it("affiche les boutons Souscrire et Voir détail sur chaque carte", () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    expect(screen.getAllByRole('button', { name: /souscrire/i })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /voir détail/i })).toHaveLength(2);
+  });
+});
+
+describe('EcranMatching — comparateur', () => {
+  it('affiche le bouton "Comparer" quand il y a 2 offres', () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    expect(
+      screen.getByRole('button', { name: /comparer.*détail/i }),
+    ).toBeDefined();
+  });
+
+  it("ne l'affiche pas quand il n'y a qu'une seule offre", () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    expect(screen.queryByRole('button', { name: /comparer.*détail/i })).toBeNull();
+  });
+});
+
+describe('EcranMatching — cas dégradés', () => {
+  it('affiche un message si aucune offre dans le catalogue', () => {
+    rendreEcran(REPONSES_OPTIQUE, []);
+    expect(screen.getByText(/aucune recommandation|pas de recommandation/i)).toBeDefined();
+  });
+
+  it('affiche un message si les pondérations ne sont pas renseignées', () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)], () => {}, null);
+    expect(screen.getByText(/priorités.*non renseignées|recommandation indisponible/i)).toBeDefined();
+  });
+});

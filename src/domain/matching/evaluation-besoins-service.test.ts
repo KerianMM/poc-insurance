@@ -6,7 +6,7 @@ import { EvaluationBesoinsService } from './evaluation-besoins-service';
 import type { Offre } from './offre';
 import type { RegleEvaluation } from './regle-evaluation';
 
-const OFFRE_VIDE: Offre = { nom: 'test', assureur: 'test', composants: [] };
+const OFFRE_VIDE: Offre = { id: 'test', nom: 'test', assureur: 'test', composants: [], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
 
 function besoinExprime(besoinId: BesoinId): BesoinExprime {
   return { besoinId, contexte: 'fige', eventuel: false, questionOrigine: ['FOYER'] };

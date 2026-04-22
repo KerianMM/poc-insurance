@@ -82,13 +82,22 @@ export function mapperComposant(
   };
 }
 
+const ANGLES_VIDES = {
+  IMMEDIATETE: '',
+  LISIBILITE: '',
+  EVOLUTIVITE: '',
+} as const;
+
 export function mapperOffre(
   offre: OffreInfra,
   catalogue: BesoinCatalogue,
 ): OffreDomain {
   return {
+    id: offre.id,
     nom: offre.nom,
     assureur: offre.assureur,
     composants: offre.composants.map((c) => mapperComposant(c, catalogue)),
+    caracteristiques: [],
+    anglesParAxe: offre.anglesParAxe ?? ANGLES_VIDES,
   };
 }

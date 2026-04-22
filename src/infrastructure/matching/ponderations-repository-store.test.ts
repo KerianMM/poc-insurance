@@ -12,7 +12,6 @@ function storeAvecProfilRepondu(valeurs: [string, string, string]) {
     ponderationLisibilite: 0,
     ponderationEvolutivite: 0,
     reponses: [reponse],
-    besoinsExprimes: [],
   });
   return { store, profilId: profil.id };
 }
@@ -51,7 +50,6 @@ describe('PonderationsRepositoryStore', () => {
       ponderationLisibilite: 0,
       ponderationEvolutivite: 0,
       reponses: [],
-      besoinsExprimes: [],
     });
     expect(
       new PonderationsRepositoryStore(store).chargerPourProfil(profil.id),

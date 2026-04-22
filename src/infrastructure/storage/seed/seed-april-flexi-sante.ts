@@ -19,6 +19,15 @@ import type { BesoinCatalogue } from '../catalogue-besoins.ts';
  *
  * Retourne la liste des Offres (configurations) produites.
  */
+const ANGLES_GAMME = {
+  IMMEDIATETE:
+    'Un socle opérationnel dès le 1er jour, renforts activables à la carte.',
+  LISIBILITE:
+    'Une base claire à choisir, enrichie par les renforts que vous sélectionnez.',
+  EVOLUTIVITE:
+    "Une couverture qui se module poste par poste et s'améliore avec l'ancienneté.",
+};
+
 export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): Offre[] {
   // ==============================================================================
   // Caractéristiques structurelles globales (partagées par toutes les Offres)
@@ -1481,6 +1490,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
               assureur: 'APRIL',
               composants: composantsSelection,
               caracteristiques: caracteristiquesGamme,
+              anglesParAxe: ANGLES_GAMME,
             }),
           );
         }

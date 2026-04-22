@@ -27,7 +27,6 @@ export class ProfilRepositoryStore implements ProfilRepository {
       ponderationLisibilite: 0,
       ponderationEvolutivite: 0,
       reponses: [],
-      besoinsExprimes: [],
     });
     const questions = this.catalogueQuestions();
     return new Profil(stock.id, stock.dateCreation, questions, []);

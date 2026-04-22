@@ -86,6 +86,7 @@ describe('mapperOffre', () => {
       caracteristiques: [],
     });
     expect(mapperOffre(o, catalogue)).toEqual({
+      id: o.id,
       nom: 'Test Offre',
       assureur: 'ASSURTEST',
       composants: [
@@ -103,6 +104,8 @@ describe('mapperOffre', () => {
           ],
         },
       ],
+      caracteristiques: [],
+      anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' },
     });
   });
 });

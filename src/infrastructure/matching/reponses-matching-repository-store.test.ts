@@ -24,7 +24,6 @@ function storeAvecProfilRepondu() {
     ponderationLisibilite: 0,
     ponderationEvolutivite: 0,
     reponses: [reponseQ5, reponseQ6],
-    besoinsExprimes: [],
   });
   return { store, profilId: profil.id };
 }
@@ -53,7 +52,6 @@ describe('ReponsesMatchingRepositoryStore', () => {
       ponderationLisibilite: 0,
       ponderationEvolutivite: 0,
       reponses: [],
-      besoinsExprimes: [],
     });
     const repo = new ReponsesMatchingRepositoryStore(store);
     expect(repo.chargerPourProfil(profil.id)).toEqual([]);

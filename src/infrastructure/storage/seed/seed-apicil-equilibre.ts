@@ -19,6 +19,14 @@ import type { BesoinCatalogue } from '../catalogue-besoins.ts';
  *
  * Retourne la liste des Offres (configurations) produites.
  */
+const ANGLES_GAMME = {
+  IMMEDIATETE:
+    'Une protection active dès le 1er jour, sans délai de carence sur les postes courants.',
+  LISIBILITE: 'Un niveau homogène, lisible, sans surprise administrative.',
+  EVOLUTIVITE:
+    'Des packs dédiés pour adapter votre couverture à chaque étape de la vie.',
+};
+
 export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): Offre[] {
   // ==============================================================================
   // Caractéristiques structurelles globales (partagées par toutes les Offres)
@@ -1881,6 +1889,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
           assureur: 'APICIL',
           composants: composantsSelection,
           caracteristiques: caracteristiquesGamme,
+          anglesParAxe: ANGLES_GAMME,
         }),
       );
     }

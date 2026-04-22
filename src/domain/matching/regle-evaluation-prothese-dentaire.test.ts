@@ -14,7 +14,7 @@ function besoin(eventuel: boolean): BesoinExprime {
 
 function offreAvec(...garanties: Garantie[]): Offre {
   const composant: Composant = { nom: 'BASE', type: 'BASE', garanties };
-  return { nom: 't', assureur: 't', composants: [composant] };
+  return { id: 't', nom: 't', assureur: 't', composants: [composant], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
 }
 
 const G_STANDARD: Garantie = {
@@ -33,7 +33,7 @@ const G_PLAFOND_1ERE_ANNEE: Garantie = {
   besoinId: 'PROTHESE_DENTAIRE',
 };
 
-const OFFRE_VIDE: Offre = { nom: 't', assureur: 't', composants: [] };
+const OFFRE_VIDE: Offre = { id: 't', nom: 't', assureur: 't', composants: [], caracteristiques: [], anglesParAxe: { IMMEDIATETE: '', LISIBILITE: '', EVOLUTIVITE: '' } };
 
 describe('RegleEvaluationProtheseDentaire', () => {
   it('MAL_COUVERT si aucune garantie', () => {

@@ -70,12 +70,6 @@ classDiagram
         valeurs: List~String~
     }
 
-    class BesoinExprime {
-        questionOrigine: String
-        contexte: String
-        eventuel: boolean
-    }
-
     class Recommandation {
         id: String
         scenario: Scenario
@@ -91,6 +85,7 @@ classDiagram
     }
 
     class EvaluationBesoin {
+        besoinId: String
         etat: EtatCouverture
         detail: String
         subtilite: String
@@ -142,12 +137,9 @@ classDiagram
 
     Profil "1" --> "*" Reponse
     Question "1" --> "*" Reponse
-    Profil "1" --> "*" BesoinExprime
-    Besoin "1" --> "*" BesoinExprime
     Profil "1" --> "0..1" Recommandation
     Recommandation "1" --> "1..2" OffreRecommandee
     OffreRecommandee "1" --> "*" EvaluationBesoin
-    BesoinExprime "1" --> "*" EvaluationBesoin
 ```
 
 ### Catalogue des besoins
@@ -186,8 +178,8 @@ L'intensité et l'urgence sont portées par `BesoinExprime` (champs `contexte` e
 - **Question** modélise les questions du questionnaire avec leurs branches conditionnelles. `conditionAffichage` est une expression textuelle interprétée par le métier (ex : "FOYER IN (couple, famille)"). `TypeQuestion` distingue choix unique (la majorité), choix multiple (DENTAIRE) et répartition de points (PRIORITES).
 - **Garantie** stocke les faits bruts du catalogue (unité, montant, conditions). L'état de couverture n'est pas précalculé — il est évalué par le métier au moment du matching. Le rattachement à un `Besoin` est optionnel : les garanties socle (pharmacie, biologie, transport, frais de séjour, paramédicaux…) uniformes entre offres et non interrogées par le questionnaire sont stockées sans besoin associé. Elles alimentent le "socle condensé" de l'écran matching mais n'entrent pas dans le scoring.
 - **CaracteristiqueStructurelle** porte ce que PRIORITES pondère, rattachée à un axe. Double accroche : à `Offre` pour les traits globaux (modulabilité, bonus fidélité) et à `Composant` pour les traits spécifiques (carence d'un renfort donné). Les traits de niveau gamme (bonus fidélité, modularité, carence globale) sont **dupliqués par référence** sur toutes les Offres d'une même gamme — dette conceptuelle acceptée pour le POC ; une entité `Gamme` au-dessus d'`Offre` serait le refactor naturel si le catalogue devient dynamique.
-- **BesoinExprime.eventuel** marque un besoin à court terme déclencheur de veto. Le même `Besoin` catalogue (ex : PROTHESE_DENTAIRE) peut être éventuel ou non selon le contexte utilisateur ("dans les 12 mois" → true, "un jour" → false).
-- **EvaluationBesoin** est le snapshot de la décision : pour chaque offre recommandée × chaque besoin exprimé, il fige l'évaluation telle qu'elle était au moment du matching. Le catalogue peut évoluer sans altérer les recommandations passées.
+- **BesoinExprime** existe uniquement côté domaine Matching comme fait calculé à la volée par `ExpressionBesoinsService` — pas d'entité de stockage. La propriété `eventuel` marque un besoin à court terme déclencheur de veto ; un même `Besoin` catalogue peut être éventuel ou non selon le contexte utilisateur.
+- **EvaluationBesoin** est le snapshot de la décision : pour chaque offre recommandée × chaque besoin évalué, il fige l'évaluation telle qu'elle était au moment du matching. Auto-suffisant (porte `besoinId`), indépendant de toute référence vers un BesoinExprime storage. L'immutabilité repose sur l'invariant métier « le catalogue n'est pas muté en cours de vie applicative ».
 - **Profil → Recommandation** : cardinalité 0..1. Un profil produit au plus une recommandation. Un nouveau matching écrase la précédente.
 - **OffreRecommandee** pointe vers une `Offre` déjà complète (configuration souscriptible). Il n'y a plus de sélection de composants à recommander — la combinaison est matérialisée dans l'Offre. Le matching score des Offres figées et en retient 1 ou 2.
 - **Profil.ponderations** : dénormalisées depuis la Reponse PRIORITES pour accès direct. Le métier les synchronise à la création du profil.
