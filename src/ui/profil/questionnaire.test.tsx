@@ -54,7 +54,7 @@ function etatAffichant(
     questionAffichee: question,
     reponseAffichee: undefined,
     peutRevenir: false,
-    peutAvancer: false,
+    enConsultation: false,
     termine: false,
     ...overrides,
   };
@@ -63,17 +63,17 @@ function etatAffichant(
 function rendre(etat: EtatProfil) {
   const repondre = vi.fn<(valeurs: string[]) => Promise<void>>(async () => {});
   const revenir = vi.fn<() => void>();
-  const avancer = vi.fn<() => void>();
   const utils = render(
-    <Questionnaire
-      etat={etat}
-      repondre={repondre}
-      revenir={revenir}
-      avancer={avancer}
-    />,
+    <Questionnaire etat={etat} repondre={repondre} revenir={revenir} />,
   );
-  return { ...utils, repondre, revenir, avancer };
+  return { ...utils, repondre, revenir };
 }
+
+const boutonSuivant = () =>
+  screen.getByRole('button', { name: /suivant/i }) as HTMLButtonElement;
+
+const boutonPrecedent = () =>
+  screen.getByRole('button', { name: /précédent/i }) as HTMLButtonElement;
 
 describe('Questionnaire — dispatch par type', () => {
   it('rend QuestionChoixUnique pour une question CHOIX_UNIQUE', () => {
@@ -94,12 +94,24 @@ describe('Questionnaire — dispatch par type', () => {
   });
 });
 
-describe('Questionnaire — interactions', () => {
-  it('appelle repondre avec les valeurs choisies à la validation', async () => {
+describe('Questionnaire — bouton Suivant', () => {
+  it('désactivé tant que la sélection courante est invalide', () => {
+    rendre(etatAffichant(FOYER));
+    expect(boutonSuivant().disabled).toBe(true);
+  });
+
+  it('activé dès que la sélection devient valide', async () => {
+    const user = userEvent.setup();
+    rendre(etatAffichant(FOYER));
+    await user.click(screen.getByLabelText('Seul'));
+    expect(boutonSuivant().disabled).toBe(false);
+  });
+
+  it("appelle repondre avec les valeurs sélectionnées au clic Suivant", async () => {
     const user = userEvent.setup();
     const { repondre } = rendre(etatAffichant(FOYER));
     await user.click(screen.getByLabelText('Seul'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
+    await user.click(boutonSuivant());
     expect(repondre).toHaveBeenCalledWith(['q1-seul']);
   });
 
@@ -141,26 +153,18 @@ describe("Questionnaire — isolation d'état entre questions", () => {
         etat={etatAffichant(FOYER)}
         repondre={vi.fn(async () => {})}
         revenir={vi.fn()}
-        avancer={vi.fn()}
       />,
     );
     await user.click(screen.getByLabelText('Seul'));
-    expect(
-      (screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(false);
+    expect(boutonSuivant().disabled).toBe(false);
     rerender(
       <Questionnaire
         etat={etatAffichant(AGE)}
         repondre={vi.fn(async () => {})}
         revenir={vi.fn()}
-        avancer={vi.fn()}
       />,
     );
-    expect(
-      (screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
+    expect(boutonSuivant().disabled).toBe(true);
   });
 
   it('CHOIX_MULTIPLE : la sélection de la question précédente ne contamine pas la suivante', async () => {
@@ -170,50 +174,36 @@ describe("Questionnaire — isolation d'état entre questions", () => {
         etat={etatAffichant(DENTAIRE)}
         repondre={vi.fn(async () => {})}
         revenir={vi.fn()}
-        avancer={vi.fn()}
       />,
     );
     await user.click(screen.getByLabelText('Prothèse'));
-    expect(
-      (screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(false);
+    expect(boutonSuivant().disabled).toBe(false);
     rerender(
       <Questionnaire
         etat={etatAffichant(SITUATION)}
         repondre={vi.fn(async () => {})}
         revenir={vi.fn()}
-        avancer={vi.fn()}
       />,
     );
-    expect(
-      (screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
+    expect(boutonSuivant().disabled).toBe(true);
   });
 });
 
 describe('Questionnaire — navigation', () => {
   it('bouton Précédent désactivé quand peutRevenir=false', () => {
     rendre(etatAffichant(FOYER, { peutRevenir: false }));
-    expect(
-      (screen.getByRole('button', { name: /précédent/i }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
+    expect(boutonPrecedent().disabled).toBe(true);
   });
 
-  it('bouton Suivant désactivé quand peutAvancer=false', () => {
-    rendre(etatAffichant(FOYER, { peutAvancer: false }));
-    expect(
-      (screen.getByRole('button', { name: /suivant/i }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
+  it('bouton Précédent activé quand peutRevenir=true', () => {
+    rendre(etatAffichant(FOYER, { peutRevenir: true }));
+    expect(boutonPrecedent().disabled).toBe(false);
   });
 
   it('bouton Précédent appelle revenir au clic', async () => {
     const user = userEvent.setup();
     const { revenir } = rendre(etatAffichant(FOYER, { peutRevenir: true }));
-    await user.click(screen.getByRole('button', { name: /précédent/i }));
+    await user.click(boutonPrecedent());
     expect(revenir).toHaveBeenCalled();
   });
 
@@ -227,5 +217,20 @@ describe('Questionnaire — navigation', () => {
     expect((screen.getByLabelText('Seul') as HTMLInputElement).checked).toBe(
       true,
     );
+  });
+
+  it('Suivant activé sans interaction quand une réponse passée pré-remplit la question (consultation)', () => {
+    const reponse: Reponse = {
+      id: 'r',
+      question: FOYER,
+      valeurs: ['q1-seul'],
+    };
+    rendre(
+      etatAffichant(FOYER, {
+        reponseAffichee: reponse,
+        enConsultation: true,
+      }),
+    );
+    expect(boutonSuivant().disabled).toBe(false);
   });
 });

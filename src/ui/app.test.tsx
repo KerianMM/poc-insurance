@@ -101,12 +101,42 @@ describe('App — routing Profil ↔ Matching', () => {
       expect(screen.queryByText('Qui couvrir ?')).not.toBeNull(),
     );
     await user.click(screen.getByLabelText('Seul'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
+    await user.click(screen.getByRole('button', { name: /^suivant$/i }));
     await waitFor(() =>
       expect(
         screen.queryByRole('button', { name: /modifier mes réponses/i }),
       ).not.toBeNull(),
     );
+  });
+
+  it("affiche le hero de chargement tant que le profil n'est pas créé", () => {
+    const neverResolves = new Promise<Profil>(() => {});
+    const repoLent: ProfilRepository = {
+      creerNouveau: () => neverResolves,
+      charger: async () => null,
+      enregistrer: async () => {},
+    };
+    const evaluationService = new EvaluationBesoinsService(
+      creerCatalogueEvaluations(),
+    );
+    render(
+      <ProfilProvider repository={repoLent}>
+        <MatchingProvider
+          expressionService={new ExpressionBesoinsService(creerCatalogueRegles())}
+          evaluationService={evaluationService}
+          selectionService={new SelectionService(evaluationService)}
+          fabriqueMateriauNarratif={creerFabriqueMateriauNarratif()}
+          reponsesRepository={reponsesVides}
+          ponderationsRepository={ponderationsNulles}
+          recommandationRepository={recoRepoVide}
+          offres={[]}
+        >
+          <App />
+        </MatchingProvider>
+      </ProfilProvider>,
+    );
+    expect(screen.getByRole('status')).toBeDefined();
+    expect(screen.getByText(/chargement/i)).toBeDefined();
   });
 
   it('revient au Questionnaire via "Modifier mes réponses" depuis l\'écran de matching', async () => {
@@ -116,7 +146,7 @@ describe('App — routing Profil ↔ Matching', () => {
       expect(screen.queryByText('Qui couvrir ?')).not.toBeNull(),
     );
     await user.click(screen.getByLabelText('Seul'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
+    await user.click(screen.getByRole('button', { name: /^suivant$/i }));
     await waitFor(() =>
       expect(
         screen.queryByRole('button', { name: /modifier mes réponses/i }),

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Question } from '../../domain/profil/question.ts';
@@ -23,7 +23,7 @@ describe('QuestionChoixUnique', () => {
       <QuestionChoixUnique
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     expect(screen.getByText('Qui voulez-vous couvrir ?')).toBeDefined();
@@ -34,7 +34,7 @@ describe('QuestionChoixUnique', () => {
       <QuestionChoixUnique
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     const radios = screen.getAllByRole('radio');
@@ -48,7 +48,7 @@ describe('QuestionChoixUnique', () => {
       <QuestionChoixUnique
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     const radios = screen.getAllByRole('radio') as HTMLInputElement[];
@@ -61,7 +61,7 @@ describe('QuestionChoixUnique', () => {
       <QuestionChoixUnique
         question={Q}
         reponseInitiale={reponse}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     const conjoint = screen.getByLabelText('Moi + conjoint(e)') as HTMLInputElement;
@@ -70,44 +70,85 @@ describe('QuestionChoixUnique', () => {
     expect(seul.checked).toBe(false);
   });
 
-  it('désactive le bouton Valider tant qu\'aucune option n\'est cochée', () => {
+  it('notifie onChange au mount avec [] et valide=false quand aucune reponseInitiale', () => {
+    const onChange = vi.fn();
     render(
       <QuestionChoixUnique
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={onChange}
       />,
     );
-    const bouton = screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement;
-    expect(bouton.disabled).toBe(true);
+    expect(onChange).toHaveBeenCalledWith([], false);
   });
 
-  it('active le bouton Valider après sélection', async () => {
+  it('notifie onChange au mount avec la valeur initiale et valide=true', () => {
+    const onChange = vi.fn();
+    const reponse: Reponse = { id: 'r1', question: Q, valeurs: ['opt-seul'] };
+    render(
+      <QuestionChoixUnique
+        question={Q}
+        reponseInitiale={reponse}
+        onChange={onChange}
+      />,
+    );
+    expect(onChange).toHaveBeenCalledWith(['opt-seul'], true);
+  });
+
+  it("notifie onChange avec l'id de l'option sélectionnée et valide=true", async () => {
     const user = userEvent.setup();
+    const onChange = vi.fn();
     render(
       <QuestionChoixUnique
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={onChange}
       />,
     );
     await user.click(screen.getByLabelText('Moi seul'));
-    const bouton = screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement;
-    expect(bouton.disabled).toBe(false);
+    expect(onChange).toHaveBeenLastCalledWith(['opt-seul'], true);
   });
 
-  it('appelle onValider avec l\'id de l\'option sélectionnée', async () => {
-    const user = userEvent.setup();
-    const onValider = vi.fn();
+  it('expose les options dans un radiogroup étiqueté par le titre de la question', () => {
     render(
       <QuestionChoixUnique
         question={Q}
         reponseInitiale={undefined}
-        onValider={onValider}
+        onChange={vi.fn()}
       />,
     );
-    await user.click(screen.getByLabelText('Moi seul'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
-    expect(onValider).toHaveBeenCalledWith(['opt-seul']);
+    const groupe = screen.getByRole('radiogroup', {
+      name: /qui voulez-vous couvrir/i,
+    });
+    expect(groupe).toBeDefined();
+    expect(within(groupe).getAllByRole('radio')).toHaveLength(2);
+  });
+
+  it('place le focus sur le titre de la question au montage', () => {
+    render(
+      <QuestionChoixUnique
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const titre = screen.getByRole('heading', {
+      name: /qui voulez-vous couvrir/i,
+    });
+    expect(document.activeElement).toBe(titre);
+  });
+
+  it('rend le titre avec tabIndex=-1 (focus programmatique, hors tab order)', () => {
+    render(
+      <QuestionChoixUnique
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const titre = screen.getByRole('heading', {
+      name: /qui voulez-vous couvrir/i,
+    });
+    expect((titre as HTMLElement).tabIndex).toBe(-1);
   });
 });

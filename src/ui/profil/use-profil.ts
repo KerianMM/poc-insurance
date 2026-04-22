@@ -10,7 +10,7 @@ export interface EtatProfil {
   questionAffichee: Question | undefined;
   reponseAffichee: Reponse | undefined;
   peutRevenir: boolean;
-  peutAvancer: boolean;
+  enConsultation: boolean;
   termine: boolean;
 }
 
@@ -65,7 +65,7 @@ export function useProfil(): UseProfil {
     questionAffichee,
     reponseAffichee,
     peutRevenir: pasAffiche > 0,
-    peutAvancer: pasAffiche < toutesLesReponses.length,
+    enConsultation: pasAffiche < toutesLesReponses.length,
     termine: questionAffichee === undefined,
   };
 

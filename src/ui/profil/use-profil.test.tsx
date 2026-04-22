@@ -99,7 +99,7 @@ describe('useProfil — état initial après chargement', () => {
     expect(etat.reponseAffichee).toBeUndefined();
     expect(etat.termine).toBe(false);
     expect(etat.peutRevenir).toBe(false);
-    expect(etat.peutAvancer).toBe(false);
+    expect(etat.enConsultation).toBe(false);
   });
 
   it('termine=true si le catalogue ne contient aucune question répondable', async () => {
@@ -174,14 +174,14 @@ describe('useProfil — navigation', () => {
     expect(etatPret(result.current).peutRevenir).toBe(true);
   });
 
-  it('peutAvancer reflète la borne haute (pasAffiche < nb réponses)', async () => {
+  it('enConsultation reflète la borne haute (pasAffiche < nb réponses)', async () => {
     const { result } = await setup([FOYER, AGE]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
-    expect(etatPret(result.current).peutAvancer).toBe(false);
+    expect(etatPret(result.current).enConsultation).toBe(false);
     act(() => result.current.revenir());
-    expect(etatPret(result.current).peutAvancer).toBe(true);
+    expect(etatPret(result.current).enConsultation).toBe(true);
   });
 
   it('modifier une réponse passée réécrit la réponse puis remet pasAffiche sur la prochaine', async () => {
@@ -204,7 +204,7 @@ describe('useProfil — navigation', () => {
     expect(etatPret(result.current).pasAffiche).toBe(0);
   });
 
-  it('avancer() quand peutAvancer=false ne modifie pas pasAffiche', async () => {
+  it('avancer() quand enConsultation=false ne modifie pas pasAffiche', async () => {
     const { result } = await setup([FOYER, AGE]);
     act(() => result.current.avancer());
     expect(etatPret(result.current).pasAffiche).toBe(0);

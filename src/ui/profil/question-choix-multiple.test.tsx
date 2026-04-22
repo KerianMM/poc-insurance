@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Question } from '../../domain/profil/question.ts';
@@ -24,7 +24,7 @@ describe('QuestionChoixMultiple', () => {
       <QuestionChoixMultiple
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     expect(screen.getByText('Soins dentaires prévus ?')).toBeDefined();
@@ -36,7 +36,7 @@ describe('QuestionChoixMultiple', () => {
       <QuestionChoixMultiple
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
@@ -53,7 +53,7 @@ describe('QuestionChoixMultiple', () => {
       <QuestionChoixMultiple
         question={Q}
         reponseInitiale={reponse}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     expect((screen.getByLabelText('Prothèse') as HTMLInputElement).checked).toBe(true);
@@ -61,62 +61,121 @@ describe('QuestionChoixMultiple', () => {
     expect((screen.getByLabelText('Aucun') as HTMLInputElement).checked).toBe(false);
   });
 
-  it('désactive Valider tant qu\'aucune case n\'est cochée', () => {
+  it('notifie onChange au mount avec [] et valide=false quand aucune reponseInitiale', () => {
+    const onChange = vi.fn();
     render(
       <QuestionChoixMultiple
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={onChange}
       />,
     );
-    const bouton = screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement;
-    expect(bouton.disabled).toBe(true);
+    expect(onChange).toHaveBeenCalledWith([], false);
   });
 
-  it('active Valider dès qu\'une case est cochée', async () => {
-    const user = userEvent.setup();
+  it('notifie onChange au mount avec les valeurs initiales et valide=true', () => {
+    const onChange = vi.fn();
+    const reponse: Reponse = {
+      id: 'r1',
+      question: Q,
+      valeurs: ['opt-prothese'],
+    };
     render(
       <QuestionChoixMultiple
         question={Q}
-        reponseInitiale={undefined}
-        onValider={vi.fn()}
+        reponseInitiale={reponse}
+        onChange={onChange}
       />,
     );
-    await user.click(screen.getByLabelText('Prothèse'));
-    const bouton = screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement;
-    expect(bouton.disabled).toBe(false);
+    expect(onChange).toHaveBeenCalledWith(['opt-prothese'], true);
   });
 
-  it('appelle onValider avec les ids cochés', async () => {
+  it('notifie onChange avec les ids cochés et valide=true', async () => {
     const user = userEvent.setup();
-    const onValider = vi.fn();
+    const onChange = vi.fn();
     render(
       <QuestionChoixMultiple
         question={Q}
         reponseInitiale={undefined}
-        onValider={onValider}
+        onChange={onChange}
       />,
     );
     await user.click(screen.getByLabelText('Prothèse'));
     await user.click(screen.getByLabelText('Implant'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
-    expect(onValider).toHaveBeenCalledWith(['opt-prothese', 'opt-implant']);
+    expect(onChange).toHaveBeenLastCalledWith(['opt-prothese', 'opt-implant'], true);
   });
 
-  it('décocher une case la retire du prochain onValider', async () => {
+  it('décocher une case la retire du prochain onChange', async () => {
     const user = userEvent.setup();
-    const onValider = vi.fn();
+    const onChange = vi.fn();
     render(
       <QuestionChoixMultiple
         question={Q}
         reponseInitiale={undefined}
-        onValider={onValider}
+        onChange={onChange}
       />,
     );
     await user.click(screen.getByLabelText('Prothèse'));
     await user.click(screen.getByLabelText('Implant'));
     await user.click(screen.getByLabelText('Prothèse'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
-    expect(onValider).toHaveBeenCalledWith(['opt-implant']);
+    expect(onChange).toHaveBeenLastCalledWith(['opt-implant'], true);
+  });
+
+  it('revient à valide=false quand toutes les cases sont décochées', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <QuestionChoixMultiple
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={onChange}
+      />,
+    );
+    await user.click(screen.getByLabelText('Prothèse'));
+    await user.click(screen.getByLabelText('Prothèse'));
+    expect(onChange).toHaveBeenLastCalledWith([], false);
+  });
+
+  it('expose les options dans un groupe étiqueté par le titre de la question', () => {
+    render(
+      <QuestionChoixMultiple
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const groupe = screen.getByRole('group', {
+      name: /soins dentaires prévus/i,
+    });
+    expect(groupe).toBeDefined();
+    expect(within(groupe).getAllByRole('checkbox')).toHaveLength(3);
+  });
+
+  it('place le focus sur le titre de la question au montage', () => {
+    render(
+      <QuestionChoixMultiple
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const titre = screen.getByRole('heading', {
+      name: /soins dentaires prévus/i,
+    });
+    expect(document.activeElement).toBe(titre);
+  });
+
+  it('rend le titre avec tabIndex=-1 (focus programmatique, hors tab order)', () => {
+    render(
+      <QuestionChoixMultiple
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const titre = screen.getByRole('heading', {
+      name: /soins dentaires prévus/i,
+    });
+    expect((titre as HTMLElement).tabIndex).toBe(-1);
   });
 });

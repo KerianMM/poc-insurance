@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Question } from '../../domain/profil/question.ts';
 import type { Reponse } from '../../domain/profil/reponse.ts';
@@ -6,17 +6,28 @@ import type { Reponse } from '../../domain/profil/reponse.ts';
 export interface ProprietesQuestionChoixMultiple {
   question: Question;
   reponseInitiale: Reponse | undefined;
-  onValider(valeurs: string[]): void;
+  onChange(valeurs: string[], valide: boolean): void;
 }
 
 export function QuestionChoixMultiple({
   question,
   reponseInitiale,
-  onValider,
+  onChange,
 }: ProprietesQuestionChoixMultiple): ReactElement {
   const [selection, setSelection] = useState<string[]>(
     reponseInitiale?.valeurs ?? [],
   );
+  const titreRef = useRef<HTMLHeadingElement>(null);
+  const titreId = `${question.id}-titre`;
+  const aideId = `${question.id}-aide`;
+
+  useEffect(() => {
+    onChange(selection, selection.length > 0);
+  }, [selection, onChange]);
+
+  useEffect(() => {
+    titreRef.current?.focus();
+  }, []);
 
   function basculer(id: string): void {
     setSelection((prev) =>
@@ -25,25 +36,49 @@ export function QuestionChoixMultiple({
   }
 
   return (
-    <div>
-      <h2>{question.libelle}</h2>
-      {question.options.map((option) => (
-        <label key={option.id}>
-          <input
-            type="checkbox"
-            checked={selection.includes(option.id)}
-            onChange={() => basculer(option.id)}
-          />
-          {option.libelle}
-        </label>
-      ))}
-      <button
-        type="button"
-        disabled={selection.length === 0}
-        onClick={() => onValider(selection)}
-      >
-        Valider
-      </button>
+    <div className="card bg-base-100 shadow-xl">
+      <div className="card-body gap-6">
+        <h2
+          ref={titreRef}
+          id={titreId}
+          tabIndex={-1}
+          className="card-title text-2xl outline-none"
+        >
+          {question.libelle}
+        </h2>
+        <p id={aideId} className="text-sm text-base-content/60">
+          Sélectionnez une ou plusieurs options.
+        </p>
+        <div
+          role="group"
+          aria-labelledby={titreId}
+          aria-describedby={aideId}
+          className="flex flex-col gap-2"
+        >
+          {question.options.map((option) => {
+            const actif = selection.includes(option.id);
+            return (
+              <label
+                key={option.id}
+                className={[
+                  'flex cursor-pointer items-center gap-3 rounded-box border p-4 transition-colors',
+                  actif
+                    ? 'border-primary bg-primary/5'
+                    : 'border-base-300 hover:bg-base-200',
+                ].join(' ')}
+              >
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-primary"
+                  checked={actif}
+                  onChange={() => basculer(option.id)}
+                />
+                <span className="label-text text-base">{option.libelle}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

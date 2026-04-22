@@ -800,3 +800,29 @@ L'utilisateur a remarque qu'il etait possible de valider une question a reponse 
 - Dette identifiee : 4 cycles preexistants dans `infrastructure/storage/` autour de `store.ts` (non introduits par la vague 2)
 
 **Statut** : Fait
+
+### Refonte UI avec Tailwind v4 + daisyUI v5
+
+**Demande**
+
+Ameliorer la couche UI du POC : stack CSS moderne, audit UX, implementation des ameliorations, accessibilite, et validation par mutation testing.
+
+**Reponse**
+
+- Installation Tailwind v4 + daisyUI v5 (theme `light`, plugin officiel `@tailwindcss/vite`, import CSS dans `main.tsx`)
+- Audit UX complet inline (shell, questionnaire, repartition points, EcranMatching, a11y, responsive) avec mapping daisyUI par zone
+- Refonte UI en 6 etapes validees une par une :
+  - Suppression de `EcranCalcul` (remplace par `EcranMatching`)
+  - Hero de chargement (`role="status"` + `loading-spinner`)
+  - Renommage semantique `peutAvancer` -> `enConsultation` dans `EtatProfil` (nom honnete : navigation historique, pas validation)
+  - Fusion API `onValider` -> `onChange(valeurs, valide)` dans les 3 composants de question, suppression des boutons "Valider" internes, unique bouton `Suivant` dans le Questionnaire, footer sticky `Precedent`/`Suivant`
+  - Habillage card + radio/checkbox daisyUI sur les questions
+  - Refonte `QuestionRepartitionPoints` en sliders daisyUI avec compteur live, message d'ecart, ticks 0-5 ; alignement pixel-perfect via mesure Playwright du CSS compile (`--range-thumb-size` = 1.25rem, positionnement absolu `calc(0.625rem + track * i/max)`)
+  - Habillage complet `EcranMatching` : hero erreurs factorise (`EtatImpossible`), restitution en card, premiere offre `border-2 border-primary` + badge "Recommandee", alternatives en badge, `CarteOffre` avec blockquote/Pour vous/A accepter/socle en collapse, grid `md:grid-cols-2`
+- Accessibilite : `role="radiogroup"`/`role="group"` + `aria-labelledby`, `aria-live="polite"` sur le compteur, `role="status"`/`role="alert"`, `aria-valuetext` formate sur les sliders, focus management `<h2 tabIndex={-1}>` focalise au mount via `key={question.id}` + `useRef` + `useEffect`, 8 tests a11y ajoutes
+- Campagne Stryker sur 7 fichiers UI : score 65.47% -> 74.82% (+9.35 pts), `app.tsx` a 100%, 14 tests ajoutes tuant 26 mutants contractuels, 70 survivants categorises B avec justifications regroupees (classes CSS cosmetiques, templates d'IDs, mutations equivalentes sous invariants amont, gardes defensives, ticks `aria-hidden`, fixtures rendant certaines branches inatteignables)
+- Sources modifiees : `main.tsx`, `index.css` (cree), `vite.config.ts`, `app.tsx`, `use-profil.ts`, `questionnaire.tsx`, `question-choix-unique.tsx`, `question-choix-multiple.tsx`, `question-repartition-points.tsx`, `ecran-matching.tsx`
+- Suppressions : `ecran-calcul.tsx` + son test
+- Suite complete : 476/476 verts (96/96 sur l'UI)
+
+**Statut** : Fait

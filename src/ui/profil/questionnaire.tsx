@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { EtatProfil } from './use-profil.ts';
 import { QuestionChoixMultiple } from './question-choix-multiple.tsx';
@@ -8,21 +9,29 @@ export interface ProprietesQuestionnaire {
   etat: EtatProfil;
   repondre(valeurs: string[]): Promise<void>;
   revenir(): void;
-  avancer(): void;
 }
+
+interface SelectionCourante {
+  valeurs: string[];
+  valide: boolean;
+}
+
+const SELECTION_VIDE: SelectionCourante = { valeurs: [], valide: false };
 
 export function Questionnaire({
   etat,
   repondre,
   revenir,
-  avancer,
 }: ProprietesQuestionnaire): ReactElement {
+  const [selection, setSelection] = useState<SelectionCourante>(SELECTION_VIDE);
+
+  const onChange = useCallback((valeurs: string[], valide: boolean): void => {
+    setSelection({ valeurs, valide });
+  }, []);
+
   if (etat.questionAffichee === undefined) return <div>Fin</div>;
 
   const question = etat.questionAffichee;
-  const onValider = (valeurs: string[]): void => {
-    void repondre(valeurs);
-  };
 
   let rendu: ReactElement;
   switch (question.type) {
@@ -32,7 +41,7 @@ export function Questionnaire({
           key={question.id}
           question={question}
           reponseInitiale={etat.reponseAffichee}
-          onValider={onValider}
+          onChange={onChange}
         />
       );
       break;
@@ -42,7 +51,7 @@ export function Questionnaire({
           key={question.id}
           question={question}
           reponseInitiale={etat.reponseAffichee}
-          onValider={onValider}
+          onChange={onChange}
         />
       );
       break;
@@ -52,21 +61,41 @@ export function Questionnaire({
           key={question.id}
           question={question}
           reponseInitiale={etat.reponseAffichee}
-          onValider={onValider}
+          onChange={onChange}
         />
       );
       break;
   }
 
+  const onSuivant = (): void => {
+    if (selection.valide) void repondre(selection.valeurs);
+  };
+
   return (
-    <div>
-      {rendu}
-      <button type="button" onClick={revenir} disabled={!etat.peutRevenir}>
-        Précédent
-      </button>
-      <button type="button" onClick={avancer} disabled={!etat.peutAvancer}>
-        Suivant
-      </button>
+    <div className="flex min-h-screen flex-col bg-base-200">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+        {rendu}
+      </main>
+      <footer className="sticky bottom-0 z-10 border-t border-base-300 bg-base-100/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={revenir}
+            disabled={!etat.peutRevenir}
+          >
+            Précédent
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onSuivant}
+            disabled={!selection.valide}
+          >
+            Suivant
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }

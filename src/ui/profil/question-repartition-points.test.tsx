@@ -1,5 +1,4 @@
-import { render, screen } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Question } from '../../domain/profil/question.ts';
 import type { Reponse } from '../../domain/profil/reponse.ts';
@@ -18,13 +17,19 @@ const Q: Question = {
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
+function reglerSlider(libelle: string, valeur: string): void {
+  fireEvent.change(screen.getByLabelText(libelle), {
+    target: { value: valeur },
+  });
+}
+
 describe('QuestionRepartitionPoints', () => {
-  it('affiche le libellé et un input numérique par axe', () => {
+  it('affiche le libellé et un slider par axe', () => {
     render(
       <QuestionRepartitionPoints
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     expect(screen.getByText('Répartissez 5 points')).toBeDefined();
@@ -33,20 +38,20 @@ describe('QuestionRepartitionPoints', () => {
     expect(screen.getByLabelText('Évolutivité')).toBeDefined();
   });
 
-  it('rend des inputs vides quand reponseInitiale est undefined', () => {
+  it('rend des sliders à 0 quand reponseInitiale est undefined', () => {
     render(
       <QuestionRepartitionPoints
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
-    expect((screen.getByLabelText('Immédiateté') as HTMLInputElement).value).toBe('');
-    expect((screen.getByLabelText('Lisibilité') as HTMLInputElement).value).toBe('');
-    expect((screen.getByLabelText('Évolutivité') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('Immédiateté') as HTMLInputElement).value).toBe('0');
+    expect((screen.getByLabelText('Lisibilité') as HTMLInputElement).value).toBe('0');
+    expect((screen.getByLabelText('Évolutivité') as HTMLInputElement).value).toBe('0');
   });
 
-  it('pré-remplit les inputs depuis reponseInitiale', () => {
+  it('pré-remplit les sliders depuis reponseInitiale', () => {
     const reponse: Reponse = {
       id: 'r1',
       question: Q,
@@ -56,7 +61,7 @@ describe('QuestionRepartitionPoints', () => {
       <QuestionRepartitionPoints
         question={Q}
         reponseInitiale={reponse}
-        onValider={vi.fn()}
+        onChange={vi.fn()}
       />,
     );
     expect((screen.getByLabelText('Immédiateté') as HTMLInputElement).value).toBe('2');
@@ -64,68 +69,149 @@ describe('QuestionRepartitionPoints', () => {
     expect((screen.getByLabelText('Évolutivité') as HTMLInputElement).value).toBe('1');
   });
 
-  it('désactive Valider si la somme ≠ 5', async () => {
-    const user = userEvent.setup();
+  it('notifie onChange au mount avec les valeurs initiales à 0 et valide=false', () => {
+    const onChange = vi.fn();
     render(
       <QuestionRepartitionPoints
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={onChange}
       />,
     );
-    await user.type(screen.getByLabelText('Immédiateté'), '2');
-    await user.type(screen.getByLabelText('Lisibilité'), '2');
-    await user.type(screen.getByLabelText('Évolutivité'), '2');
-    const bouton = screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement;
-    expect(bouton.disabled).toBe(true);
+    expect(onChange).toHaveBeenCalledWith(['0', '0', '0'], false);
   });
 
-  it('active Valider si la somme vaut 5', async () => {
-    const user = userEvent.setup();
+  it('notifie valide=false tant que la somme ≠ 5', () => {
+    const onChange = vi.fn();
     render(
       <QuestionRepartitionPoints
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={onChange}
       />,
     );
-    await user.type(screen.getByLabelText('Immédiateté'), '2');
-    await user.type(screen.getByLabelText('Lisibilité'), '2');
-    await user.type(screen.getByLabelText('Évolutivité'), '1');
-    const bouton = screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement;
-    expect(bouton.disabled).toBe(false);
+    reglerSlider('Immédiateté', '2');
+    reglerSlider('Lisibilité', '2');
+    reglerSlider('Évolutivité', '2');
+    expect(onChange).toHaveBeenLastCalledWith(['2', '2', '2'], false);
   });
 
-  it('désactive Valider si une valeur est négative', async () => {
-    const user = userEvent.setup();
+  it('notifie valide=true quand la somme vaut 5', () => {
+    const onChange = vi.fn();
     render(
       <QuestionRepartitionPoints
         question={Q}
         reponseInitiale={undefined}
-        onValider={vi.fn()}
+        onChange={onChange}
       />,
     );
-    await user.type(screen.getByLabelText('Immédiateté'), '7');
-    await user.type(screen.getByLabelText('Lisibilité'), '-1');
-    await user.type(screen.getByLabelText('Évolutivité'), '-1');
-    const bouton = screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement;
-    expect(bouton.disabled).toBe(true);
+    reglerSlider('Immédiateté', '2');
+    reglerSlider('Lisibilité', '2');
+    reglerSlider('Évolutivité', '1');
+    expect(onChange).toHaveBeenLastCalledWith(['2', '2', '1'], true);
   });
 
-  it('appelle onValider avec les valeurs entières sous forme de string', async () => {
-    const user = userEvent.setup();
-    const onValider = vi.fn();
+  it('affiche le compteur "X / 5 points" qui évolue avec la somme', () => {
     render(
       <QuestionRepartitionPoints
         question={Q}
         reponseInitiale={undefined}
-        onValider={onValider}
+        onChange={vi.fn()}
       />,
     );
-    await user.type(screen.getByLabelText('Immédiateté'), '5');
-    await user.type(screen.getByLabelText('Lisibilité'), '0');
-    await user.type(screen.getByLabelText('Évolutivité'), '0');
-    await user.click(screen.getByRole('button', { name: /valider/i }));
-    expect(onValider).toHaveBeenCalledWith(['5', '0', '0']);
+    expect(screen.getByText('0 / 5 points')).toBeDefined();
+    reglerSlider('Immédiateté', '3');
+    expect(screen.getByText('3 / 5 points')).toBeDefined();
+  });
+
+  it('indique les points restants à répartir sous la somme', () => {
+    render(
+      <QuestionRepartitionPoints
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/il reste 5 points/i)).toBeDefined();
+    reglerSlider('Immédiateté', '5');
+    expect(screen.getByText(/répartition complète/i)).toBeDefined();
+  });
+
+  it('annonce la valeur du slider en toutes lettres via aria-valuetext', () => {
+    render(
+      <QuestionRepartitionPoints
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const slider = screen.getByLabelText('Immédiateté');
+    expect(slider.getAttribute('aria-valuetext')).toBe('0 point');
+    reglerSlider('Immédiateté', '1');
+    expect(slider.getAttribute('aria-valuetext')).toBe('1 point');
+    reglerSlider('Immédiateté', '3');
+    expect(slider.getAttribute('aria-valuetext')).toBe('3 points');
+  });
+
+  it('place le compteur dans une région live pour annoncer les changements', () => {
+    render(
+      <QuestionRepartitionPoints
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const region = screen.getByRole('status');
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.textContent).toMatch(/0 \/ 5 points/);
+  });
+
+  it('place le focus sur le titre de la question au montage', () => {
+    render(
+      <QuestionRepartitionPoints
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const titre = screen.getByRole('heading', { name: /répartissez 5 points/i });
+    expect(document.activeElement).toBe(titre);
+  });
+
+  it('rend le titre avec tabIndex=-1 (focus programmatique, hors tab order)', () => {
+    render(
+      <QuestionRepartitionPoints
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const titre = screen.getByRole('heading', { name: /répartissez 5 points/i });
+    expect((titre as HTMLElement).tabIndex).toBe(-1);
+  });
+
+  it('regroupe les sliders dans un role="group" étiqueté par le titre', () => {
+    render(
+      <QuestionRepartitionPoints
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const groupe = screen.getByRole('group', { name: /répartissez 5 points/i });
+    expect(groupe).toBeDefined();
+  });
+
+  it('affiche "en trop" quand la somme dépasse 5', () => {
+    render(
+      <QuestionRepartitionPoints
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    reglerSlider('Immédiateté', '3');
+    reglerSlider('Lisibilité', '3');
+    expect(screen.getByText(/1 point en trop/i)).toBeDefined();
   });
 });

@@ -120,6 +120,12 @@ const REPONSES_OPTIQUE: ReponseMatching[] = [
   { cleQuestion: 'MEDECINES_DOUCES', clesOptions: ['MEDECINES_DOUCES_REGULIER'] },
 ];
 
+const ANGLES_VIDES = {
+  IMMEDIATETE: '',
+  LISIBILITE: '',
+  EVOLUTIVITE: '',
+};
+
 function rendreEcran(
   reponses: readonly ReponseMatching[],
   offres: readonly Offre[],
@@ -162,6 +168,11 @@ describe('EcranMatching — restitution du profil', () => {
     rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)], onModifier);
     await user.click(screen.getByRole('button', { name: /modifier mes réponses/i }));
     expect(onModifier).toHaveBeenCalled();
+  });
+
+  it("affiche 'Aucun besoin particulier' quand aucun besoin n'est exprimé", () => {
+    rendreEcran([], [offreComplete('A', 'Offre A', ANGLES_A)]);
+    expect(screen.getByText(/aucun besoin particulier/i)).toBeDefined();
   });
 });
 
@@ -216,6 +227,55 @@ describe('EcranMatching — affichage des offres', () => {
     expect(screen.getAllByRole('button', { name: /souscrire/i })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: /voir détail/i })).toHaveLength(2);
   });
+
+  it('marque la première offre comme Recommandée et elle seule', () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    const articles = screen.getAllByRole('article');
+    expect(within(articles[0]!).getByText(/recommandée/i)).toBeDefined();
+    expect(screen.getAllByText(/recommandée/i)).toHaveLength(1);
+  });
+
+  it("n'affiche pas de blockquote pour une offre dont l'angle est vide", () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_VIDES)]);
+    const articles = screen.getAllByRole('article');
+    expect(within(articles[0]!).queryByText(/«/)).toBeNull();
+  });
+
+  it("affiche un message de repli quand l'offre n'a pas de points forts", () => {
+    rendreEcran([], [offreComplete('A', 'Offre A', ANGLES_A)]);
+    const articles = screen.getAllByRole('article');
+    expect(within(articles[0]!).getByText(/aucun point fort/i)).toBeDefined();
+  });
+
+  it("affiche 'Aucune limite majeure' quand l'offre n'a pas de friction", () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    const articles = screen.getAllByRole('article');
+    expect(within(articles[0]!).getByText(/aucune limite majeure/i)).toBeDefined();
+  });
+
+  it('affiche le libellé du besoin de friction pour une offre incomplète', () => {
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    const articles = screen.getAllByRole('article');
+    expect(within(articles[1]!).queryByText(/aucune limite majeure/i)).toBeNull();
+    expect(
+      within(articles[1]!).getByText(/médecines douces/i),
+    ).toBeDefined();
+  });
+
+  it("affiche le repli '—' quand le socle est vide", () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    const articles = screen.getAllByRole('article');
+    const titreSocle = within(articles[0]!).getByText(/socle garanti/i);
+    const collapse = titreSocle.closest('.collapse');
+    expect(collapse).not.toBeNull();
+    expect(within(collapse as HTMLElement).getByText('—')).toBeDefined();
+  });
 });
 
 describe('EcranMatching — comparateur', () => {
@@ -238,11 +298,22 @@ describe('EcranMatching — comparateur', () => {
 describe('EcranMatching — cas dégradés', () => {
   it('affiche un message si aucune offre dans le catalogue', () => {
     rendreEcran(REPONSES_OPTIQUE, []);
-    expect(screen.getByText(/aucune recommandation|pas de recommandation/i)).toBeDefined();
+    expect(
+      screen.getByRole('heading', {
+        name: /aucune recommandation|pas de recommandation/i,
+      }),
+    ).toBeDefined();
   });
 
   it('affiche un message si les pondérations ne sont pas renseignées', () => {
     rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)], () => {}, null);
-    expect(screen.getByText(/priorités.*non renseignées|recommandation indisponible/i)).toBeDefined();
+    expect(
+      screen.getByRole('heading', { name: /recommandation indisponible/i }),
+    ).toBeDefined();
+  });
+
+  it('annonce les états dégradés via role="alert" pour les AT', () => {
+    rendreEcran(REPONSES_OPTIQUE, []);
+    expect(screen.getByRole('alert')).toBeDefined();
   });
 });

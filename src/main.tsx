@@ -1,7 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import './index.css';
 import { creerExpressionBesoinsService } from './domain/matching/matching-setup.ts';
 import { creerEvaluationBesoinsService } from './domain/matching/evaluation-setup.ts';
+import { creerFabriqueMateriauNarratif } from './domain/matching/narratif-setup.ts';
 import { SelectionService } from './domain/matching/selection-service.ts';
 import { mapperOffre } from './infrastructure/matching/map-offre.ts';
 import { PonderationsRepositoryStore } from './infrastructure/matching/ponderations-repository-store.ts';
@@ -25,6 +27,7 @@ const repository = new ProfilRepositoryStore(store);
 const expressionService = creerExpressionBesoinsService();
 const evaluationService = creerEvaluationBesoinsService();
 const selectionService = new SelectionService(evaluationService);
+const fabriqueMateriauNarratif = creerFabriqueMateriauNarratif();
 const reponsesRepository = new ReponsesMatchingRepositoryStore(store);
 const ponderationsRepository = new PonderationsRepositoryStore(store);
 const recommandationRepository = new RecommandationRepositoryStore(store);
@@ -37,6 +40,7 @@ createRoot(document.getElementById('root')!).render(
         expressionService={expressionService}
         evaluationService={evaluationService}
         selectionService={selectionService}
+        fabriqueMateriauNarratif={fabriqueMateriauNarratif}
         reponsesRepository={reponsesRepository}
         ponderationsRepository={ponderationsRepository}
         recommandationRepository={recommandationRepository}
