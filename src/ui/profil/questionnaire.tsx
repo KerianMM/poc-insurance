@@ -29,6 +29,7 @@ export function Questionnaire({
     case 'CHOIX_UNIQUE':
       rendu = (
         <QuestionChoixUnique
+          key={question.id}
           question={question}
           reponseInitiale={etat.reponseAffichee}
           onValider={onValider}
@@ -38,6 +39,7 @@ export function Questionnaire({
     case 'CHOIX_MULTIPLE':
       rendu = (
         <QuestionChoixMultiple
+          key={question.id}
           question={question}
           reponseInitiale={etat.reponseAffichee}
           onValider={onValider}
@@ -47,6 +49,7 @@ export function Questionnaire({
     case 'REPARTITION_POINTS':
       rendu = (
         <QuestionRepartitionPoints
+          key={question.id}
           question={question}
           reponseInitiale={etat.reponseAffichee}
           onValider={onValider}

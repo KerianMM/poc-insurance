@@ -109,6 +109,90 @@ describe('Questionnaire — interactions', () => {
   });
 });
 
+describe("Questionnaire — isolation d'état entre questions", () => {
+  const AGE: Question = {
+    id: 'q2',
+    cle: 'AGE',
+    libelle: "Tranche d'âge ?",
+    type: 'CHOIX_UNIQUE',
+    options: [
+      { id: 'q2-moins-30', cle: 'AGE_MOINS_30', libelle: 'Moins de 30' },
+      { id: 'q2-30-50', cle: 'AGE_30_50', libelle: '30-50' },
+    ],
+    conditionAffichage: { type: 'TOUJOURS' },
+  };
+
+  const SITUATION: Question = {
+    id: 'q12',
+    cle: 'SITUATION',
+    libelle: 'Situation ?',
+    type: 'CHOIX_MULTIPLE',
+    options: [
+      { id: 'q12-grossesse', cle: 'SITUATION_GROSSESSE', libelle: 'Grossesse' },
+      { id: 'q12-oncologie', cle: 'SITUATION_ONCOLOGIE', libelle: 'Oncologie' },
+    ],
+    conditionAffichage: { type: 'TOUJOURS' },
+  };
+
+  it("CHOIX_UNIQUE : la sélection de la question précédente ne contamine pas la suivante", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <Questionnaire
+        etat={etatAffichant(FOYER)}
+        repondre={vi.fn(async () => {})}
+        revenir={vi.fn()}
+        avancer={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByLabelText('Seul'));
+    expect(
+      (screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
+    rerender(
+      <Questionnaire
+        etat={etatAffichant(AGE)}
+        repondre={vi.fn(async () => {})}
+        revenir={vi.fn()}
+        avancer={vi.fn()}
+      />,
+    );
+    expect(
+      (screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
+
+  it('CHOIX_MULTIPLE : la sélection de la question précédente ne contamine pas la suivante', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <Questionnaire
+        etat={etatAffichant(DENTAIRE)}
+        repondre={vi.fn(async () => {})}
+        revenir={vi.fn()}
+        avancer={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByLabelText('Prothèse'));
+    expect(
+      (screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
+    rerender(
+      <Questionnaire
+        etat={etatAffichant(SITUATION)}
+        repondre={vi.fn(async () => {})}
+        revenir={vi.fn()}
+        avancer={vi.fn()}
+      />,
+    );
+    expect(
+      (screen.getByRole('button', { name: /valider/i }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
+});
+
 describe('Questionnaire — navigation', () => {
   it('bouton Précédent désactivé quand peutRevenir=false', () => {
     rendre(etatAffichant(FOYER, { peutRevenir: false }));

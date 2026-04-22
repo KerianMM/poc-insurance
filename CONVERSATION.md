@@ -760,3 +760,20 @@ Decisions de methode :
 - Les docs acceptent les cles semantiques mais certaines tournures positionnelles demandent une reformulation narrative
 
 **Statut** : Fait
+
+### Fix fuite de state entre questions (key par question.id) (2026-04-22)
+
+**Demande**
+
+L'utilisateur a remarque qu'il etait possible de valider une question a reponse unique sans en selectionner aucune.
+
+**Reponse**
+
+- Diagnostic : les composants `QuestionChoixUnique`, `QuestionChoixMultiple` et `QuestionRepartitionPoints` initialisent leur state via `useState(reponseInitiale?.valeurs ?? ...)`. L'initialiseur ne s'execute qu'au montage. `Questionnaire.tsx` rendant toujours le meme type de composant a la meme position entre deux questions, React conserve l'instance et la selection d'une question precedente fuit sur la suivante, permettant de valider avec un id d'option qui n'appartient plus a la question affichee
+- Analyse parallele du catalogue CHOIX_MULTIPLE (agent general-purpose) : une seule question concernee (`DENTAIRE`), deja pourvue des options `DENTAIRE_AUCUN` et `DENTAIRE_INCERTAIN`, rien a ajouter ; la regle `valeurs.length >= 1` reste donc contournable cote utilisateur par une option explicite
+- Flux TDD : ajout d'un bloc "Questionnaire — isolation d'etat entre questions" dans `questionnaire.test.tsx` avec 2 tests (CHOIX_UNIQUE et CHOIX_MULTIPLE) simulant la navigation entre deux questions via `rerender` ; bug reproduit (tests rouges)
+- Fix : ajout de `key={question.id}` sur chaque `QuestionChoix*` dans `Questionnaire.tsx` pour forcer React a remonter l'instance lorsque l'identite conceptuelle de la question change ; le state se reinitialise alors depuis `reponseInitiale`
+- Verification : 297/297 tests verts, mutation testing Stryker sur `src/ui/profil/questionnaire.tsx` -> 13/13 mutants tues, score 100 %
+- Methode retenue : `key={instance.id}` comme pattern idiomatique pour reinitialiser un sous-arbre quand l'identite change alors que type et position sont identiques, preferable a un `useEffect` de reset (anti-pattern). A garder en tete pour tout composant consommant une entite metier via `useState(propsInitiales)`
+
+**Statut** : Fait
