@@ -1,49 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CleOption, CleQuestion, Question, TypeQuestion } from '../profil/question';
-import type { Reponse } from '../profil/reponse';
 import { RegleProtheseDentaire } from './regle-prothese-dentaire';
-
-function questionAvecOptions(
-  cle: CleQuestion,
-  optionsCles: readonly CleOption[],
-  type: TypeQuestion = 'CHOIX_UNIQUE',
-): Question {
-  return {
-    id: `id-${cle}`,
-    cle,
-    libelle: cle,
-    type,
-    options: optionsCles.map((ocle) => ({
-      id: `id-${ocle}`,
-      cle: ocle,
-      libelle: ocle,
-    })),
-    conditionAffichage: { type: 'TOUJOURS' },
-  };
-}
-
-function reponseA(question: Question, ...optionCles: CleOption[]): Reponse {
-  const valeurs = optionCles.map((ocle) => {
-    const o = question.options.find((op) => op.cle === ocle);
-    if (!o) throw new Error(`Option ${ocle} absente`);
-    return o.id;
-  });
-  return { id: `r-${question.cle}-${optionCles.join('-')}`, question, valeurs };
-}
-
-const Q6 = questionAvecOptions(
-  'Q6',
-  [
-    'Q6_AUCUN',
-    'Q6_PROTHESE',
-    'Q6_IMPLANT',
-    'Q6_ORTHODONTIE',
-    'Q6_PARODONTOLOGIE',
-    'Q6_INCERTAIN',
-  ],
-  'CHOIX_MULTIPLE',
-);
-const Q6_1 = questionAvecOptions('Q6_1', ['Q6_1_OUI', 'Q6_1_NON']);
+import type { ReponseMatching } from './reponse-matching';
 
 describe('RegleProtheseDentaire', () => {
   it('retourne null quand Q6 absente', () => {
@@ -51,15 +8,13 @@ describe('RegleProtheseDentaire', () => {
   });
 
   it('retourne null quand Q6 ne contient ni PROTHESE ni INCERTAIN', () => {
-    expect(
-      new RegleProtheseDentaire().appliquer([reponseA(Q6, 'Q6_IMPLANT')]),
-    ).toBeNull();
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q6', clesOptions: ['Q6_IMPLANT'] }];
+    expect(new RegleProtheseDentaire().appliquer(reponses)).toBeNull();
   });
 
   it("exprime 'envisage' sans eventuel quand Q6_PROTHESE et Q6.1 absente", () => {
-    expect(
-      new RegleProtheseDentaire().appliquer([reponseA(Q6, 'Q6_PROTHESE')]),
-    ).toEqual({
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q6', clesOptions: ['Q6_PROTHESE'] }];
+    expect(new RegleProtheseDentaire().appliquer(reponses)).toEqual({
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: false,
@@ -68,12 +23,11 @@ describe('RegleProtheseDentaire', () => {
   });
 
   it("exprime 'envisage' sans eventuel quand Q6_PROTHESE et Q6.1 = Q6_1_NON", () => {
-    expect(
-      new RegleProtheseDentaire().appliquer([
-        reponseA(Q6, 'Q6_PROTHESE'),
-        reponseA(Q6_1, 'Q6_1_NON'),
-      ]),
-    ).toEqual({
+    const reponses: ReponseMatching[] = [
+      { cleQuestion: 'Q6', clesOptions: ['Q6_PROTHESE'] },
+      { cleQuestion: 'Q6_1', clesOptions: ['Q6_1_NON'] },
+    ];
+    expect(new RegleProtheseDentaire().appliquer(reponses)).toEqual({
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: false,
@@ -82,12 +36,11 @@ describe('RegleProtheseDentaire', () => {
   });
 
   it("exprime 'envisage' avec eventuel true quand Q6_PROTHESE et Q6.1 = Q6_1_OUI (< 12 mois)", () => {
-    expect(
-      new RegleProtheseDentaire().appliquer([
-        reponseA(Q6, 'Q6_PROTHESE'),
-        reponseA(Q6_1, 'Q6_1_OUI'),
-      ]),
-    ).toEqual({
+    const reponses: ReponseMatching[] = [
+      { cleQuestion: 'Q6', clesOptions: ['Q6_PROTHESE'] },
+      { cleQuestion: 'Q6_1', clesOptions: ['Q6_1_OUI'] },
+    ];
+    expect(new RegleProtheseDentaire().appliquer(reponses)).toEqual({
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: true,
@@ -96,9 +49,8 @@ describe('RegleProtheseDentaire', () => {
   });
 
   it("exprime 'incertain' quand Q6 contient Q6_INCERTAIN seul", () => {
-    expect(
-      new RegleProtheseDentaire().appliquer([reponseA(Q6, 'Q6_INCERTAIN')]),
-    ).toEqual({
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q6', clesOptions: ['Q6_INCERTAIN'] }];
+    expect(new RegleProtheseDentaire().appliquer(reponses)).toEqual({
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'incertain',
       eventuel: false,
@@ -107,11 +59,10 @@ describe('RegleProtheseDentaire', () => {
   });
 
   it("priorité : Q6_PROTHESE + Q6_INCERTAIN → 'envisage'", () => {
-    expect(
-      new RegleProtheseDentaire().appliquer([
-        reponseA(Q6, 'Q6_PROTHESE', 'Q6_INCERTAIN'),
-      ]),
-    ).toEqual({
+    const reponses: ReponseMatching[] = [
+      { cleQuestion: 'Q6', clesOptions: ['Q6_PROTHESE', 'Q6_INCERTAIN'] },
+    ];
+    expect(new RegleProtheseDentaire().appliquer(reponses)).toEqual({
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: false,

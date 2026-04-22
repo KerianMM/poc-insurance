@@ -1,39 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { CleOption, CleQuestion, Question, TypeQuestion } from '../profil/question';
-import type { Reponse } from '../profil/reponse';
 import type { BesoinId } from './besoin';
 import {
   creerCatalogueRegles,
   creerExpressionBesoinsService,
 } from './matching-setup';
-
-function questionAvecOptions(
-  cle: CleQuestion,
-  optionsCles: readonly CleOption[],
-  type: TypeQuestion = 'CHOIX_UNIQUE',
-): Question {
-  return {
-    id: `id-${cle}`,
-    cle,
-    libelle: cle,
-    type,
-    options: optionsCles.map((ocle) => ({
-      id: `id-${ocle}`,
-      cle: ocle,
-      libelle: ocle,
-    })),
-    conditionAffichage: { type: 'TOUJOURS' },
-  };
-}
-
-function reponseA(question: Question, ...optionCles: CleOption[]): Reponse {
-  const valeurs = optionCles.map((ocle) => {
-    const o = question.options.find((op) => op.cle === ocle);
-    if (!o) throw new Error(`Option ${ocle} absente`);
-    return o.id;
-  });
-  return { id: `r-${question.cle}-${optionCles.join('-')}`, question, valeurs };
-}
+import type { ReponseMatching } from './reponse-matching';
 
 const TOUS_LES_BESOINS: readonly BesoinId[] = [
   'OPTIQUE',
@@ -75,36 +46,13 @@ describe('matching-setup', () => {
   });
 
   it('scénario end-to-end : famille avec prothèse court-terme, ostéo régulier et grossesse', () => {
-    const Q1 = questionAvecOptions('Q1', ['Q1_SEUL', 'Q1_FAMILLE']);
-    const Q3 = questionAvecOptions('Q3', ['Q3_OUI', 'Q3_NON']);
-    const Q6 = questionAvecOptions(
-      'Q6',
-      [
-        'Q6_AUCUN',
-        'Q6_PROTHESE',
-        'Q6_IMPLANT',
-        'Q6_ORTHODONTIE',
-        'Q6_PARODONTOLOGIE',
-        'Q6_INCERTAIN',
-      ],
-      'CHOIX_MULTIPLE',
-    );
-    const Q6_1 = questionAvecOptions('Q6_1', ['Q6_1_OUI', 'Q6_1_NON']);
-    const Q9 = questionAvecOptions('Q9', ['Q9_JAMAIS', 'Q9_OCCASIONNEL', 'Q9_REGULIER']);
-    const Q12 = questionAvecOptions('Q12', [
-      'Q12_AUCUNE',
-      'Q12_GROSSESSE',
-      'Q12_ONCOLOGIE',
-      'Q12_APPAREILLAGE',
-    ]);
-
-    const reponses: Reponse[] = [
-      reponseA(Q1, 'Q1_FAMILLE'),
-      reponseA(Q3, 'Q3_OUI'),
-      reponseA(Q6, 'Q6_PROTHESE'),
-      reponseA(Q6_1, 'Q6_1_OUI'),
-      reponseA(Q9, 'Q9_REGULIER'),
-      reponseA(Q12, 'Q12_GROSSESSE'),
+    const reponses: ReponseMatching[] = [
+      { cleQuestion: 'Q1', clesOptions: ['Q1_FAMILLE'] },
+      { cleQuestion: 'Q3', clesOptions: ['Q3_OUI'] },
+      { cleQuestion: 'Q6', clesOptions: ['Q6_PROTHESE'] },
+      { cleQuestion: 'Q6_1', clesOptions: ['Q6_1_OUI'] },
+      { cleQuestion: 'Q9', clesOptions: ['Q9_REGULIER'] },
+      { cleQuestion: 'Q12', clesOptions: ['Q12_GROSSESSE'] },
     ];
 
     const besoins = creerExpressionBesoinsService().exprimer(reponses);

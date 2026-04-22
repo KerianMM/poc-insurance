@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -17,7 +17,7 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export class RegleLentilles implements RegleExpressionBesoin {
   readonly besoinId = 'LENTILLES' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q = trouverReponse(reponses, 'Q5_2');
     if (q === undefined || !contientOption(q, 'Q5_2_OUI')) return null;
     return {

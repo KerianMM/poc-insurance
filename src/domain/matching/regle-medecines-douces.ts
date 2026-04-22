@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -25,7 +25,7 @@ export type ContexteMedecinesDouces = 'occasionnel' | 'regulier';
 export class RegleMedecinesDouces implements RegleExpressionBesoin {
   readonly besoinId = 'MEDECINES_DOUCES' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q9 = trouverReponse(reponses, 'Q9');
     if (q9 === undefined) return null;
     if (contientOption(q9, 'Q9_REGULIER')) {

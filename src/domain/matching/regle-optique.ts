@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -27,7 +27,7 @@ export type ContexteOptique = 'simples' | 'complexes';
 export class RegleOptique implements RegleExpressionBesoin {
   readonly besoinId = 'OPTIQUE' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q5 = trouverReponse(reponses, 'Q5');
     if (q5 === undefined) return null;
     if (!contientOption(q5, 'Q5_OUI')) return null;

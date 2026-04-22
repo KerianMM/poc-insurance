@@ -1,13 +1,22 @@
 import type { ReactElement } from 'react';
+import type { EtatProfil } from './use-profil.ts';
 import { QuestionChoixMultiple } from './question-choix-multiple.tsx';
 import { QuestionChoixUnique } from './question-choix-unique.tsx';
 import { QuestionRepartitionPoints } from './question-repartition-points.tsx';
-import { useProfil } from './use-profil.ts';
 
-export function Questionnaire(): ReactElement {
-  const { etat, repondre, revenir, avancer } = useProfil();
+export interface ProprietesQuestionnaire {
+  etat: EtatProfil;
+  repondre(valeurs: string[]): Promise<void>;
+  revenir(): void;
+  avancer(): void;
+}
 
-  if (etat === 'chargement') return <div>Chargement…</div>;
+export function Questionnaire({
+  etat,
+  repondre,
+  revenir,
+  avancer,
+}: ProprietesQuestionnaire): ReactElement {
   if (etat.questionAffichee === undefined) return <div>Fin</div>;
 
   const question = etat.questionAffichee;

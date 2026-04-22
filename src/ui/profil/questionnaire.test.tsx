@@ -1,11 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Profil } from '../../domain/profil/profil.ts';
-import type { ProfilRepository } from '../../domain/profil/profil-repository.ts';
 import type { Question } from '../../domain/profil/question.ts';
-import { ProfilProvider } from './profil-context.tsx';
+import type { Reponse } from '../../domain/profil/reponse.ts';
 import { Questionnaire } from './questionnaire.tsx';
+import type { EtatProfil } from './use-profil.ts';
 
 const Q1: Question = {
   id: 'q1',
@@ -44,117 +44,104 @@ const Q13: Question = {
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
-class FakeProfilRepository implements ProfilRepository {
-  private readonly profils = new Map<string, Profil>();
-  private nextId = 1;
-
-  constructor(private readonly catalogue: readonly Question[]) {}
-
-  async creerNouveau(): Promise<Profil> {
-    const id = `p-${this.nextId++}`;
-    const profil = new Profil(id, new Date(), this.catalogue, []);
-    this.profils.set(id, profil);
-    return profil;
-  }
-
-  async charger(id: string): Promise<Profil | null> {
-    return this.profils.get(id) ?? null;
-  }
-
-  async enregistrer(profil: Profil): Promise<void> {
-    this.profils.set(profil.id, profil);
-  }
+function etatAffichant(
+  question: Question,
+  overrides: Partial<EtatProfil> = {},
+): EtatProfil {
+  return {
+    profil: new Profil('p', new Date(), [question], []),
+    pasAffiche: 0,
+    questionAffichee: question,
+    reponseAffichee: undefined,
+    peutRevenir: false,
+    peutAvancer: false,
+    termine: false,
+    ...overrides,
+  };
 }
 
-function renderQuestionnaire(catalogue: readonly Question[]) {
-  const repo = new FakeProfilRepository(catalogue);
-  return render(
-    <ProfilProvider repository={repo}>
-      <Questionnaire />
-    </ProfilProvider>,
+function rendre(etat: EtatProfil) {
+  const repondre = vi.fn<(valeurs: string[]) => Promise<void>>(async () => {});
+  const revenir = vi.fn<() => void>();
+  const avancer = vi.fn<() => void>();
+  const utils = render(
+    <Questionnaire
+      etat={etat}
+      repondre={repondre}
+      revenir={revenir}
+      avancer={avancer}
+    />,
   );
+  return { ...utils, repondre, revenir, avancer };
 }
 
 describe('Questionnaire — dispatch par type', () => {
-  it('rend QuestionChoixUnique pour une question CHOIX_UNIQUE', async () => {
-    renderQuestionnaire([Q1]);
-    await waitFor(() =>
-      expect(screen.queryAllByRole('radio')).toHaveLength(2),
-    );
+  it('rend QuestionChoixUnique pour une question CHOIX_UNIQUE', () => {
+    rendre(etatAffichant(Q1));
+    expect(screen.queryAllByRole('radio')).toHaveLength(2);
   });
 
-  it('rend QuestionChoixMultiple pour une question CHOIX_MULTIPLE', async () => {
-    renderQuestionnaire([Q6]);
-    await waitFor(() =>
-      expect(screen.queryAllByRole('checkbox')).toHaveLength(2),
-    );
+  it('rend QuestionChoixMultiple pour une question CHOIX_MULTIPLE', () => {
+    rendre(etatAffichant(Q6));
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(2);
   });
 
-  it('rend QuestionRepartitionPoints pour une question REPARTITION_POINTS', async () => {
-    renderQuestionnaire([Q13]);
-    await waitFor(() =>
-      expect(screen.queryByLabelText('Immédiateté')).not.toBeNull(),
-    );
+  it('rend QuestionRepartitionPoints pour une question REPARTITION_POINTS', () => {
+    rendre(etatAffichant(Q13));
+    expect(screen.getByLabelText('Immédiateté')).toBeDefined();
     expect(screen.getByLabelText('Lisibilité')).toBeDefined();
     expect(screen.getByLabelText('Évolutivité')).toBeDefined();
   });
 });
 
-describe('Questionnaire — progression', () => {
-  it('passe à la question suivante après validation', async () => {
+describe('Questionnaire — interactions', () => {
+  it('appelle repondre avec les valeurs choisies à la validation', async () => {
     const user = userEvent.setup();
-    renderQuestionnaire([Q1, Q6]);
-    await waitFor(() => expect(screen.queryByText('Qui couvrir ?')).not.toBeNull());
+    const { repondre } = rendre(etatAffichant(Q1));
     await user.click(screen.getByLabelText('Seul'));
     await user.click(screen.getByRole('button', { name: /valider/i }));
-    await waitFor(() => expect(screen.queryByText('Dentaire ?')).not.toBeNull());
+    expect(repondre).toHaveBeenCalledWith(['q1-seul']);
   });
 
-  it('affiche "Fin" quand toutes les questions sont répondues', async () => {
-    const user = userEvent.setup();
-    renderQuestionnaire([Q1]);
-    await waitFor(() => expect(screen.queryByText('Qui couvrir ?')).not.toBeNull());
-    await user.click(screen.getByLabelText('Seul'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
-    await waitFor(() => expect(screen.queryByText('Fin')).not.toBeNull());
+  it('affiche "Fin" quand questionAffichee est undefined', () => {
+    rendre(etatAffichant(Q1, { questionAffichee: undefined, termine: true }));
+    expect(screen.queryByText('Fin')).not.toBeNull();
   });
 });
 
 describe('Questionnaire — navigation', () => {
-  it('bouton Précédent désactivé à la première question', async () => {
-    renderQuestionnaire([Q1]);
-    await waitFor(() => expect(screen.queryByText('Qui couvrir ?')).not.toBeNull());
-    const precedent = screen.getByRole('button', { name: /précédent/i }) as HTMLButtonElement;
-    expect(precedent.disabled).toBe(true);
+  it('bouton Précédent désactivé quand peutRevenir=false', () => {
+    rendre(etatAffichant(Q1, { peutRevenir: false }));
+    expect(
+      (screen.getByRole('button', { name: /précédent/i }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
   });
 
-  it('bouton Suivant désactivé tant qu\'aucune réponse n\'a été donnée', async () => {
-    renderQuestionnaire([Q1, Q6]);
-    await waitFor(() => expect(screen.queryByText('Qui couvrir ?')).not.toBeNull());
-    const suivant = screen.getByRole('button', { name: /suivant/i }) as HTMLButtonElement;
-    expect(suivant.disabled).toBe(true);
+  it('bouton Suivant désactivé quand peutAvancer=false', () => {
+    rendre(etatAffichant(Q1, { peutAvancer: false }));
+    expect(
+      (screen.getByRole('button', { name: /suivant/i }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
   });
 
-  it('bouton Précédent actif après avoir répondu à une question', async () => {
+  it('bouton Précédent appelle revenir au clic', async () => {
     const user = userEvent.setup();
-    renderQuestionnaire([Q1, Q6]);
-    await waitFor(() => expect(screen.queryByText('Qui couvrir ?')).not.toBeNull());
-    await user.click(screen.getByLabelText('Seul'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
-    await waitFor(() => expect(screen.queryByText('Dentaire ?')).not.toBeNull());
-    const precedent = screen.getByRole('button', { name: /précédent/i }) as HTMLButtonElement;
-    expect(precedent.disabled).toBe(false);
-  });
-
-  it('Précédent ramène à la question précédente avec la réponse pré-remplie', async () => {
-    const user = userEvent.setup();
-    renderQuestionnaire([Q1, Q6]);
-    await waitFor(() => expect(screen.queryByText('Qui couvrir ?')).not.toBeNull());
-    await user.click(screen.getByLabelText('Seul'));
-    await user.click(screen.getByRole('button', { name: /valider/i }));
-    await waitFor(() => expect(screen.queryByText('Dentaire ?')).not.toBeNull());
+    const { revenir } = rendre(etatAffichant(Q1, { peutRevenir: true }));
     await user.click(screen.getByRole('button', { name: /précédent/i }));
-    await waitFor(() => expect(screen.queryByText('Qui couvrir ?')).not.toBeNull());
-    expect((screen.getByLabelText('Seul') as HTMLInputElement).checked).toBe(true);
+    expect(revenir).toHaveBeenCalled();
+  });
+
+  it('pré-remplit la réponse courante quand reponseAffichee est fournie', () => {
+    const reponse: Reponse = {
+      id: 'r',
+      question: Q1,
+      valeurs: ['q1-seul'],
+    };
+    rendre(etatAffichant(Q1, { reponseAffichee: reponse }));
+    expect((screen.getByLabelText('Seul') as HTMLInputElement).checked).toBe(
+      true,
+    );
   });
 });

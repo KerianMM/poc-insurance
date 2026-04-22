@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -30,7 +30,7 @@ export type ContexteProtheseDentaire = 'envisage' | 'incertain';
 export class RegleProtheseDentaire implements RegleExpressionBesoin {
   readonly besoinId = 'PROTHESE_DENTAIRE' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q6 = trouverReponse(reponses, 'Q6');
     if (q6 === undefined) return null;
     if (contientOption(q6, 'Q6_PROTHESE')) {

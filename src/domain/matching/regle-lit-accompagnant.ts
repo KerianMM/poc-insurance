@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -19,7 +19,7 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export class RegleLitAccompagnant implements RegleExpressionBesoin {
   readonly besoinId = 'LIT_ACCOMPAGNANT' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q7 = trouverReponse(reponses, 'Q7');
     if (q7 === undefined || !contientOption(q7, 'Q7_CONFORT_MAX')) return null;
     return {

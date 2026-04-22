@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -18,7 +18,7 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export class RegleCureThermale implements RegleExpressionBesoin {
   readonly besoinId = 'CURE_THERMALE' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q11 = trouverReponse(reponses, 'Q11');
     if (q11 === undefined || !contientOption(q11, 'Q11_OUI')) return null;
     return {

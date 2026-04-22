@@ -1,33 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CleOption, CleQuestion, Question } from '../profil/question';
-import type { Reponse } from '../profil/reponse';
 import { RegleOptiqueEnfant } from './regle-optique-enfant';
-
-function questionAvecOptions(
-  cle: CleQuestion,
-  optionsCles: readonly CleOption[],
-): Question {
-  return {
-    id: `id-${cle}`,
-    cle,
-    libelle: cle,
-    type: 'CHOIX_UNIQUE',
-    options: optionsCles.map((ocle) => ({
-      id: `id-${ocle}`,
-      cle: ocle,
-      libelle: ocle,
-    })),
-    conditionAffichage: { type: 'TOUJOURS' },
-  };
-}
-
-function reponseA(question: Question, optionCle: CleOption): Reponse {
-  const option = question.options.find((o) => o.cle === optionCle);
-  if (!option) throw new Error(`Option ${optionCle} absente`);
-  return { id: `r-${question.cle}-${optionCle}`, question, valeurs: [option.id] };
-}
-
-const Q4 = questionAvecOptions('Q4', ['Q4_OUI', 'Q4_NON']);
+import type { ReponseMatching } from './reponse-matching';
 
 describe('RegleOptiqueEnfant', () => {
   it('retourne null quand Q4 absente', () => {
@@ -35,15 +8,13 @@ describe('RegleOptiqueEnfant', () => {
   });
 
   it('retourne null quand Q4 = Q4_NON', () => {
-    expect(
-      new RegleOptiqueEnfant().appliquer([reponseA(Q4, 'Q4_NON')]),
-    ).toBeNull();
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q4', clesOptions: ['Q4_NON'] }];
+    expect(new RegleOptiqueEnfant().appliquer(reponses)).toBeNull();
   });
 
   it("exprime 'actif' quand Q4 = Q4_OUI", () => {
-    expect(
-      new RegleOptiqueEnfant().appliquer([reponseA(Q4, 'Q4_OUI')]),
-    ).toEqual({
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q4', clesOptions: ['Q4_OUI'] }];
+    expect(new RegleOptiqueEnfant().appliquer(reponses)).toEqual({
       besoinId: 'OPTIQUE_ENFANT',
       contexte: 'actif',
       eventuel: false,

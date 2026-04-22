@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -25,7 +25,7 @@ export type ContexteChambre = 'seule' | 'confort_max';
 export class RegleChambreParticuliere implements RegleExpressionBesoin {
   readonly besoinId = 'CHAMBRE_PARTICULIERE' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q7 = trouverReponse(reponses, 'Q7');
     if (q7 === undefined) return null;
     if (contientOption(q7, 'Q7_CONFORT_MAX')) {

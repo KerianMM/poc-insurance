@@ -1,15 +1,16 @@
-import type { CleOption, CleQuestion } from '../profil/question';
-import type { Reponse } from '../profil/reponse';
+import type { CleOption, CleQuestion } from '../questionnaire-cles';
+import type { ReponseMatching } from './reponse-matching';
 
 export function trouverReponse(
-  reponses: readonly Reponse[],
+  reponses: readonly ReponseMatching[],
   cle: CleQuestion,
-): Reponse | undefined {
-  return reponses.find((r) => r.question.cle === cle);
+): ReponseMatching | undefined {
+  return reponses.find((r) => r.cleQuestion === cle);
 }
 
-export function contientOption(reponse: Reponse, cle: CleOption): boolean {
-  return reponse.valeurs.some(
-    (v) => reponse.question.options.find((o) => o.id === v)?.cle === cle,
-  );
+export function contientOption(
+  reponse: ReponseMatching,
+  cle: CleOption,
+): boolean {
+  return reponse.clesOptions.includes(cle);
 }

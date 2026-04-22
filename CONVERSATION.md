@@ -682,3 +682,21 @@ Etat final :
 - `FEATURE.md` et `CONCEPTION.md` mis a jour (Q6 + Q6.1 + note FIV)
 
 **Statut** : Fait
+
+### Scoring par besoin, ecran de calcul et isolation du contexte Matching
+
+**Demande**
+
+Implementer le Temps 1b du matching (scoring par besoin), brancher une UI de debug en fin de questionnaire, puis casser la dependance residuelle du matching vers le domaine Profil.
+
+**Reponse**
+
+Trois decisions architecturales structurantes :
+
+- **Scoring par besoin** : types domain `EtatCouverture` / `Offre` / `EvaluationBesoin`, port `RegleEvaluation`, service orchestrateur et 3 evaluateurs (generique baseline pour 17 besoins, specialise optique, specialise prothese dentaire avec veto plafond 1re annee). Factory cable les 19 regles. Mutation 98.14 % apres tests categorie A
+- **Ecran de calcul dev-facing** : l'UI de recap bascule automatiquement apres Q13. Regle posee — les racines de domaines UI distincts ne s'appellent pas entre elles ; creation d'un orchestrateur `src/ui/app.tsx` qui route entre Questionnaire et EcranCalcul rendus purs et props-driven. Feedback sauvegarde (`feedback_ui_orchestrator_routing.md`)
+- **Isolation stricte du contexte Matching** : shared kernel accepte uniquement pour les cles stables (`CleQuestion`, `CleOption`) via `src/domain/questionnaire-cles.ts`. Nouveau type `ReponseMatching` (`{ cleQuestion, clesOptions }`) propre au matching, 19 regles + port + service + tests + `reponse-utils` refactores. Mapper `Reponse[] → ReponseMatching[]` a la frontiere UI (`useMatching` inchange). Verification : plus aucun import de `src/domain/profil/` depuis `src/domain/matching/`
+
+Etat final : 291 tests verts, mutation matching 98.37 % (reponse-utils passe a 100 %, le `?.` defensif cross-domain a disparu), build vite OK, dev server lance pour validation manuelle.
+
+**Statut** : Fait

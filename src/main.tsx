@@ -1,17 +1,37 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { creerExpressionBesoinsService } from './domain/matching/matching-setup.ts';
+import { creerEvaluationBesoinsService } from './domain/matching/evaluation-setup.ts';
+import { mapperOffre } from './infrastructure/matching/map-offre.ts';
 import { ProfilRepositoryStore } from './infrastructure/profil/profil-repository-store.ts';
+import { seedBesoinCatalogue } from './infrastructure/storage/catalogue-besoins.ts';
+import { seedApicilEquilibre } from './infrastructure/storage/seed/seed-apicil-equilibre.ts';
+import { seedAprilFlexiSante } from './infrastructure/storage/seed/seed-april-flexi-sante.ts';
 import { createStore } from './infrastructure/storage/store.ts';
+import { App } from './ui/app.tsx';
+import { MatchingProvider } from './ui/matching/matching-context.tsx';
 import { ProfilProvider } from './ui/profil/profil-context.tsx';
-import { Questionnaire } from './ui/profil/questionnaire.tsx';
 
 const store = createStore();
+const catalogue = seedBesoinCatalogue(store);
+seedApicilEquilibre(store, catalogue);
+seedAprilFlexiSante(store, catalogue);
+
 const repository = new ProfilRepositoryStore(store);
+const expressionService = creerExpressionBesoinsService();
+const evaluationService = creerEvaluationBesoinsService();
+const offres = store.offres.list().map((o) => mapperOffre(o, catalogue));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ProfilProvider repository={repository}>
-      <Questionnaire />
+      <MatchingProvider
+        expressionService={expressionService}
+        evaluationService={evaluationService}
+        offres={offres}
+      >
+        <App />
+      </MatchingProvider>
     </ProfilProvider>
   </StrictMode>,
 );

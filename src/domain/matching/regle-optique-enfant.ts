@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -17,7 +17,7 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export class RegleOptiqueEnfant implements RegleExpressionBesoin {
   readonly besoinId = 'OPTIQUE_ENFANT' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q4 = trouverReponse(reponses, 'Q4');
     if (q4 === undefined || !contientOption(q4, 'Q4_OUI')) return null;
     return {

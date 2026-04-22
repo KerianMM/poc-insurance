@@ -1,33 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CleOption, CleQuestion, Question } from '../profil/question';
-import type { Reponse } from '../profil/reponse';
 import { RegleDepassementsHonoraires } from './regle-depassements-honoraires';
-
-function questionAvecOptions(
-  cle: CleQuestion,
-  optionsCles: readonly CleOption[],
-): Question {
-  return {
-    id: `id-${cle}`,
-    cle,
-    libelle: cle,
-    type: 'CHOIX_UNIQUE',
-    options: optionsCles.map((ocle) => ({
-      id: `id-${ocle}`,
-      cle: ocle,
-      libelle: ocle,
-    })),
-    conditionAffichage: { type: 'TOUJOURS' },
-  };
-}
-
-function reponseA(question: Question, optionCle: CleOption): Reponse {
-  const option = question.options.find((o) => o.cle === optionCle);
-  if (!option) throw new Error(`Option ${optionCle} absente`);
-  return { id: `r-${question.cle}-${optionCle}`, question, valeurs: [option.id] };
-}
-
-const Q8 = questionAvecOptions('Q8', ['Q8_JAMAIS', 'Q8_PARFOIS', 'Q8_REGULIEREMENT']);
+import type { ReponseMatching } from './reponse-matching';
 
 describe('RegleDepassementsHonoraires', () => {
   it('retourne null quand Q8 absente', () => {
@@ -35,21 +8,18 @@ describe('RegleDepassementsHonoraires', () => {
   });
 
   it('retourne null quand Q8 = Q8_JAMAIS', () => {
-    expect(
-      new RegleDepassementsHonoraires().appliquer([reponseA(Q8, 'Q8_JAMAIS')]),
-    ).toBeNull();
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q8', clesOptions: ['Q8_JAMAIS'] }];
+    expect(new RegleDepassementsHonoraires().appliquer(reponses)).toBeNull();
   });
 
   it('retourne null quand Q8 = Q8_PARFOIS (socle suffit)', () => {
-    expect(
-      new RegleDepassementsHonoraires().appliquer([reponseA(Q8, 'Q8_PARFOIS')]),
-    ).toBeNull();
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q8', clesOptions: ['Q8_PARFOIS'] }];
+    expect(new RegleDepassementsHonoraires().appliquer(reponses)).toBeNull();
   });
 
   it("exprime 'regulier' quand Q8 = Q8_REGULIEREMENT", () => {
-    expect(
-      new RegleDepassementsHonoraires().appliquer([reponseA(Q8, 'Q8_REGULIEREMENT')]),
-    ).toEqual({
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q8', clesOptions: ['Q8_REGULIEREMENT'] }];
+    expect(new RegleDepassementsHonoraires().appliquer(reponses)).toEqual({
       besoinId: 'DEPASSEMENTS_HONORAIRES',
       contexte: 'regulier',
       eventuel: false,

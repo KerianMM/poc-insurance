@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 
@@ -30,7 +30,7 @@ export class ExpressionBesoinsService {
     this.regles = regles;
   }
 
-  exprimer(reponses: readonly Reponse[]): BesoinExprime[] {
+  exprimer(reponses: readonly ReponseMatching[]): BesoinExprime[] {
     const resultats: BesoinExprime[] = [];
     for (const regle of this.regles) {
       const besoin = regle.appliquer(reponses);

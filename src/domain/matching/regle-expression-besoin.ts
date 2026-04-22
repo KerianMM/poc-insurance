@@ -1,6 +1,6 @@
-import type { Reponse } from '../profil/reponse';
 import type { BesoinExprime } from './besoin-exprime';
 import type { BesoinId } from './besoin';
+import type { ReponseMatching } from './reponse-matching';
 
 /**
  * Port interne au contexte Matching : règle d'expression d'un Besoin
@@ -16,5 +16,5 @@ import type { BesoinId } from './besoin';
  */
 export interface RegleExpressionBesoin {
   readonly besoinId: BesoinId;
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null;
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null;
 }

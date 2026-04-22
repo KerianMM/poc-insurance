@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -19,7 +19,7 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export class RegleDepassementsHonoraires implements RegleExpressionBesoin {
   readonly besoinId = 'DEPASSEMENTS_HONORAIRES' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q8 = trouverReponse(reponses, 'Q8');
     if (q8 === undefined || !contientOption(q8, 'Q8_REGULIEREMENT')) return null;
     return {

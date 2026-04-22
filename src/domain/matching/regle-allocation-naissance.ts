@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -17,7 +17,7 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export class RegleAllocationNaissance implements RegleExpressionBesoin {
   readonly besoinId = 'ALLOCATION_NAISSANCE' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q3 = trouverReponse(reponses, 'Q3');
     if (q3 === undefined || !contientOption(q3, 'Q3_OUI')) return null;
     return {

@@ -1,25 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { Reponse } from '../profil/reponse';
 import type { BesoinId } from './besoin';
 import type { BesoinExprime } from './besoin-exprime';
 import { ExpressionBesoinsService } from './expression-besoins-service';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
+import type { ReponseMatching } from './reponse-matching';
 
-// ============================================================================
-// Fixtures
-// ============================================================================
-
-const REPONSE_DUMMY: Reponse = {
-  id: 'r1',
-  question: {
-    id: 'q1',
-    cle: 'Q1',
-    libelle: 'dummy',
-    type: 'CHOIX_UNIQUE',
-    options: [],
-    conditionAffichage: { type: 'TOUJOURS' },
-  },
-  valeurs: [],
+const REPONSE_DUMMY: ReponseMatching = {
+  cleQuestion: 'Q1',
+  clesOptions: ['Q1_SEUL'],
 };
 
 function regleStub(
@@ -41,10 +29,6 @@ function besoinExprimeFige(besoinId: BesoinId): BesoinExprime {
   };
 }
 
-// ============================================================================
-// Construction
-// ============================================================================
-
 describe('ExpressionBesoinsService — construction', () => {
   it('accepte un catalogue de règles vide', () => {
     expect(() => new ExpressionBesoinsService([])).not.toThrow();
@@ -60,20 +44,13 @@ describe('ExpressionBesoinsService — construction', () => {
   });
 
   it('rejette deux règles pour le même besoinId', () => {
-    const regles = [
-      regleStub('OPTIQUE', null),
-      regleStub('OPTIQUE', null),
-    ];
+    const regles = [regleStub('OPTIQUE', null), regleStub('OPTIQUE', null)];
     expect(() => new ExpressionBesoinsService(regles)).toThrow();
   });
 });
 
-// ============================================================================
-// exprimer
-// ============================================================================
-
 describe('ExpressionBesoinsService — exprimer', () => {
-  it('retourne une liste vide si aucune règle n\'est configurée', () => {
+  it("retourne une liste vide si aucune règle n'est configurée", () => {
     const service = new ExpressionBesoinsService([]);
     expect(service.exprimer([REPONSE_DUMMY])).toEqual([]);
   });
@@ -86,7 +63,7 @@ describe('ExpressionBesoinsService — exprimer', () => {
     expect(service.exprimer([REPONSE_DUMMY])).toEqual([]);
   });
 
-  it('ne garde que les besoins exprimés (filtre les null), dans l\'ordre du catalogue', () => {
+  it("ne garde que les besoins exprimés (filtre les null), dans l'ordre du catalogue", () => {
     const optique = besoinExprimeFige('OPTIQUE');
     const medecines = besoinExprimeFige('MEDECINES_DOUCES');
     const service = new ExpressionBesoinsService([
@@ -98,7 +75,7 @@ describe('ExpressionBesoinsService — exprimer', () => {
   });
 
   it('ne mute pas le tableau de réponses reçu', () => {
-    const reponses: Reponse[] = [REPONSE_DUMMY];
+    const reponses: ReponseMatching[] = [REPONSE_DUMMY];
     const snapshot = [...reponses];
     const service = new ExpressionBesoinsService([
       regleStub('OPTIQUE', besoinExprimeFige('OPTIQUE')),

@@ -1,4 +1,4 @@
-import type { Reponse } from '../profil/reponse';
+import type { ReponseMatching } from './reponse-matching';
 import type { BesoinExprime } from './besoin-exprime';
 import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from './reponse-utils';
@@ -33,7 +33,7 @@ export type ContexteMaternite = 'projete' | 'en_cours';
 export class RegleMaternite implements RegleExpressionBesoin {
   readonly besoinId = 'MATERNITE' as const;
 
-  appliquer(reponses: readonly Reponse[]): BesoinExprime | null {
+  appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
     const q12 = trouverReponse(reponses, 'Q12');
     if (q12 !== undefined && contientOption(q12, 'Q12_GROSSESSE')) {
       return {
