@@ -47,12 +47,12 @@ describe('matching-setup', () => {
 
   it('scénario end-to-end : famille avec prothèse court-terme, ostéo régulier et grossesse', () => {
     const reponses: ReponseMatching[] = [
-      { cleQuestion: 'Q1', clesOptions: ['Q1_FAMILLE'] },
-      { cleQuestion: 'Q3', clesOptions: ['Q3_OUI'] },
-      { cleQuestion: 'Q6', clesOptions: ['Q6_PROTHESE'] },
-      { cleQuestion: 'Q6_1', clesOptions: ['Q6_1_OUI'] },
-      { cleQuestion: 'Q9', clesOptions: ['Q9_REGULIER'] },
-      { cleQuestion: 'Q12', clesOptions: ['Q12_GROSSESSE'] },
+      { cleQuestion: 'FOYER', clesOptions: ['FOYER_FAMILLE'] },
+      { cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_OUI'] },
+      { cleQuestion: 'DENTAIRE', clesOptions: ['DENTAIRE_PROTHESE'] },
+      { cleQuestion: 'DENTAIRE_HORIZON_12M', clesOptions: ['DENTAIRE_HORIZON_12M_OUI'] },
+      { cleQuestion: 'MEDECINES_DOUCES', clesOptions: ['MEDECINES_DOUCES_REGULIER'] },
+      { cleQuestion: 'SITUATION', clesOptions: ['SITUATION_GROSSESSE'] },
     ];
 
     const besoins = creerExpressionBesoinsService().exprimer(reponses);
@@ -62,25 +62,25 @@ describe('matching-setup', () => {
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: true,
-      questionOrigine: ['Q6', 'Q6_1'],
+      questionOrigine: ['DENTAIRE', 'DENTAIRE_HORIZON_12M'],
     });
     expect(parBesoinId.get('MEDECINES_DOUCES')).toEqual({
       besoinId: 'MEDECINES_DOUCES',
       contexte: 'regulier',
       eventuel: false,
-      questionOrigine: ['Q9'],
+      questionOrigine: ['MEDECINES_DOUCES'],
     });
     expect(parBesoinId.get('MATERNITE')).toEqual({
       besoinId: 'MATERNITE',
       contexte: 'en_cours',
       eventuel: true,
-      questionOrigine: ['Q12'],
+      questionOrigine: ['SITUATION'],
     });
     expect(parBesoinId.get('CONTRACEPTION_HORS_SS')).toEqual({
       besoinId: 'CONTRACEPTION_HORS_SS',
       contexte: 'projete',
       eventuel: false,
-      questionOrigine: ['Q3'],
+      questionOrigine: ['PROJET_ENFANT'],
     });
     expect(parBesoinId.has('OPTIQUE')).toBe(false);
     expect(parBesoinId.has('AUDITION_CLASSE_II')).toBe(false);

@@ -9,35 +9,35 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export type ContexteOrthodontie = 'enfant' | 'adulte' | 'mixte';
 
 /**
- * Règle d'expression du Besoin ORTHODONTIE à partir de Q4 et Q6.
+ * Règle d'expression du Besoin ORTHODONTIE à partir de ENFANT_MINEUR et DENTAIRE.
  *
  * Table de décision :
- *  - Q4 = Q4_OUI (enfants < 16 ans) + Q6 ∋ Q6_ORTHODONTIE → 'mixte',  origine ['Q4', 'Q6']
- *  - Q4 = Q4_OUI seul                                     → 'enfant', origine ['Q4']
- *  - Q6 ∋ Q6_ORTHODONTIE seul                             → 'adulte', origine ['Q6']
+ *  - ENFANT_MINEUR = ENFANT_MINEUR_OUI (enfants < 16 ans) + DENTAIRE ∋ DENTAIRE_ORTHODONTIE → 'mixte',  origine ['ENFANT_MINEUR', 'DENTAIRE']
+ *  - ENFANT_MINEUR = ENFANT_MINEUR_OUI seul                                     → 'enfant', origine ['ENFANT_MINEUR']
+ *  - DENTAIRE ∋ DENTAIRE_ORTHODONTIE seul                             → 'adulte', origine ['DENTAIRE']
  *  - sinon                                                → null
  *
  * Invariants de sortie (quand non-null) :
  *  - besoinId === 'ORTHODONTIE'
  *  - eventuel === false
- *  - questionOrigine ∈ { ['Q4'], ['Q6'], ['Q4', 'Q6'] }
+ *  - questionOrigine ∈ { ['ENFANT_MINEUR'], ['DENTAIRE'], ['ENFANT_MINEUR', 'DENTAIRE'] }
  *  - contexte ∈ { 'enfant', 'adulte', 'mixte' }
  */
 export class RegleOrthodontie implements RegleExpressionBesoin {
   readonly besoinId = 'ORTHODONTIE' as const;
 
   appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
-    const q4 = trouverReponse(reponses, 'Q4');
-    const q6 = trouverReponse(reponses, 'Q6');
-    const enfant = q4 !== undefined && contientOption(q4, 'Q4_OUI');
-    const adulte = q6 !== undefined && contientOption(q6, 'Q6_ORTHODONTIE');
+    const q4 = trouverReponse(reponses, 'ENFANT_MINEUR');
+    const q6 = trouverReponse(reponses, 'DENTAIRE');
+    const enfant = q4 !== undefined && contientOption(q4, 'ENFANT_MINEUR_OUI');
+    const adulte = q6 !== undefined && contientOption(q6, 'DENTAIRE_ORTHODONTIE');
 
     if (enfant && adulte) {
       return {
         besoinId: 'ORTHODONTIE',
         contexte: 'mixte',
         eventuel: false,
-        questionOrigine: ['Q4', 'Q6'],
+        questionOrigine: ['ENFANT_MINEUR', 'DENTAIRE'],
       };
     }
     if (enfant) {
@@ -45,7 +45,7 @@ export class RegleOrthodontie implements RegleExpressionBesoin {
         besoinId: 'ORTHODONTIE',
         contexte: 'enfant',
         eventuel: false,
-        questionOrigine: ['Q4'],
+        questionOrigine: ['ENFANT_MINEUR'],
       };
     }
     if (adulte) {
@@ -53,7 +53,7 @@ export class RegleOrthodontie implements RegleExpressionBesoin {
         besoinId: 'ORTHODONTIE',
         contexte: 'adulte',
         eventuel: false,
-        questionOrigine: ['Q6'],
+        questionOrigine: ['DENTAIRE'],
       };
     }
     return null;

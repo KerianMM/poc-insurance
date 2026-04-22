@@ -5,64 +5,64 @@ import { seedQuestionnaire } from './seed-questionnaire.ts';
 import { createStore } from '../store.ts';
 
 const TOUTES_CLES_QUESTIONS: CleQuestion[] = [
-  'Q1', 'Q2', 'Q3', 'Q4',
-  'Q5', 'Q5_1', 'Q5_2', 'Q5_3',
-  'Q6', 'Q6_1', 'Q7', 'Q8', 'Q9',
-  'Q10', 'Q11', 'Q12', 'Q13',
+  'FOYER', 'AGE', 'PROJET_ENFANT', 'ENFANT_MINEUR',
+  'OPTIQUE', 'OPTIQUE_COMPLEXE', 'OPTIQUE_LENTILLES', 'OPTIQUE_CHIRURGIE',
+  'DENTAIRE', 'DENTAIRE_HORIZON_12M', 'HOSPITALISATION', 'SPECIALISTES', 'MEDECINES_DOUCES',
+  'AUDITIF', 'CURE_THERMALE', 'SITUATION', 'PRIORITES',
 ];
 
 const TYPE_PAR_CLE: Record<CleQuestion, TypeQuestion> = {
-  Q1: 'CHOIX_UNIQUE',
-  Q2: 'CHOIX_UNIQUE',
-  Q3: 'CHOIX_UNIQUE',
-  Q4: 'CHOIX_UNIQUE',
-  Q5: 'CHOIX_UNIQUE',
-  Q5_1: 'CHOIX_UNIQUE',
-  Q5_2: 'CHOIX_UNIQUE',
-  Q5_3: 'CHOIX_UNIQUE',
-  Q6: 'CHOIX_MULTIPLE',
-  Q6_1: 'CHOIX_UNIQUE',
-  Q7: 'CHOIX_UNIQUE',
-  Q8: 'CHOIX_UNIQUE',
-  Q9: 'CHOIX_UNIQUE',
-  Q10: 'CHOIX_UNIQUE',
-  Q11: 'CHOIX_UNIQUE',
-  Q12: 'CHOIX_UNIQUE',
-  Q13: 'REPARTITION_POINTS',
+  FOYER: 'CHOIX_UNIQUE',
+  AGE: 'CHOIX_UNIQUE',
+  PROJET_ENFANT: 'CHOIX_UNIQUE',
+  ENFANT_MINEUR: 'CHOIX_UNIQUE',
+  OPTIQUE: 'CHOIX_UNIQUE',
+  OPTIQUE_COMPLEXE: 'CHOIX_UNIQUE',
+  OPTIQUE_LENTILLES: 'CHOIX_UNIQUE',
+  OPTIQUE_CHIRURGIE: 'CHOIX_UNIQUE',
+  DENTAIRE: 'CHOIX_MULTIPLE',
+  DENTAIRE_HORIZON_12M: 'CHOIX_UNIQUE',
+  HOSPITALISATION: 'CHOIX_UNIQUE',
+  SPECIALISTES: 'CHOIX_UNIQUE',
+  MEDECINES_DOUCES: 'CHOIX_UNIQUE',
+  AUDITIF: 'CHOIX_UNIQUE',
+  CURE_THERMALE: 'CHOIX_UNIQUE',
+  SITUATION: 'CHOIX_UNIQUE',
+  PRIORITES: 'REPARTITION_POINTS',
 };
 
 const NB_OPTIONS_PAR_CLE: Record<CleQuestion, number> = {
-  Q1: 4, Q2: 4, Q3: 2, Q4: 2,
-  Q5: 2, Q5_1: 2, Q5_2: 2, Q5_3: 2,
-  Q6: 6, Q6_1: 2, Q7: 3, Q8: 3, Q9: 3,
-  Q10: 2, Q11: 2, Q12: 4, Q13: 3,
+  FOYER: 4, AGE: 4, PROJET_ENFANT: 2, ENFANT_MINEUR: 2,
+  OPTIQUE: 2, OPTIQUE_COMPLEXE: 2, OPTIQUE_LENTILLES: 2, OPTIQUE_CHIRURGIE: 2,
+  DENTAIRE: 6, DENTAIRE_HORIZON_12M: 2, HOSPITALISATION: 3, SPECIALISTES: 3, MEDECINES_DOUCES: 3,
+  AUDITIF: 2, CURE_THERMALE: 2, SITUATION: 4, PRIORITES: 3,
 };
 
 const CLES_OPTIONS_PAR_QUESTION: Record<CleQuestion, CleOption[]> = {
-  Q1: ['Q1_SEUL', 'Q1_CONJOINT', 'Q1_ENFANTS', 'Q1_FAMILLE'],
-  Q2: ['Q2_MOINS_30', 'Q2_30_50', 'Q2_50_65', 'Q2_65_PLUS'],
-  Q3: ['Q3_OUI', 'Q3_NON'],
-  Q4: ['Q4_OUI', 'Q4_NON'],
-  Q5: ['Q5_OUI', 'Q5_NON'],
-  Q5_1: ['Q5_1_OUI', 'Q5_1_NON'],
-  Q5_2: ['Q5_2_OUI', 'Q5_2_NON'],
-  Q5_3: ['Q5_3_OUI', 'Q5_3_NON'],
-  Q6: [
-    'Q6_AUCUN',
-    'Q6_PROTHESE',
-    'Q6_IMPLANT',
-    'Q6_ORTHODONTIE',
-    'Q6_PARODONTOLOGIE',
-    'Q6_INCERTAIN',
+  FOYER: ['FOYER_SEUL', 'FOYER_CONJOINT', 'FOYER_ENFANTS', 'FOYER_FAMILLE'],
+  AGE: ['AGE_MOINS_30', 'AGE_30_50', 'AGE_50_65', 'AGE_65_PLUS'],
+  PROJET_ENFANT: ['PROJET_ENFANT_OUI', 'PROJET_ENFANT_NON'],
+  ENFANT_MINEUR: ['ENFANT_MINEUR_OUI', 'ENFANT_MINEUR_NON'],
+  OPTIQUE: ['OPTIQUE_OUI', 'OPTIQUE_NON'],
+  OPTIQUE_COMPLEXE: ['OPTIQUE_COMPLEXE_OUI', 'OPTIQUE_COMPLEXE_NON'],
+  OPTIQUE_LENTILLES: ['OPTIQUE_LENTILLES_OUI', 'OPTIQUE_LENTILLES_NON'],
+  OPTIQUE_CHIRURGIE: ['OPTIQUE_CHIRURGIE_OUI', 'OPTIQUE_CHIRURGIE_NON'],
+  DENTAIRE: [
+    'DENTAIRE_AUCUN',
+    'DENTAIRE_PROTHESE',
+    'DENTAIRE_IMPLANT',
+    'DENTAIRE_ORTHODONTIE',
+    'DENTAIRE_PARODONTOLOGIE',
+    'DENTAIRE_INCERTAIN',
   ],
-  Q6_1: ['Q6_1_OUI', 'Q6_1_NON'],
-  Q7: ['Q7_ESSENTIEL', 'Q7_CHAMBRE_SEULE', 'Q7_CONFORT_MAX'],
-  Q8: ['Q8_JAMAIS', 'Q8_PARFOIS', 'Q8_REGULIEREMENT'],
-  Q9: ['Q9_JAMAIS', 'Q9_OCCASIONNEL', 'Q9_REGULIER'],
-  Q10: ['Q10_OUI', 'Q10_NON'],
-  Q11: ['Q11_OUI', 'Q11_NON'],
-  Q12: ['Q12_AUCUNE', 'Q12_GROSSESSE', 'Q12_ONCOLOGIE', 'Q12_APPAREILLAGE'],
-  Q13: ['Q13_IMMEDIATETE', 'Q13_LISIBILITE', 'Q13_EVOLUTIVITE'],
+  DENTAIRE_HORIZON_12M: ['DENTAIRE_HORIZON_12M_OUI', 'DENTAIRE_HORIZON_12M_NON'],
+  HOSPITALISATION: ['HOSPITALISATION_ESSENTIEL', 'HOSPITALISATION_CHAMBRE_SEULE', 'HOSPITALISATION_CONFORT_MAX'],
+  SPECIALISTES: ['SPECIALISTES_JAMAIS', 'SPECIALISTES_PARFOIS', 'SPECIALISTES_REGULIEREMENT'],
+  MEDECINES_DOUCES: ['MEDECINES_DOUCES_JAMAIS', 'MEDECINES_DOUCES_OCCASIONNEL', 'MEDECINES_DOUCES_REGULIER'],
+  AUDITIF: ['AUDITIF_OUI', 'AUDITIF_NON'],
+  CURE_THERMALE: ['CURE_THERMALE_OUI', 'CURE_THERMALE_NON'],
+  SITUATION: ['SITUATION_AUCUNE', 'SITUATION_GROSSESSE', 'SITUATION_ONCOLOGIE', 'SITUATION_APPAREILLAGE'],
+  PRIORITES: ['PRIORITES_IMMEDIATETE', 'PRIORITES_LISIBILITE', 'PRIORITES_EVOLUTIVITE'],
 };
 
 describe('seedQuestionnaire — structure', () => {
@@ -150,7 +150,7 @@ describe('seedQuestionnaire — conditionAffichage', () => {
     const catalogue = seedQuestionnaire(store);
 
     const toujoursAffichees: CleQuestion[] = [
-      'Q1', 'Q2', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q12', 'Q13',
+      'FOYER', 'AGE', 'OPTIQUE', 'DENTAIRE', 'HOSPITALISATION', 'SPECIALISTES', 'MEDECINES_DOUCES', 'SITUATION', 'PRIORITES',
     ];
     for (const cle of toujoursAffichees) {
       expect(catalogue.questions.get(cle)!.conditionAffichage, `condition de ${cle}`).toEqual({
@@ -159,49 +159,49 @@ describe('seedQuestionnaire — conditionAffichage', () => {
     }
   });
 
-  it('conditionne Q3 à un foyer incluant un conjoint (couple ou famille)', () => {
+  it('conditionne PROJET_ENFANT à un foyer incluant un conjoint (couple ou famille)', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
-    expect(catalogue.questions.get('Q3')!.conditionAffichage).toEqual({
+    expect(catalogue.questions.get('PROJET_ENFANT')!.conditionAffichage).toEqual({
       type: 'REPONSE_PARMI',
-      questionCle: 'Q1',
-      optionsCles: ['Q1_CONJOINT', 'Q1_FAMILLE'],
+      questionCle: 'FOYER',
+      optionsCles: ['FOYER_CONJOINT', 'FOYER_FAMILLE'],
     });
   });
 
-  it('conditionne Q4 à un foyer incluant des enfants', () => {
+  it('conditionne ENFANT_MINEUR à un foyer incluant des enfants', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
-    expect(catalogue.questions.get('Q4')!.conditionAffichage).toEqual({
+    expect(catalogue.questions.get('ENFANT_MINEUR')!.conditionAffichage).toEqual({
       type: 'REPONSE_PARMI',
-      questionCle: 'Q1',
-      optionsCles: ['Q1_ENFANTS', 'Q1_FAMILLE'],
+      questionCle: 'FOYER',
+      optionsCles: ['FOYER_ENFANTS', 'FOYER_FAMILLE'],
     });
   });
 
-  it('conditionne Q5.1, Q5.2 et Q5.3 au port de lunettes/lentilles', () => {
+  it('conditionne OPTIQUE.1, OPTIQUE.2 et OPTIQUE.3 au port de lunettes/lentilles', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
     const attendu = {
       type: 'REPONSE_PARMI',
-      questionCle: 'Q5',
-      optionsCles: ['Q5_OUI'],
+      questionCle: 'OPTIQUE',
+      optionsCles: ['OPTIQUE_OUI'],
     };
-    expect(catalogue.questions.get('Q5_1')!.conditionAffichage).toEqual(attendu);
-    expect(catalogue.questions.get('Q5_2')!.conditionAffichage).toEqual(attendu);
-    expect(catalogue.questions.get('Q5_3')!.conditionAffichage).toEqual(attendu);
+    expect(catalogue.questions.get('OPTIQUE_COMPLEXE')!.conditionAffichage).toEqual(attendu);
+    expect(catalogue.questions.get('OPTIQUE_LENTILLES')!.conditionAffichage).toEqual(attendu);
+    expect(catalogue.questions.get('OPTIQUE_CHIRURGIE')!.conditionAffichage).toEqual(attendu);
   });
 
-  it('conditionne Q10 et Q11 aux tranches 50 ans et plus', () => {
+  it('conditionne AUDITIF et CURE_THERMALE aux tranches 50 ans et plus', () => {
     const store = createStore();
     const catalogue = seedQuestionnaire(store);
     const attendu = {
       type: 'REPONSE_PARMI',
-      questionCle: 'Q2',
-      optionsCles: ['Q2_50_65', 'Q2_65_PLUS'],
+      questionCle: 'AGE',
+      optionsCles: ['AGE_50_65', 'AGE_65_PLUS'],
     };
-    expect(catalogue.questions.get('Q10')!.conditionAffichage).toEqual(attendu);
-    expect(catalogue.questions.get('Q11')!.conditionAffichage).toEqual(attendu);
+    expect(catalogue.questions.get('AUDITIF')!.conditionAffichage).toEqual(attendu);
+    expect(catalogue.questions.get('CURE_THERMALE')!.conditionAffichage).toEqual(attendu);
   });
 });
 

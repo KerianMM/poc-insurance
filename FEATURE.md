@@ -91,13 +91,13 @@ Transformer les réponses du questionnaire en une sélection de **1 ou 2 offres 
 
 **Temps 1 — Scoring par besoin**
 
-Pour chaque besoin exprimé (extrait des réponses Q1–Q12 selon les branches activées), chaque offre est évaluée sur :
+Pour chaque besoin exprimé (extrait des réponses aux questions de profilage selon les branches activées), chaque offre est évaluée sur :
 - un **état de couverture** : adéquat / sur-couvert / partiellement couvert / mal ou pas couvert — une couverture très supérieure au besoin exprimé (sur-couverture) est pénalisée au même titre qu'une couverture insuffisante
 - la **subtilité distinctive** attachée (carence, bonus fidélité, plafond, condition de devis, modularité…) — réutilisée ensuite dans le rendu de l'écran matching
 
-**Temps 2 — Modulation par Q13**
+**Temps 2 — Modulation par PRIORITES**
 
-Q13 (répartition de 5 points) produit trois **coefficients de pondération** appliqués aux scores :
+PRIORITES (répartition de 5 points) produit trois **coefficients de pondération** appliqués aux scores :
 - **Immédiateté** (points sur cet axe) → augmente le poids de l'absence de carence, des garanties actives dès le 1er jour, de l'absence de délai
 - **Lisibilité** (points sur cet axe) → augmente le poids de la simplicité structurelle : absence de devis préalable, conditions d'accès claires, peu de mécanismes complexes (bonus progressifs, modulation par poste…)
 - **Évolutivité** (points sur cet axe) → augmente le poids de la modularité, du bonus fidélité, de la capacité à ajouter/retirer des renforts
@@ -107,7 +107,7 @@ Si répartition égale (ex. 2/2/1) → pondération quasi neutre, le tie-breaker
 **Temps 3 — Agrégation et sélection**
 
 Le score agrégé de chaque offre se calcule par somme pondérée **+ mécanisme de veto** :
-- **Veto** : un besoin événementiel à court terme mal couvert (Q6 prothèse < 12 mois, Q12 grossesse en cours, Q12 post-cancer…) déclasse l'offre, même si tout le reste est bon.
+- **Veto** : un besoin événementiel à court terme mal couvert (DENTAIRE prothèse < 12 mois, SITUATION grossesse en cours, SITUATION post-cancer…) déclasse l'offre, même si tout le reste est bon.
 - **1ʳᵉ offre** : la meilleure après vetos.
 - **2ᵉ offre** : la meilleure **parmi celles qui diffèrent structurellement** de la 1ʳᵉ sur au moins un axe (modularité, immédiateté, adéquation, largeur fonctionnelle). Si aucune alternative ne crée de tension narrative → **pas de 2ᵉ offre**.
 
@@ -115,7 +115,7 @@ Le score agrégé de chaque offre se calcule par somme pondérée **+ mécanisme
 
 Ordre de résolution quand deux offres sont proches :
 
-1. **Q13** tranche sur l'axe le plus pondéré par l'utilisateur
+1. **PRIORITES** tranche sur l'axe le plus pondéré par l'utilisateur
 2. À défaut, **adéquation** : l'offre dont les niveaux de couverture correspondent le mieux aux besoins exprimés (ni sous-couverture, ni sur-couverture inutile)
 3. À défaut, **moins de regrets possibles** : l'offre qui présente le moins de limites critiques non couvertes
 
@@ -126,13 +126,13 @@ La règle générale ne suffit pas à couvrir tous les cas. 4 scénarios nécess
 | Scénario            | Caractéristique                                                        | Traitement                                                                                                                          |
 | ------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Profil minimal      | Aucun besoin au-delà du socle                                          | Deux offres au socle, angle = "simplicité / lisibilité" vs "modularité / évolutivité"                                               |
-| Profil à tension    | Plusieurs besoins en concurrence (ex. immédiateté vs évolutivité)      | Q13 devient arbitre principal, limite critique affichée en premier                                                                  |
+| Profil à tension    | Plusieurs besoins en concurrence (ex. immédiateté vs évolutivité)      | PRIORITES devient arbitre principal, limite critique affichée en premier                                                                  |
 | Profil atypique     | Aucune offre du corpus ne couvre correctement un besoin clé            | Matching honnête : une offre + message explicite "aucune des offres ne couvre pleinement X, voici ce qui s'en rapproche le plus"    |
 | Offres convergentes | Les deux meilleures offres sur le profil racontent la même histoire    | Bascule automatique vers 1 offre dominante — pas de 2ᵉ forcée                                                                       |
 
 ### Entrées et sorties
 
-**Entrées** : réponses au questionnaire (Q1–Q13, branches conditionnelles), catalogue d'offres (APRIL Flexi Santé ± renforts, APICIL Équilibre ± packs) avec leur couverture par besoin et leurs subtilités.
+**Entrées** : réponses au questionnaire complet (branches conditionnelles), catalogue d'offres (APRIL Flexi Santé ± renforts, APICIL Équilibre ± packs) avec leur couverture par besoin et leurs subtilités.
 
 **Sorties** :
 - 1 ou 2 offres retenues avec leur configuration précise (niveau de module, renforts/packs éventuels)
@@ -151,67 +151,67 @@ Le parcours est un questionnaire **arborescent à branches conditionnelles** : c
 
 Les questions sont formulées en langage courant, sans jargon assurantiel (pas de % BR, OPTAM, Classe II…). Les déductions techniques sont faites côté moteur à partir des réponses.
 
-### Q1 — Bénéficiaires
+### FOYER — Bénéficiaires
 
 > Qui voulez-vous couvrir ?
 
-- Moi seul → désactive Q3 et Q4
-- Moi + conjoint(e) → désactive Q4
-- Moi + enfant(s) → désactive Q3
+- Moi seul → désactive PROJET_ENFANT et ENFANT_MINEUR
+- Moi + conjoint(e) → désactive ENFANT_MINEUR
+- Moi + enfant(s) → désactive PROJET_ENFANT
 - Toute la famille
 
-### Q2 — Tranche d'âge
+### AGE — Tranche d'âge
 
 > Votre tranche d'âge ?
 
-- Moins de 30 ans → désactive Q10 et Q11
-- 30–50 ans → désactive Q10 et Q11
+- Moins de 30 ans → désactive AUDITIF et CURE_THERMALE
+- 30–50 ans → désactive AUDITIF et CURE_THERMALE
 - 50–65 ans
 - 65 ans et plus
 
-### Q3 — Projet parental *(si couple)*
+### PROJET_ENFANT — Projet parental *(si couple)*
 
 > Un enfant dans les 2 prochaines années ?
 
 - Oui ou peut-être → active le bloc parentalité (contraception hors SS, FIV, allocation naissance, maternité)
 - Non
 
-### Q4 — Âge des enfants *(si enfants)*
+### ENFANT_MINEUR — Âge des enfants *(si enfants)*
 
 > Un enfant a moins de 16 ans ?
 
 - Oui → active orthodontie + renouvellement optique annuel enfant
 - Non
 
-### Q5 — Optique
+### OPTIQUE — Optique
 
 > Portez-vous des lunettes ou des lentilles ?
 
-- Non → désactive Q5.1, Q5.2 et Q5.3
+- Non → désactive OPTIQUE_COMPLEXE, OPTIQUE_LENTILLES et OPTIQUE_CHIRURGIE
 - Oui
 
-### Q5.1 — Type de correction
+### OPTIQUE_COMPLEXE — Type de correction
 
 > Verres progressifs ou forte correction ?
 
 - Oui → niveau optique "confort" (verres complexes / très complexes)
 - Non → niveau optique "standard" (verres simples)
 
-### Q5.2 — Lentilles
+### OPTIQUE_LENTILLES — Lentilles
 
 > Lentilles au quotidien ?
 
 - Oui → active forfait lentilles
 - Non
 
-### Q5.3 — Chirurgie réfractive
+### OPTIQUE_CHIRURGIE — Chirurgie réfractive
 
 > Opération des yeux envisagée ?
 
 - Oui → active forfait chirurgie réfractive
 - Non
 
-### Q6 — Dentaire
+### DENTAIRE — Dentaire
 
 > Soins dentaires importants prévus ?
 
@@ -223,14 +223,14 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
   - Soins de parodontologie (hors Sécurité sociale) → active forfait parodontologie
   - Je ne sais pas encore → niveau dentaire "confort" par défaut
 
-### Q6.1 — Horizon prothèse *(si prothèse cochée à Q6)*
+### DENTAIRE_HORIZON_12M — Horizon prothèse *(si prothèse cochée à DENTAIRE)*
 
 > Envisagez-vous une prothèse dans les 12 prochains mois ?
 
 - Oui → flag court-terme : déclencheur potentiel de veto sur carence 1ère année
 - Non
 
-### Q7 — Hospitalisation
+### HOSPITALISATION — Hospitalisation
 
 > En cas d'hospitalisation, vous préférez :
 
@@ -238,7 +238,7 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
 - Une chambre pour moi seul → active chambre particulière
 - Le confort maximum (chambre + accompagnant) → active chambre particulière + lit accompagnant
 
-### Q8 — Spécialistes
+### SPECIALISTES — Spécialistes
 
 > Consultez-vous des spécialistes (dermato, gynéco, ophtalmo…) ?
 
@@ -246,7 +246,7 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
 - De temps en temps
 - Régulièrement → active couverture des dépassements d'honoraires
 
-### Q9 — Médecines douces
+### MEDECINES_DOUCES — Médecines douces
 
 > Ostéopathe, psychologue, acupuncteur… vous y allez ?
 
@@ -254,21 +254,21 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
 - Occasionnellement → forfait modeste suffisant
 - Régulièrement → niveau "médecines douces" haut
 
-### Q10 — Audition *(si 50 ans et +)*
+### AUDITIF — Audition *(si 50 ans et +)*
 
 > Appareil auditif, actuel ou à prévoir ?
 
 - Non
 - Oui → active audition Classe II (forfait complémentaire €/oreille)
 
-### Q11 — Cure thermale *(si 50 ans et +)*
+### CURE_THERMALE — Cure thermale *(si 50 ans et +)*
 
 > Cure thermale prescrite ou envisagée ?
 
 - Non
 - Oui → active cure thermale (soins SS + frais annexes)
 
-### Q12 — Situation particulière
+### SITUATION — Situation particulière
 
 > Une situation particulière à signaler ?
 
@@ -277,7 +277,7 @@ Les questions sont formulées en langage courant, sans jargon assurantiel (pas d
 - Traitement oncologique récent ou en cours → active forfait post-cancer
 - Appareillage médical lourd (fauteuil, lit médicalisé…) → active grand appareillage
 
-### Q13 — Répartition des priorités
+### PRIORITES — Répartition des priorités
 
 > Répartissez 5 points entre ces trois aspects selon ce qui compte le plus pour vous :
 

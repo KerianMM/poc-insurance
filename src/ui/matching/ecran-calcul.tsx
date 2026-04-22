@@ -67,9 +67,9 @@ export function EcranCalcul({
       </section>
 
       <section>
-        <h2>Entrées — pondérations Q13</h2>
+        <h2>Entrées — priorités</h2>
         {ponderations === null ? (
-          <p>Q13 non répondue.</p>
+          <p>Priorités non renseignées.</p>
         ) : (
           <table>
             <thead>

@@ -8,7 +8,7 @@ function besoin(eventuel: boolean): BesoinExprime {
     besoinId: 'PROTHESE_DENTAIRE',
     contexte: 'envisage',
     eventuel,
-    questionOrigine: eventuel ? ['Q6', 'Q6_1'] : ['Q6'],
+    questionOrigine: eventuel ? ['DENTAIRE', 'DENTAIRE_HORIZON_12M'] : ['DENTAIRE'],
   };
 }
 

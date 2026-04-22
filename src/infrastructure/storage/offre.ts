@@ -27,7 +27,7 @@ export interface Garantie {
 }
 
 /**
- * Trait structurel pondéré par Q13. Référencée soit par une Offre (traits
+ * Trait structurel pondéré par PRIORITES. Référencée soit par une Offre (traits
  * globaux : modulabilité, bonus fidélité), soit par un Composant (traits
  * spécifiques : carence d'un renfort).
  */

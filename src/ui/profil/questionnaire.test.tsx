@@ -7,39 +7,39 @@ import type { Reponse } from '../../domain/profil/reponse.ts';
 import { Questionnaire } from './questionnaire.tsx';
 import type { EtatProfil } from './use-profil.ts';
 
-const Q1: Question = {
+const FOYER: Question = {
   id: 'q1',
-  cle: 'Q1',
+  cle: 'FOYER',
   libelle: 'Qui couvrir ?',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'q1-seul', cle: 'Q1_SEUL', libelle: 'Seul' },
-    { id: 'q1-conjoint', cle: 'Q1_CONJOINT', libelle: 'Conjoint' },
+    { id: 'q1-seul', cle: 'FOYER_SEUL', libelle: 'Seul' },
+    { id: 'q1-conjoint', cle: 'FOYER_CONJOINT', libelle: 'Conjoint' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
-const Q6: Question = {
+const DENTAIRE: Question = {
   id: 'q6',
-  cle: 'Q6',
+  cle: 'DENTAIRE',
   libelle: 'Dentaire ?',
   type: 'CHOIX_MULTIPLE',
   options: [
-    { id: 'q6-aucun', cle: 'Q6_AUCUN', libelle: 'Aucun' },
-    { id: 'q6-prothese', cle: 'Q6_PROTHESE', libelle: 'Prothèse' },
+    { id: 'q6-aucun', cle: 'DENTAIRE_AUCUN', libelle: 'Aucun' },
+    { id: 'q6-prothese', cle: 'DENTAIRE_PROTHESE', libelle: 'Prothèse' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
-const Q13: Question = {
+const PRIORITES: Question = {
   id: 'q13',
-  cle: 'Q13',
+  cle: 'PRIORITES',
   libelle: 'Répartition',
   type: 'REPARTITION_POINTS',
   options: [
-    { id: 'axe-i', cle: 'Q13_IMMEDIATETE', libelle: 'Immédiateté' },
-    { id: 'axe-l', cle: 'Q13_LISIBILITE', libelle: 'Lisibilité' },
-    { id: 'axe-e', cle: 'Q13_EVOLUTIVITE', libelle: 'Évolutivité' },
+    { id: 'axe-i', cle: 'PRIORITES_IMMEDIATETE', libelle: 'Immédiateté' },
+    { id: 'axe-l', cle: 'PRIORITES_LISIBILITE', libelle: 'Lisibilité' },
+    { id: 'axe-e', cle: 'PRIORITES_EVOLUTIVITE', libelle: 'Évolutivité' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
@@ -77,17 +77,17 @@ function rendre(etat: EtatProfil) {
 
 describe('Questionnaire — dispatch par type', () => {
   it('rend QuestionChoixUnique pour une question CHOIX_UNIQUE', () => {
-    rendre(etatAffichant(Q1));
+    rendre(etatAffichant(FOYER));
     expect(screen.queryAllByRole('radio')).toHaveLength(2);
   });
 
   it('rend QuestionChoixMultiple pour une question CHOIX_MULTIPLE', () => {
-    rendre(etatAffichant(Q6));
+    rendre(etatAffichant(DENTAIRE));
     expect(screen.queryAllByRole('checkbox')).toHaveLength(2);
   });
 
   it('rend QuestionRepartitionPoints pour une question REPARTITION_POINTS', () => {
-    rendre(etatAffichant(Q13));
+    rendre(etatAffichant(PRIORITES));
     expect(screen.getByLabelText('Immédiateté')).toBeDefined();
     expect(screen.getByLabelText('Lisibilité')).toBeDefined();
     expect(screen.getByLabelText('Évolutivité')).toBeDefined();
@@ -97,21 +97,21 @@ describe('Questionnaire — dispatch par type', () => {
 describe('Questionnaire — interactions', () => {
   it('appelle repondre avec les valeurs choisies à la validation', async () => {
     const user = userEvent.setup();
-    const { repondre } = rendre(etatAffichant(Q1));
+    const { repondre } = rendre(etatAffichant(FOYER));
     await user.click(screen.getByLabelText('Seul'));
     await user.click(screen.getByRole('button', { name: /valider/i }));
     expect(repondre).toHaveBeenCalledWith(['q1-seul']);
   });
 
   it('affiche "Fin" quand questionAffichee est undefined', () => {
-    rendre(etatAffichant(Q1, { questionAffichee: undefined, termine: true }));
+    rendre(etatAffichant(FOYER, { questionAffichee: undefined, termine: true }));
     expect(screen.queryByText('Fin')).not.toBeNull();
   });
 });
 
 describe('Questionnaire — navigation', () => {
   it('bouton Précédent désactivé quand peutRevenir=false', () => {
-    rendre(etatAffichant(Q1, { peutRevenir: false }));
+    rendre(etatAffichant(FOYER, { peutRevenir: false }));
     expect(
       (screen.getByRole('button', { name: /précédent/i }) as HTMLButtonElement)
         .disabled,
@@ -119,7 +119,7 @@ describe('Questionnaire — navigation', () => {
   });
 
   it('bouton Suivant désactivé quand peutAvancer=false', () => {
-    rendre(etatAffichant(Q1, { peutAvancer: false }));
+    rendre(etatAffichant(FOYER, { peutAvancer: false }));
     expect(
       (screen.getByRole('button', { name: /suivant/i }) as HTMLButtonElement)
         .disabled,
@@ -128,7 +128,7 @@ describe('Questionnaire — navigation', () => {
 
   it('bouton Précédent appelle revenir au clic', async () => {
     const user = userEvent.setup();
-    const { revenir } = rendre(etatAffichant(Q1, { peutRevenir: true }));
+    const { revenir } = rendre(etatAffichant(FOYER, { peutRevenir: true }));
     await user.click(screen.getByRole('button', { name: /précédent/i }));
     expect(revenir).toHaveBeenCalled();
   });
@@ -136,10 +136,10 @@ describe('Questionnaire — navigation', () => {
   it('pré-remplit la réponse courante quand reponseAffichee est fournie', () => {
     const reponse: Reponse = {
       id: 'r',
-      question: Q1,
+      question: FOYER,
       valeurs: ['q1-seul'],
     };
-    rendre(etatAffichant(Q1, { reponseAffichee: reponse }));
+    rendre(etatAffichant(FOYER, { reponseAffichee: reponse }));
     expect((screen.getByLabelText('Seul') as HTMLInputElement).checked).toBe(
       true,
     );

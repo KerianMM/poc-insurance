@@ -46,7 +46,7 @@ describe('evaluation-setup', () => {
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: true,
-      questionOrigine: ['Q6', 'Q6_1'],
+      questionOrigine: ['DENTAIRE', 'DENTAIRE_HORIZON_12M'],
     };
     const offreSansDentaire: Offre = {
       nom: 'test',
@@ -66,7 +66,7 @@ describe('evaluation-setup', () => {
       besoinId: 'OPTIQUE',
       contexte: 'complexes',
       eventuel: false,
-      questionOrigine: ['Q5', 'Q5_1'],
+      questionOrigine: ['OPTIQUE', 'OPTIQUE_COMPLEXE'],
     };
     const garantie: Garantie = {
       unite: 'forfait €',

@@ -9,50 +9,50 @@ import type { Reponse } from './reponse';
 
 const QU: Question = {
   id: 'QU',
-  cle: 'Q1',
+  cle: 'FOYER',
   libelle: 'Question choix unique',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'A', cle: 'Q1_SEUL', libelle: 'A' },
-    { id: 'B', cle: 'Q1_CONJOINT', libelle: 'B' },
+    { id: 'A', cle: 'FOYER_SEUL', libelle: 'A' },
+    { id: 'B', cle: 'FOYER_CONJOINT', libelle: 'B' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
 const QU2: Question = {
   id: 'QU2',
-  cle: 'Q2',
+  cle: 'AGE',
   libelle: 'Autre question choix unique',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'X', cle: 'Q2_MOINS_30', libelle: 'X' },
-    { id: 'Y', cle: 'Q2_30_50', libelle: 'Y' },
+    { id: 'X', cle: 'AGE_MOINS_30', libelle: 'X' },
+    { id: 'Y', cle: 'AGE_30_50', libelle: 'Y' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
 const QM: Question = {
   id: 'QM',
-  cle: 'Q6',
+  cle: 'DENTAIRE',
   libelle: 'Question choix multiple',
   type: 'CHOIX_MULTIPLE',
   options: [
-    { id: 'P', cle: 'Q6_PROTHESE', libelle: 'P' },
-    { id: 'Q', cle: 'Q6_IMPLANT', libelle: 'Q' },
-    { id: 'R', cle: 'Q6_ORTHODONTIE', libelle: 'R' },
+    { id: 'P', cle: 'DENTAIRE_PROTHESE', libelle: 'P' },
+    { id: 'Q', cle: 'DENTAIRE_IMPLANT', libelle: 'Q' },
+    { id: 'R', cle: 'DENTAIRE_ORTHODONTIE', libelle: 'R' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
 const QR: Question = {
   id: 'QR',
-  cle: 'Q13',
+  cle: 'PRIORITES',
   libelle: 'Question répartition',
   type: 'REPARTITION_POINTS',
   options: [
-    { id: 'AXE1', cle: 'Q13_IMMEDIATETE', libelle: 'Axe 1' },
-    { id: 'AXE2', cle: 'Q13_LISIBILITE', libelle: 'Axe 2' },
-    { id: 'AXE3', cle: 'Q13_EVOLUTIVITE', libelle: 'Axe 3' },
+    { id: 'AXE1', cle: 'PRIORITES_IMMEDIATETE', libelle: 'Axe 1' },
+    { id: 'AXE2', cle: 'PRIORITES_LISIBILITE', libelle: 'Axe 2' },
+    { id: 'AXE3', cle: 'PRIORITES_EVOLUTIVITE', libelle: 'Axe 3' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
@@ -140,59 +140,59 @@ describe('Profil — toutesLesReponses', () => {
 
 const Q1_PARENT: Question = {
   id: 'q1-id',
-  cle: 'Q1',
+  cle: 'FOYER',
   libelle: 'Bénéficiaires',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'opt-seul', cle: 'Q1_SEUL', libelle: 'Seul' },
-    { id: 'opt-conjoint', cle: 'Q1_CONJOINT', libelle: 'Conjoint' },
-    { id: 'opt-famille', cle: 'Q1_FAMILLE', libelle: 'Famille' },
+    { id: 'opt-seul', cle: 'FOYER_SEUL', libelle: 'Seul' },
+    { id: 'opt-conjoint', cle: 'FOYER_CONJOINT', libelle: 'Conjoint' },
+    { id: 'opt-famille', cle: 'FOYER_FAMILLE', libelle: 'Famille' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
 const Q3_ENFANT: Question = {
   id: 'q3-id',
-  cle: 'Q3',
+  cle: 'PROJET_ENFANT',
   libelle: 'Projet parental',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'opt-oui', cle: 'Q3_OUI', libelle: 'Oui' },
-    { id: 'opt-non', cle: 'Q3_NON', libelle: 'Non' },
+    { id: 'opt-oui', cle: 'PROJET_ENFANT_OUI', libelle: 'Oui' },
+    { id: 'opt-non', cle: 'PROJET_ENFANT_NON', libelle: 'Non' },
   ],
   conditionAffichage: {
     type: 'REPONSE_PARMI',
-    questionCle: 'Q1',
-    optionsCles: ['Q1_CONJOINT', 'Q1_FAMILLE'],
+    questionCle: 'FOYER',
+    optionsCles: ['FOYER_CONJOINT', 'FOYER_FAMILLE'],
   },
 };
 
 const Q6_MULTI: Question = {
   id: 'q6-id',
-  cle: 'Q6',
+  cle: 'DENTAIRE',
   libelle: 'Dentaire',
   type: 'CHOIX_MULTIPLE',
   options: [
-    { id: 'opt-aucun', cle: 'Q6_AUCUN', libelle: 'Aucun' },
-    { id: 'opt-prothese', cle: 'Q6_PROTHESE', libelle: 'Prothèse' },
-    { id: 'opt-implant', cle: 'Q6_IMPLANT', libelle: 'Implant' },
+    { id: 'opt-aucun', cle: 'DENTAIRE_AUCUN', libelle: 'Aucun' },
+    { id: 'opt-prothese', cle: 'DENTAIRE_PROTHESE', libelle: 'Prothèse' },
+    { id: 'opt-implant', cle: 'DENTAIRE_IMPLANT', libelle: 'Implant' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
 const Q10_DEP_MULTI: Question = {
   id: 'q10-id',
-  cle: 'Q10',
-  libelle: 'Dépendante de Q6',
+  cle: 'AUDITIF',
+  libelle: 'Dépendante de DENTAIRE',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'opt-o', cle: 'Q10_OUI', libelle: 'Oui' },
-    { id: 'opt-n', cle: 'Q10_NON', libelle: 'Non' },
+    { id: 'opt-o', cle: 'AUDITIF_OUI', libelle: 'Oui' },
+    { id: 'opt-n', cle: 'AUDITIF_NON', libelle: 'Non' },
   ],
   conditionAffichage: {
     type: 'REPONSE_PARMI',
-    questionCle: 'Q6',
-    optionsCles: ['Q6_PROTHESE', 'Q6_IMPLANT'],
+    questionCle: 'DENTAIRE',
+    optionsCles: ['DENTAIRE_PROTHESE', 'DENTAIRE_IMPLANT'],
   },
 };
 
@@ -252,10 +252,10 @@ describe('Profil — peutRepondre', () => {
   it("résout la dépendance par cle et la réponse par question.id, indépendamment de leur position", () => {
     const QDummy: Question = {
       id: 'qdummy-id',
-      cle: 'Q7',
+      cle: 'HOSPITALISATION',
       libelle: 'Dummy placée avant la dépendance',
       type: 'CHOIX_UNIQUE',
-      options: [{ id: 'd1', cle: 'Q7_ESSENTIEL', libelle: 'D1' }],
+      options: [{ id: 'd1', cle: 'HOSPITALISATION_ESSENTIEL', libelle: 'D1' }],
       conditionAffichage: { type: 'TOUJOURS' },
     };
     const p = new Profil('p', new Date(), [QDummy, Q1_PARENT, Q3_ENFANT], []);
@@ -393,17 +393,17 @@ describe('Profil — repondre (persistance)', () => {
 
 const Q5_DEPEND_Q3: Question = {
   id: 'q5-id',
-  cle: 'Q5',
-  libelle: 'Dépend de Q3',
+  cle: 'OPTIQUE',
+  libelle: 'Dépend de PROJET_ENFANT',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'opt-o5', cle: 'Q5_OUI', libelle: 'Oui' },
-    { id: 'opt-n5', cle: 'Q5_NON', libelle: 'Non' },
+    { id: 'opt-o5', cle: 'OPTIQUE_OUI', libelle: 'Oui' },
+    { id: 'opt-n5', cle: 'OPTIQUE_NON', libelle: 'Non' },
   ],
   conditionAffichage: {
     type: 'REPONSE_PARMI',
-    questionCle: 'Q3',
-    optionsCles: ['Q3_OUI'],
+    questionCle: 'PROJET_ENFANT',
+    optionsCles: ['PROJET_ENFANT_OUI'],
   },
 };
 

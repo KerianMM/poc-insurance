@@ -4,7 +4,7 @@ import { PonderationsRepositoryStore } from './ponderations-repository-store';
 
 function storeAvecProfilRepondu(valeurs: [string, string, string]) {
   const store = createStore();
-  const q13 = store.questions.list().find((q) => q.cle === 'Q13')!;
+  const q13 = store.questions.list().find((q) => q.cle === 'PRIORITES')!;
   const reponse = store.reponses.create({ question: q13, valeurs });
   const profil = store.profils.create({
     dateCreation: new Date(),
@@ -18,7 +18,7 @@ function storeAvecProfilRepondu(valeurs: [string, string, string]) {
 }
 
 describe('PonderationsRepositoryStore', () => {
-  it('projette les 3 valeurs de Q13 vers immediatete / lisibilite / evolutivite', () => {
+  it('projette les 3 valeurs de PRIORITES vers immediatete / lisibilite / evolutivite', () => {
     const { store, profilId } = storeAvecProfilRepondu(['5', '0', '0']);
     expect(new PonderationsRepositoryStore(store).chargerPourProfil(profilId)).toEqual({
       immediatete: 5,
@@ -43,7 +43,7 @@ describe('PonderationsRepositoryStore', () => {
     ).toBeNull();
   });
 
-  it('retourne null si Q13 pas encore répondue', () => {
+  it('retourne null si PRIORITES pas encore répondue', () => {
     const store = createStore();
     const profil = store.profils.create({
       dateCreation: new Date(),

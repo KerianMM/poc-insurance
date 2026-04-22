@@ -8,7 +8,7 @@ function besoin(eventuel: boolean): BesoinExprime {
     besoinId: 'MEDECINES_DOUCES',
     contexte: 'regulier',
     eventuel,
-    questionOrigine: ['Q9'],
+    questionOrigine: ['MEDECINES_DOUCES'],
   };
 }
 
@@ -41,7 +41,7 @@ describe('RegleEvaluationGenerique — absence de garantie', () => {
       besoinId: 'POST_CANCER',
       contexte: 'actif',
       eventuel: true,
-      questionOrigine: ['Q12'],
+      questionOrigine: ['SITUATION'],
     };
     const r = regle.evaluer(besoinEv, OFFRE_VIDE);
     expect(r.etat).toBe('MAL_COUVERT');
@@ -83,7 +83,7 @@ describe('RegleEvaluationGenerique — présence de garantie', () => {
       besoinId: 'MATERNITE',
       contexte: 'en_cours',
       eventuel: true,
-      questionOrigine: ['Q12'],
+      questionOrigine: ['SITUATION'],
     };
     const offre = offreAvecGaranties(
       {
@@ -133,7 +133,7 @@ describe('RegleEvaluationGenerique — veto via carence', () => {
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: true,
-      questionOrigine: ['Q6', 'Q6_1'],
+      questionOrigine: ['DENTAIRE', 'DENTAIRE_HORIZON_12M'],
     };
     const offre = offreAvecGaranties({
       unite: '% BR',
@@ -153,7 +153,7 @@ describe('RegleEvaluationGenerique — veto via carence', () => {
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: false,
-      questionOrigine: ['Q6'],
+      questionOrigine: ['DENTAIRE'],
     };
     const offre = offreAvecGaranties({
       unite: '% BR',
@@ -171,7 +171,7 @@ describe('RegleEvaluationGenerique — veto via carence', () => {
       besoinId: 'PROTHESE_DENTAIRE',
       contexte: 'envisage',
       eventuel: true,
-      questionOrigine: ['Q6', 'Q6_1'],
+      questionOrigine: ['DENTAIRE', 'DENTAIRE_HORIZON_12M'],
     };
     const offre = offreAvecGaranties(
       {

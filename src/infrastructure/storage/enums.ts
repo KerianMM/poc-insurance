@@ -7,7 +7,7 @@ export type TypeQuestion =
 /** Nature d'un composant d'offre. */
 export type TypeComposant = 'BASE' | 'RENFORT';
 
-/** Axes de préférence pondérés par Q13 et portés par CaracteristiqueStructurelle. */
+/** Axes de préférence pondérés par PRIORITES et portés par CaracteristiqueStructurelle. */
 export type AxePreference = 'IMMEDIATETE' | 'LISIBILITE' | 'EVOLUTIVITE';
 
 /** Scénario de matching identifié lors de la recommandation. */

@@ -4,11 +4,11 @@ import { ReponsesMatchingRepositoryStore } from './reponses-matching-repository-
 
 function storeAvecProfilRepondu() {
   const store = createStore();
-  const q5 = store.questions.list().find((q) => q.cle === 'Q5')!;
-  const q6 = store.questions.list().find((q) => q.cle === 'Q6')!;
-  const q5oui = q5.options.find((o) => o.cle === 'Q5_OUI')!;
-  const q6prothese = q6.options.find((o) => o.cle === 'Q6_PROTHESE')!;
-  const q6implant = q6.options.find((o) => o.cle === 'Q6_IMPLANT')!;
+  const q5 = store.questions.list().find((q) => q.cle === 'OPTIQUE')!;
+  const q6 = store.questions.list().find((q) => q.cle === 'DENTAIRE')!;
+  const q5oui = q5.options.find((o) => o.cle === 'OPTIQUE_OUI')!;
+  const q6prothese = q6.options.find((o) => o.cle === 'DENTAIRE_PROTHESE')!;
+  const q6implant = q6.options.find((o) => o.cle === 'DENTAIRE_IMPLANT')!;
 
   const reponseQ5 = store.reponses.create({
     question: q5,
@@ -34,8 +34,8 @@ describe('ReponsesMatchingRepositoryStore', () => {
     const { store, profilId } = storeAvecProfilRepondu();
     const repo = new ReponsesMatchingRepositoryStore(store);
     expect(repo.chargerPourProfil(profilId)).toEqual([
-      { cleQuestion: 'Q5', clesOptions: ['Q5_OUI'] },
-      { cleQuestion: 'Q6', clesOptions: ['Q6_PROTHESE', 'Q6_IMPLANT'] },
+      { cleQuestion: 'OPTIQUE', clesOptions: ['OPTIQUE_OUI'] },
+      { cleQuestion: 'DENTAIRE', clesOptions: ['DENTAIRE_PROTHESE', 'DENTAIRE_IMPLANT'] },
     ]);
   });
 

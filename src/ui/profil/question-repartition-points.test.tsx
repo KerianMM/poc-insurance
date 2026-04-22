@@ -7,13 +7,13 @@ import { QuestionRepartitionPoints } from './question-repartition-points.tsx';
 
 const Q: Question = {
   id: 'q13',
-  cle: 'Q13',
+  cle: 'PRIORITES',
   libelle: 'Répartissez 5 points',
   type: 'REPARTITION_POINTS',
   options: [
-    { id: 'axe-i', cle: 'Q13_IMMEDIATETE', libelle: 'Immédiateté' },
-    { id: 'axe-l', cle: 'Q13_LISIBILITE', libelle: 'Lisibilité' },
-    { id: 'axe-e', cle: 'Q13_EVOLUTIVITE', libelle: 'Évolutivité' },
+    { id: 'axe-i', cle: 'PRIORITES_IMMEDIATETE', libelle: 'Immédiateté' },
+    { id: 'axe-l', cle: 'PRIORITES_LISIBILITE', libelle: 'Lisibilité' },
+    { id: 'axe-e', cle: 'PRIORITES_EVOLUTIVITE', libelle: 'Évolutivité' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };

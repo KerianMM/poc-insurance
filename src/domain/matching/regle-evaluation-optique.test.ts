@@ -8,7 +8,7 @@ function besoin(contexte: string): BesoinExprime {
     besoinId: 'OPTIQUE',
     contexte,
     eventuel: false,
-    questionOrigine: ['Q5', 'Q5_1'],
+    questionOrigine: ['OPTIQUE', 'OPTIQUE_COMPLEXE'],
   };
 }
 

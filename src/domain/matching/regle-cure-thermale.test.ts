@@ -3,22 +3,22 @@ import { RegleCureThermale } from './regle-cure-thermale';
 import type { ReponseMatching } from './reponse-matching';
 
 describe('RegleCureThermale', () => {
-  it('retourne null quand Q11 absente', () => {
+  it('retourne null quand CURE_THERMALE absente', () => {
     expect(new RegleCureThermale().appliquer([])).toBeNull();
   });
 
-  it('retourne null quand Q11 = Q11_NON', () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q11', clesOptions: ['Q11_NON'] }];
+  it('retourne null quand CURE_THERMALE = CURE_THERMALE_NON', () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'CURE_THERMALE', clesOptions: ['CURE_THERMALE_NON'] }];
     expect(new RegleCureThermale().appliquer(reponses)).toBeNull();
   });
 
-  it("exprime 'envisagee' quand Q11 = Q11_OUI", () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q11', clesOptions: ['Q11_OUI'] }];
+  it("exprime 'envisagee' quand CURE_THERMALE = CURE_THERMALE_OUI", () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'CURE_THERMALE', clesOptions: ['CURE_THERMALE_OUI'] }];
     expect(new RegleCureThermale().appliquer(reponses)).toEqual({
       besoinId: 'CURE_THERMALE',
       contexte: 'envisagee',
       eventuel: false,
-      questionOrigine: ['Q11'],
+      questionOrigine: ['CURE_THERMALE'],
     });
   });
 });

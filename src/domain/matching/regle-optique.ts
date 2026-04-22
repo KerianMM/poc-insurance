@@ -10,32 +10,32 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export type ContexteOptique = 'simples' | 'complexes';
 
 /**
- * Règle d'expression du Besoin OPTIQUE à partir des réponses Q5 et Q5.1.
+ * Règle d'expression du Besoin OPTIQUE à partir des réponses OPTIQUE et OPTIQUE.1.
  *
  * Invariants de sortie (quand non-null) :
  *  - besoinId === 'OPTIQUE'
  *  - eventuel === false (OPTIQUE n'est jamais déclencheur de veto)
- *  - questionOrigine strictement égal à ['Q5', 'Q5_1']
+ *  - questionOrigine strictement égal à ['OPTIQUE', 'OPTIQUE_COMPLEXE']
  *  - contexte ∈ { 'simples', 'complexes' } (cf. ContexteOptique)
  *
  * Retourne null :
- *  - si Q5 absente des réponses (question non encore posée)
- *  - si Q5 = Q5_NON (pas de port de lunettes ou lentilles)
- *  - si Q5 = Q5_OUI mais Q5.1 absente (profil incomplet : on n'exprime pas
+ *  - si OPTIQUE absente des réponses (question non encore posée)
+ *  - si OPTIQUE = OPTIQUE_NON (pas de port de lunettes ou lentilles)
+ *  - si OPTIQUE = OPTIQUE_OUI mais OPTIQUE.1 absente (profil incomplet : on n'exprime pas
  *    le besoin sans la nuance simples/complexes)
  */
 export class RegleOptique implements RegleExpressionBesoin {
   readonly besoinId = 'OPTIQUE' as const;
 
   appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
-    const q5 = trouverReponse(reponses, 'Q5');
+    const q5 = trouverReponse(reponses, 'OPTIQUE');
     if (q5 === undefined) return null;
-    if (!contientOption(q5, 'Q5_OUI')) return null;
+    if (!contientOption(q5, 'OPTIQUE_OUI')) return null;
 
-    const q5_1 = trouverReponse(reponses, 'Q5_1');
+    const q5_1 = trouverReponse(reponses, 'OPTIQUE_COMPLEXE');
     if (q5_1 === undefined) return null;
 
-    const contexte: ContexteOptique = contientOption(q5_1, 'Q5_1_OUI')
+    const contexte: ContexteOptique = contientOption(q5_1, 'OPTIQUE_COMPLEXE_OUI')
       ? 'complexes'
       : 'simples';
 
@@ -43,7 +43,7 @@ export class RegleOptique implements RegleExpressionBesoin {
       besoinId: 'OPTIQUE',
       contexte,
       eventuel: false,
-      questionOrigine: ['Q5', 'Q5_1'],
+      questionOrigine: ['OPTIQUE', 'OPTIQUE_COMPLEXE'],
     };
   }
 }

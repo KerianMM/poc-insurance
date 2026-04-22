@@ -3,22 +3,22 @@ import { RegleLentilles } from './regle-lentilles';
 import type { ReponseMatching } from './reponse-matching';
 
 describe('RegleLentilles', () => {
-  it('retourne null quand Q5.2 absente', () => {
+  it('retourne null quand OPTIQUE.2 absente', () => {
     expect(new RegleLentilles().appliquer([])).toBeNull();
   });
 
-  it('retourne null quand Q5.2 = Q5_2_NON', () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q5_2', clesOptions: ['Q5_2_NON'] }];
+  it('retourne null quand OPTIQUE.2 = OPTIQUE_LENTILLES_NON', () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'OPTIQUE_LENTILLES', clesOptions: ['OPTIQUE_LENTILLES_NON'] }];
     expect(new RegleLentilles().appliquer(reponses)).toBeNull();
   });
 
-  it("exprime 'quotidien' quand Q5.2 = Q5_2_OUI", () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q5_2', clesOptions: ['Q5_2_OUI'] }];
+  it("exprime 'quotidien' quand OPTIQUE.2 = OPTIQUE_LENTILLES_OUI", () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'OPTIQUE_LENTILLES', clesOptions: ['OPTIQUE_LENTILLES_OUI'] }];
     expect(new RegleLentilles().appliquer(reponses)).toEqual({
       besoinId: 'LENTILLES',
       contexte: 'quotidien',
       eventuel: false,
-      questionOrigine: ['Q5_2'],
+      questionOrigine: ['OPTIQUE_LENTILLES'],
     });
   });
 });

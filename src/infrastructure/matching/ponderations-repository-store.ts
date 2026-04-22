@@ -8,7 +8,7 @@ export class PonderationsRepositoryStore implements PonderationsRepository {
   chargerPourProfil(profilId: string): Ponderations | null {
     const profil = this.store.profils.read(profilId);
     if (profil === undefined) return null;
-    const reponseQ13 = profil.reponses.find((r) => r.question.cle === 'Q13');
+    const reponseQ13 = profil.reponses.find((r) => r.question.cle === 'PRIORITES');
     if (reponseQ13 === undefined) return null;
 
     const parCle = new Map<string, number>();
@@ -20,9 +20,9 @@ export class PonderationsRepositoryStore implements PonderationsRepository {
       parCle.set(option.cle, valeur);
     });
     return {
-      immediatete: parCle.get('Q13_IMMEDIATETE') ?? 0,
-      lisibilite: parCle.get('Q13_LISIBILITE') ?? 0,
-      evolutivite: parCle.get('Q13_EVOLUTIVITE') ?? 0,
+      immediatete: parCle.get('PRIORITES_IMMEDIATETE') ?? 0,
+      lisibilite: parCle.get('PRIORITES_LISIBILITE') ?? 0,
+      evolutivite: parCle.get('PRIORITES_EVOLUTIVITE') ?? 0,
     };
   }
 }

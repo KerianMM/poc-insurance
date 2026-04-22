@@ -3,27 +3,27 @@ import { RegleGrandAppareillage } from './regle-grand-appareillage';
 import type { ReponseMatching } from './reponse-matching';
 
 describe('RegleGrandAppareillage', () => {
-  it('retourne null quand Q12 absente', () => {
+  it('retourne null quand SITUATION absente', () => {
     expect(new RegleGrandAppareillage().appliquer([])).toBeNull();
   });
 
-  it('retourne null quand Q12 = Q12_AUCUNE', () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q12', clesOptions: ['Q12_AUCUNE'] }];
+  it('retourne null quand SITUATION = SITUATION_AUCUNE', () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'SITUATION', clesOptions: ['SITUATION_AUCUNE'] }];
     expect(new RegleGrandAppareillage().appliquer(reponses)).toBeNull();
   });
 
-  it('retourne null quand Q12 = Q12_ONCOLOGIE (non-appareillage)', () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q12', clesOptions: ['Q12_ONCOLOGIE'] }];
+  it('retourne null quand SITUATION = SITUATION_ONCOLOGIE (non-appareillage)', () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'SITUATION', clesOptions: ['SITUATION_ONCOLOGIE'] }];
     expect(new RegleGrandAppareillage().appliquer(reponses)).toBeNull();
   });
 
-  it("exprime 'actif' avec eventuel true quand Q12 = Q12_APPAREILLAGE", () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q12', clesOptions: ['Q12_APPAREILLAGE'] }];
+  it("exprime 'actif' avec eventuel true quand SITUATION = SITUATION_APPAREILLAGE", () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'SITUATION', clesOptions: ['SITUATION_APPAREILLAGE'] }];
     expect(new RegleGrandAppareillage().appliquer(reponses)).toEqual({
       besoinId: 'GRAND_APPAREILLAGE',
       contexte: 'actif',
       eventuel: true,
-      questionOrigine: ['Q12'],
+      questionOrigine: ['SITUATION'],
     });
   });
 });

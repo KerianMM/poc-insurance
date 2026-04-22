@@ -3,32 +3,32 @@ import { RegleMedecinesDouces } from './regle-medecines-douces';
 import type { ReponseMatching } from './reponse-matching';
 
 describe('RegleMedecinesDouces', () => {
-  it('retourne null quand Q9 absente', () => {
+  it('retourne null quand MEDECINES_DOUCES absente', () => {
     expect(new RegleMedecinesDouces().appliquer([])).toBeNull();
   });
 
-  it('retourne null quand Q9 = Q9_JAMAIS', () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q9', clesOptions: ['Q9_JAMAIS'] }];
+  it('retourne null quand MEDECINES_DOUCES = MEDECINES_DOUCES_JAMAIS', () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'MEDECINES_DOUCES', clesOptions: ['MEDECINES_DOUCES_JAMAIS'] }];
     expect(new RegleMedecinesDouces().appliquer(reponses)).toBeNull();
   });
 
-  it("exprime 'occasionnel' quand Q9 = Q9_OCCASIONNEL", () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q9', clesOptions: ['Q9_OCCASIONNEL'] }];
+  it("exprime 'occasionnel' quand MEDECINES_DOUCES = MEDECINES_DOUCES_OCCASIONNEL", () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'MEDECINES_DOUCES', clesOptions: ['MEDECINES_DOUCES_OCCASIONNEL'] }];
     expect(new RegleMedecinesDouces().appliquer(reponses)).toEqual({
       besoinId: 'MEDECINES_DOUCES',
       contexte: 'occasionnel',
       eventuel: false,
-      questionOrigine: ['Q9'],
+      questionOrigine: ['MEDECINES_DOUCES'],
     });
   });
 
-  it("exprime 'regulier' quand Q9 = Q9_REGULIER", () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q9', clesOptions: ['Q9_REGULIER'] }];
+  it("exprime 'regulier' quand MEDECINES_DOUCES = MEDECINES_DOUCES_REGULIER", () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'MEDECINES_DOUCES', clesOptions: ['MEDECINES_DOUCES_REGULIER'] }];
     expect(new RegleMedecinesDouces().appliquer(reponses)).toEqual({
       besoinId: 'MEDECINES_DOUCES',
       contexte: 'regulier',
       eventuel: false,
-      questionOrigine: ['Q9'],
+      questionOrigine: ['MEDECINES_DOUCES'],
     });
   });
 });

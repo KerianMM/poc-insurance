@@ -15,9 +15,9 @@ import type { CleOption, CleQuestion } from '../shared/questionnaire-cles';
  *    plusieurs clés selon le type de question (CHOIX_UNIQUE → 1, CHOIX_MULTIPLE → 1..n).
  *  - Aucune clé option dupliquée dans `clesOptions`.
  *
- * Note : le type `REPARTITION_POINTS` (Q13) ne produit pas de `CleOption`
+ * Note : le type `REPARTITION_POINTS` (PRIORITES) ne produit pas de `CleOption`
  * exploitable pour le matching des besoins — les pondérations sont lues
- * autrement (dénormalisation sur le Profil). Q13 ne passe donc pas par
+ * autrement (dénormalisation sur le Profil). PRIORITES ne passe donc pas par
  * `ReponseMatching`.
  */
 export interface ReponseMatching {

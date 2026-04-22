@@ -84,7 +84,7 @@ function createCollection<T extends { id: string }>(): Collection<T> {
 }
 
 /**
- * Construit un store in-memory avec le questionnaire Q1–Q13 et le catalogue
+ * Construit un store in-memory avec le questionnaire FOYER–PRIORITES et le catalogue
  * des 20 Besoin pré-seedés. Les 10 collections restantes (offres,
  * composants, garanties, caractéristiques, profils et tout le
  * transactionnel) restent vides — les seeds de gammes restent explicites.

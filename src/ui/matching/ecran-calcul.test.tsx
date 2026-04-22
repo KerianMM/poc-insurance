@@ -28,8 +28,8 @@ const PONDERATIONS_EQUILIBRE: Ponderations = {
 };
 
 const REPONSES_OPTIQUE: ReponseMatching[] = [
-  { cleQuestion: 'Q5', clesOptions: ['Q5_OUI'] },
-  { cleQuestion: 'Q5_1', clesOptions: ['Q5_1_NON'] },
+  { cleQuestion: 'OPTIQUE', clesOptions: ['OPTIQUE_OUI'] },
+  { cleQuestion: 'OPTIQUE_COMPLEXE', clesOptions: ['OPTIQUE_COMPLEXE_NON'] },
 ];
 
 const OFFRE_TEST: Offre = {
@@ -84,7 +84,7 @@ describe('EcranCalcul', () => {
   it('affiche les réponses chargées dans la section entrées', () => {
     rendreEcran(REPONSES_OPTIQUE);
     expect(screen.getByText(/\(2\)/)).toBeDefined();
-    expect(screen.getAllByText(/Q5/)[0]).toBeDefined();
+    expect(screen.getAllByText(/OPTIQUE/)[0]).toBeDefined();
   });
 
   it("affiche 'Aucun besoin exprimé' quand aucune réponse ne déclenche de règle", () => {
@@ -115,21 +115,21 @@ describe('EcranCalcul', () => {
     expect(onModifier).toHaveBeenCalled();
   });
 
-  it('affiche les pondérations Q13', () => {
+  it('affiche les priorités', () => {
     rendreEcran(REPONSES_OPTIQUE, [OFFRE_TEST], () => {}, {
       immediatete: 5,
       lisibilite: 0,
       evolutivite: 0,
     });
     const sectionPond = screen.getByRole('heading', {
-      name: /pondérations Q13/i,
+      name: /priorités/i,
     }).parentElement!;
     expect(within(sectionPond).getByText('Immédiateté')).toBeDefined();
     expect(within(sectionPond).getByText('5')).toBeDefined();
   });
 
-  it("affiche 'Q13 non répondue' quand les pondérations sont null", () => {
+  it("affiche 'Priorités non renseignées' quand les pondérations sont null", () => {
     rendreEcran(REPONSES_OPTIQUE, [OFFRE_TEST], () => {}, null);
-    expect(screen.getByText(/Q13 non répondue/)).toBeDefined();
+    expect(screen.getByText(/Priorités non renseignées/)).toBeDefined();
   });
 });

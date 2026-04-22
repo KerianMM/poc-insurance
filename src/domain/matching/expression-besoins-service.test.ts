@@ -6,8 +6,8 @@ import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import type { ReponseMatching } from './reponse-matching';
 
 const REPONSE_DUMMY: ReponseMatching = {
-  cleQuestion: 'Q1',
-  clesOptions: ['Q1_SEUL'],
+  cleQuestion: 'FOYER',
+  clesOptions: ['FOYER_SEUL'],
 };
 
 function regleStub(
@@ -25,7 +25,7 @@ function besoinExprimeFige(besoinId: BesoinId): BesoinExprime {
     besoinId,
     contexte: 'fige',
     eventuel: false,
-    questionOrigine: ['Q1'],
+    questionOrigine: ['FOYER'],
   };
 }
 

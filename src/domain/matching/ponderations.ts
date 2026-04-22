@@ -1,8 +1,8 @@
 /**
- * Pondérations issues de Q13 (répartition de 5 points sur trois axes).
+ * Pondérations issues de PRIORITES (répartition de 5 points sur trois axes).
  *
  * Consommées par le Temps 2 du matching (modulation des scores).
- * Distinguées de `ReponseMatching` parce que Q13 ne produit pas de
+ * Distinguées de `ReponseMatching` parce que PRIORITES ne produit pas de
  * `CleOption` exploitable — elle porte des entiers par axe.
  *
  * Invariants (côté source, garantis par `Profil.repondre`) :

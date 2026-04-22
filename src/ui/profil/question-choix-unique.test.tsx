@@ -7,12 +7,12 @@ import { QuestionChoixUnique } from './question-choix-unique.tsx';
 
 const Q: Question = {
   id: 'q1',
-  cle: 'Q1',
+  cle: 'FOYER',
   libelle: 'Qui voulez-vous couvrir ?',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'opt-seul', cle: 'Q1_SEUL', libelle: 'Moi seul' },
-    { id: 'opt-conjoint', cle: 'Q1_CONJOINT', libelle: 'Moi + conjoint(e)' },
+    { id: 'opt-seul', cle: 'FOYER_SEUL', libelle: 'Moi seul' },
+    { id: 'opt-conjoint', cle: 'FOYER_CONJOINT', libelle: 'Moi + conjoint(e)' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };

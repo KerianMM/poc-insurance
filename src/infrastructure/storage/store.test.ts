@@ -146,10 +146,10 @@ describe('Collection.list', () => {
 describe('intégration graphe', () => {
   it('assemble une Question avec ses OptionReponse par référence partagée', () => {
     const store = createStore();
-    const opt1 = store.optionsReponse.create({ cle: 'Q5_OUI', libelle: 'Oui' });
-    const opt2 = store.optionsReponse.create({ cle: 'Q5_NON', libelle: 'Non' });
+    const opt1 = store.optionsReponse.create({ cle: 'OPTIQUE_OUI', libelle: 'Oui' });
+    const opt2 = store.optionsReponse.create({ cle: 'OPTIQUE_NON', libelle: 'Non' });
     const question = store.questions.create({
-      cle: 'Q5',
+      cle: 'OPTIQUE',
       libelle: 'Êtes-vous porteur de lunettes ?',
       type: 'CHOIX_UNIQUE',
       conditionAffichage: { type: 'TOUJOURS' },

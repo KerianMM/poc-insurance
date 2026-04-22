@@ -156,26 +156,26 @@ Chaque besoin correspond à un poste de couverture évaluable. La règle : **au 
 
 | Catégorie | id | nom | Question source |
 |-----------|----|-----|-----------------|
-| Optique | OPTIQUE | Correction optique | Q5, Q5.1 |
-| Optique | LENTILLES | Lentilles de contact | Q5.2 |
-| Optique | CHIRURGIE_REFRACTIVE | Chirurgie réfractive | Q5.3 |
-| Optique | OPTIQUE_ENFANT | Renouvellement optique enfant | Q4 |
-| Dentaire | PROTHESE_DENTAIRE | Prothèse dentaire | Q6, Q6.1 |
-| Dentaire | IMPLANT_DENTAIRE | Implant dentaire | Q6 |
-| Dentaire | ORTHODONTIE | Orthodontie | Q4, Q6 |
-| Dentaire | PARODONTOLOGIE | Parodontologie hors Sécurité sociale | Q6 |
-| Hospitalisation | CHAMBRE_PARTICULIERE | Chambre particulière | Q7 |
-| Hospitalisation | LIT_ACCOMPAGNANT | Lit accompagnant | Q7 |
-| Médecine courante | DEPASSEMENTS_HONORAIRES | Dépassements d'honoraires | Q8 |
-| Bien-être | MEDECINES_DOUCES | Médecines douces | Q9 |
-| Audition | AUDITION_CLASSE_II | Audition Classe II | Q10 |
-| Cure | CURE_THERMALE | Cure thermale | Q11 |
-| Parentalité | MATERNITE | Maternité | Q3, Q12 |
-| Parentalité | CONTRACEPTION_HORS_SS | Contraception hors Sécurité sociale | Q3 |
+| Optique | OPTIQUE | Correction optique | OPTIQUE, OPTIQUE_COMPLEXE |
+| Optique | LENTILLES | Lentilles de contact | OPTIQUE_LENTILLES |
+| Optique | CHIRURGIE_REFRACTIVE | Chirurgie réfractive | OPTIQUE_CHIRURGIE |
+| Optique | OPTIQUE_ENFANT | Renouvellement optique enfant | ENFANT_MINEUR |
+| Dentaire | PROTHESE_DENTAIRE | Prothèse dentaire | DENTAIRE, DENTAIRE_HORIZON_12M |
+| Dentaire | IMPLANT_DENTAIRE | Implant dentaire | DENTAIRE |
+| Dentaire | ORTHODONTIE | Orthodontie | ENFANT_MINEUR, DENTAIRE |
+| Dentaire | PARODONTOLOGIE | Parodontologie hors Sécurité sociale | DENTAIRE |
+| Hospitalisation | CHAMBRE_PARTICULIERE | Chambre particulière | HOSPITALISATION |
+| Hospitalisation | LIT_ACCOMPAGNANT | Lit accompagnant | HOSPITALISATION |
+| Médecine courante | DEPASSEMENTS_HONORAIRES | Dépassements d'honoraires | SPECIALISTES |
+| Bien-être | MEDECINES_DOUCES | Médecines douces | MEDECINES_DOUCES |
+| Audition | AUDITION_CLASSE_II | Audition Classe II | AUDITIF |
+| Cure | CURE_THERMALE | Cure thermale | CURE_THERMALE |
+| Parentalité | MATERNITE | Maternité | PROJET_ENFANT, SITUATION |
+| Parentalité | CONTRACEPTION_HORS_SS | Contraception hors Sécurité sociale | PROJET_ENFANT |
 | Parentalité | FIV | Fécondation in vitro | — *(non exprimé par le matching, présent au catalogue pour rattacher les Garantie ; valorisé comme plus à la présentation d'offre)* |
-| Parentalité | ALLOCATION_NAISSANCE | Allocation naissance | Q3 |
-| Situation | POST_CANCER | Post-traitement oncologique | Q12 |
-| Situation | GRAND_APPAREILLAGE | Grand appareillage | Q12 |
+| Parentalité | ALLOCATION_NAISSANCE | Allocation naissance | PROJET_ENFANT |
+| Situation | POST_CANCER | Post-traitement oncologique | SITUATION |
+| Situation | GRAND_APPAREILLAGE | Grand appareillage | SITUATION |
 
 L'intensité et l'urgence sont portées par `BesoinExprime` (champs `contexte` et `eventuel`), pas par le catalogue.
 
@@ -183,11 +183,11 @@ L'intensité et l'urgence sont portées par `BesoinExprime` (champs `contexte` e
 
 - **Offre** représente **une configuration souscriptible**, pas une gamme commerciale. Une gamme se matérialise par plusieurs Offres : APICIL Équilibre donne ~96 Offres (6 niveaux × 4 options pack Jeunes × 4 options pack Seniors), APRIL Flexi Santé en donne ~180 (paires HSC × ODA bornées + renforts Confort / Senior conditionnels). Chaque Offre nomme sa configuration (ex : "APICIL Équilibre E3 + Pack Jeunes PC2") et la matérialise via son tableau `composants`. Le matching score N Offres figées plutôt que composer à la volée — pas de règle de combinaison dans le modèle.
 - **Composant partagé par référence** : les Composants (un par niveau de module ou de renfort) sont seedés une seule fois par gamme et référencés par toutes les Offres (configurations) qui les incluent. Un même `composantE3` apparaît dans plusieurs Offres APICIL, pas recréé. L'invariant "≥ 1 Composant BASE par Offre" se vérifie par configuration. Le nombre exact de BASE peut varier : APICIL a 1 BASE par Offre (un E*), APRIL en a 2 (un HSC + un ODA co-obligatoires).
-- **Question** modélise le questionnaire Q1–Q13 avec ses branches conditionnelles. `conditionAffichage` est une expression textuelle interprétée par le métier (ex : "Q1 IN (couple, famille)"). `TypeQuestion` distingue choix unique (Q1–Q12), choix multiple (Q6) et répartition de points (Q13).
+- **Question** modélise les questions du questionnaire avec leurs branches conditionnelles. `conditionAffichage` est une expression textuelle interprétée par le métier (ex : "FOYER IN (couple, famille)"). `TypeQuestion` distingue choix unique (la majorité), choix multiple (DENTAIRE) et répartition de points (PRIORITES).
 - **Garantie** stocke les faits bruts du catalogue (unité, montant, conditions). L'état de couverture n'est pas précalculé — il est évalué par le métier au moment du matching. Le rattachement à un `Besoin` est optionnel : les garanties socle (pharmacie, biologie, transport, frais de séjour, paramédicaux…) uniformes entre offres et non interrogées par le questionnaire sont stockées sans besoin associé. Elles alimentent le "socle condensé" de l'écran matching mais n'entrent pas dans le scoring.
-- **CaracteristiqueStructurelle** porte ce que Q13 pondère, rattachée à un axe. Double accroche : à `Offre` pour les traits globaux (modulabilité, bonus fidélité) et à `Composant` pour les traits spécifiques (carence d'un renfort donné). Les traits de niveau gamme (bonus fidélité, modularité, carence globale) sont **dupliqués par référence** sur toutes les Offres d'une même gamme — dette conceptuelle acceptée pour le POC ; une entité `Gamme` au-dessus d'`Offre` serait le refactor naturel si le catalogue devient dynamique.
+- **CaracteristiqueStructurelle** porte ce que PRIORITES pondère, rattachée à un axe. Double accroche : à `Offre` pour les traits globaux (modulabilité, bonus fidélité) et à `Composant` pour les traits spécifiques (carence d'un renfort donné). Les traits de niveau gamme (bonus fidélité, modularité, carence globale) sont **dupliqués par référence** sur toutes les Offres d'une même gamme — dette conceptuelle acceptée pour le POC ; une entité `Gamme` au-dessus d'`Offre` serait le refactor naturel si le catalogue devient dynamique.
 - **BesoinExprime.eventuel** marque un besoin à court terme déclencheur de veto. Le même `Besoin` catalogue (ex : PROTHESE_DENTAIRE) peut être éventuel ou non selon le contexte utilisateur ("dans les 12 mois" → true, "un jour" → false).
 - **EvaluationBesoin** est le snapshot de la décision : pour chaque offre recommandée × chaque besoin exprimé, il fige l'évaluation telle qu'elle était au moment du matching. Le catalogue peut évoluer sans altérer les recommandations passées.
 - **Profil → Recommandation** : cardinalité 0..1. Un profil produit au plus une recommandation. Un nouveau matching écrase la précédente.
 - **OffreRecommandee** pointe vers une `Offre` déjà complète (configuration souscriptible). Il n'y a plus de sélection de composants à recommander — la combinaison est matérialisée dans l'Offre. Le matching score des Offres figées et en retient 1 ou 2.
-- **Profil.ponderations** : dénormalisées depuis la Reponse Q13 pour accès direct. Le métier les synchronise à la création du profil.
+- **Profil.ponderations** : dénormalisées depuis la Reponse PRIORITES pour accès direct. Le métier les synchronise à la création du profil.

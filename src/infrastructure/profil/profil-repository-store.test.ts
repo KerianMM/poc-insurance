@@ -11,13 +11,13 @@ import type { Question as StockQuestion } from '../storage/questionnaire.ts';
 
 function seedQuestionStock(store: Store): StockQuestion {
   return store.questions.create({
-    cle: 'Q1',
+    cle: 'FOYER',
     libelle: 'Q',
     type: 'CHOIX_UNIQUE',
     conditionAffichage: { type: 'TOUJOURS' },
     options: [
-      { id: 'OPT_A', cle: 'Q1_SEUL', libelle: 'A' },
-      { id: 'OPT_B', cle: 'Q1_CONJOINT', libelle: 'B' },
+      { id: 'OPT_A', cle: 'FOYER_SEUL', libelle: 'A' },
+      { id: 'OPT_B', cle: 'FOYER_CONJOINT', libelle: 'B' },
     ],
   });
 }
@@ -113,8 +113,8 @@ describe('ProfilRepositoryStore — charger', () => {
     const charge = await repo.charger(profilDomain.id);
     const question = charge!.reponseA(stockQuestion.id)!.question;
     expect(question.options).toEqual([
-      { id: 'OPT_A', cle: 'Q1_SEUL', libelle: 'A' },
-      { id: 'OPT_B', cle: 'Q1_CONJOINT', libelle: 'B' },
+      { id: 'OPT_A', cle: 'FOYER_SEUL', libelle: 'A' },
+      { id: 'OPT_B', cle: 'FOYER_CONJOINT', libelle: 'B' },
     ]);
   });
 });
@@ -167,23 +167,23 @@ describe('ProfilRepositoryStore — enregistrer', () => {
 
   it('met à jour la bonne réponse parmi plusieurs', async () => {
     const qA = store.questions.create({
-      cle: 'Q1',
+      cle: 'FOYER',
       libelle: 'A',
       type: 'CHOIX_UNIQUE',
       conditionAffichage: { type: 'TOUJOURS' },
       options: [
-        { id: 'A1', cle: 'Q1_SEUL', libelle: 'A1' },
-        { id: 'A2', cle: 'Q1_CONJOINT', libelle: 'A2' },
+        { id: 'A1', cle: 'FOYER_SEUL', libelle: 'A1' },
+        { id: 'A2', cle: 'FOYER_CONJOINT', libelle: 'A2' },
       ],
     });
     const qB = store.questions.create({
-      cle: 'Q2',
+      cle: 'AGE',
       libelle: 'B',
       type: 'CHOIX_UNIQUE',
       conditionAffichage: { type: 'TOUJOURS' },
       options: [
-        { id: 'B1', cle: 'Q2_MOINS_30', libelle: 'B1' },
-        { id: 'B2', cle: 'Q2_30_50', libelle: 'B2' },
+        { id: 'B1', cle: 'AGE_MOINS_30', libelle: 'B1' },
+        { id: 'B2', cle: 'AGE_30_50', libelle: 'B2' },
       ],
     });
     const profil = await repo.creerNouveau();
@@ -219,10 +219,10 @@ describe('ProfilRepositoryStore — enregistrer', () => {
     });
     const questionOrpheline: DomainQuestion = {
       id: 'Q_ABSENTE',
-      cle: 'Q1',
+      cle: 'FOYER',
       libelle: 'orpheline',
       type: 'CHOIX_UNIQUE',
-      options: [{ id: 'X', cle: 'Q1_SEUL', libelle: 'X' }],
+      options: [{ id: 'X', cle: 'FOYER_SEUL', libelle: 'X' }],
       conditionAffichage: { type: 'TOUJOURS' },
     };
     const profil = new Profil(

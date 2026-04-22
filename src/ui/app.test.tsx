@@ -14,14 +14,14 @@ import { App } from './app.tsx';
 import { MatchingProvider } from './matching/matching-context.tsx';
 import { ProfilProvider } from './profil/profil-context.tsx';
 
-const Q1: Question = {
+const FOYER: Question = {
   id: 'q1',
-  cle: 'Q1',
+  cle: 'FOYER',
   libelle: 'Qui couvrir ?',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'q1-seul', cle: 'Q1_SEUL', libelle: 'Seul' },
-    { id: 'q1-conjoint', cle: 'Q1_CONJOINT', libelle: 'Conjoint' },
+    { id: 'q1-seul', cle: 'FOYER_SEUL', libelle: 'Seul' },
+    { id: 'q1-conjoint', cle: 'FOYER_CONJOINT', libelle: 'Conjoint' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
@@ -56,7 +56,7 @@ const ponderationsNulles: PonderationsRepository = {
 };
 
 function rendre() {
-  const repository = new FakeProfilRepository([Q1]);
+  const repository = new FakeProfilRepository([FOYER]);
   return render(
     <ProfilProvider repository={repository}>
       <MatchingProvider

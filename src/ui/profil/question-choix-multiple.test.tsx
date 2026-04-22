@@ -7,13 +7,13 @@ import { QuestionChoixMultiple } from './question-choix-multiple.tsx';
 
 const Q: Question = {
   id: 'q6',
-  cle: 'Q6',
+  cle: 'DENTAIRE',
   libelle: 'Soins dentaires prévus ?',
   type: 'CHOIX_MULTIPLE',
   options: [
-    { id: 'opt-aucun', cle: 'Q6_AUCUN', libelle: 'Aucun' },
-    { id: 'opt-prothese', cle: 'Q6_PROTHESE', libelle: 'Prothèse' },
-    { id: 'opt-implant', cle: 'Q6_IMPLANT', libelle: 'Implant' },
+    { id: 'opt-aucun', cle: 'DENTAIRE_AUCUN', libelle: 'Aucun' },
+    { id: 'opt-prothese', cle: 'DENTAIRE_PROTHESE', libelle: 'Prothèse' },
+    { id: 'opt-implant', cle: 'DENTAIRE_IMPLANT', libelle: 'Implant' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };

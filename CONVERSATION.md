@@ -736,3 +736,27 @@ CONVERSATION.md atteint 722 lignes ; chaque invocation de l'agent `conversation`
 - Modifications appliquees a `.claude/agents/conversation.md` : outil `Read, Edit` remplace par `Bash`, ajout des instructions d'append via `cat >> CONVERSATION.md <<'EOF' ... EOF`, retrait de la regle "mettre a jour le statut si la demande evolue" (incompatible avec l'append pur), ajout d'une regle explicite interdisant la lecture de CONVERSATION.md
 
 **Statut** : Fait
+
+### Renommage semantique des cles de questions et options (2026-04-22)
+
+**Demande**
+
+Les identifiants techniques des questions (Q1, Q2, ..., Q5_1, Q13) et de leurs options (Q1_SEUL, Q13_IMMEDIATETE, etc.) n'etaient pas parlants. L'utilisateur a demande un tableau avant/apres avant d'executer le renommage, puis extension de l'operation aux documents de reference.
+
+**Reponse**
+
+- Propositions semantiques alignees sur les themes metier : Q1 → FOYER, Q2 → AGE, Q5 → OPTIQUE, Q5_1 → OPTIQUE_COMPLEXE, Q6 → DENTAIRE, Q13 → PRIORITES, options prefixees de la meme racine (Q1_SEUL → FOYER_SEUL)
+- Trois arbitrages utilisateur : Q13 → PRIORITES (pas PONDERATIONS), Q6_1 → DENTAIRE_HORIZON_12M (explicite), verbosite acceptee
+- Renommage code : 60 fichiers .ts/.tsx impactes, 64 substitutions chainees en une passe perl avec boundaries `\b...\b` (47 options + 17 questions), l'usage des boundaries rend l'ordre des substitutions indifferent et distingue proprement `Q1` de `Q10` ou `Q1_SEUL`
+- 2 libelles UI retouches manuellement dans `ecran-calcul.tsx` ou le sed avait produit des textes user-facing incoherents ("pondérations PRIORITES" → "priorités", "PRIORITES non répondue" → "Priorités non renseignées")
+- Verification : typecheck clean, 295/295 tests verts, build 286 kB
+- Renommage etendu a `FEATURE.md` et `CONCEPTION.md` dans un second temps ; 3 tournures positionnelles ("Q1–Q12", "Q1–Q13", "Q1 a Q13") reformulees narrativement ("l'ensemble des questions de profilage", "questionnaire complet", "TypeQuestion distingue choix unique...") car non traduisibles litteralement
+- CONVERSATION.md volontairement laisse intact (journal historique)
+
+Decisions de methode :
+
+- Les boundaries `\b` perl permettent un refactor massif one-shot sans risque de substring-clobbering
+- Les libelles UI user-facing doivent etre traites a part d'un renommage mecanique
+- Les docs acceptent les cles semantiques mais certaines tournures positionnelles demandent une reformulation narrative
+
+**Statut** : Fait

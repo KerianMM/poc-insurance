@@ -9,46 +9,46 @@ import { contientOption, trouverReponse } from './reponse-utils';
 export type ContexteProtheseDentaire = 'envisage' | 'incertain';
 
 /**
- * Règle d'expression du Besoin PROTHESE_DENTAIRE à partir de Q6 (CHOIX_MULTIPLE)
- * et Q6.1 (horizon temporel).
+ * Règle d'expression du Besoin PROTHESE_DENTAIRE à partir de DENTAIRE (CHOIX_MULTIPLE)
+ * et DENTAIRE.1 (horizon temporel).
  *
  * Table de décision :
- *  - Q6 ∋ Q6_PROTHESE + Q6.1 = Q6_1_OUI (< 12 mois) → 'envisage', eventuel true,  origine ['Q6', 'Q6_1']
- *  - Q6 ∋ Q6_PROTHESE + Q6.1 = Q6_1_NON ou absente  → 'envisage', eventuel false, origine ['Q6']
- *  - Q6 ∋ Q6_INCERTAIN (et pas Q6_PROTHESE)         → 'incertain', eventuel false, origine ['Q6']
+ *  - DENTAIRE ∋ DENTAIRE_PROTHESE + DENTAIRE.1 = DENTAIRE_HORIZON_12M_OUI (< 12 mois) → 'envisage', eventuel true,  origine ['DENTAIRE', 'DENTAIRE_HORIZON_12M']
+ *  - DENTAIRE ∋ DENTAIRE_PROTHESE + DENTAIRE.1 = DENTAIRE_HORIZON_12M_NON ou absente  → 'envisage', eventuel false, origine ['DENTAIRE']
+ *  - DENTAIRE ∋ DENTAIRE_INCERTAIN (et pas DENTAIRE_PROTHESE)         → 'incertain', eventuel false, origine ['DENTAIRE']
  *  - sinon                                           → null
  *
- * Priorité Q6_PROTHESE > Q6_INCERTAIN : le signal fort (prothèse explicite)
+ * Priorité DENTAIRE_PROTHESE > DENTAIRE_INCERTAIN : le signal fort (prothèse explicite)
  * prime sur l'indécision.
  *
  * Invariants de sortie (quand non-null) :
  *  - besoinId === 'PROTHESE_DENTAIRE'
- *  - questionOrigine ∈ { ['Q6'], ['Q6', 'Q6_1'] }
+ *  - questionOrigine ∈ { ['DENTAIRE'], ['DENTAIRE', 'DENTAIRE_HORIZON_12M'] }
  *  - contexte ∈ { 'envisage', 'incertain' }
- *  - eventuel === true uniquement quand contexte === 'envisage' et Q6.1 = Q6_1_OUI
+ *  - eventuel === true uniquement quand contexte === 'envisage' et DENTAIRE.1 = DENTAIRE_HORIZON_12M_OUI
  */
 export class RegleProtheseDentaire implements RegleExpressionBesoin {
   readonly besoinId = 'PROTHESE_DENTAIRE' as const;
 
   appliquer(reponses: readonly ReponseMatching[]): BesoinExprime | null {
-    const q6 = trouverReponse(reponses, 'Q6');
+    const q6 = trouverReponse(reponses, 'DENTAIRE');
     if (q6 === undefined) return null;
-    if (contientOption(q6, 'Q6_PROTHESE')) {
-      const q6_1 = trouverReponse(reponses, 'Q6_1');
-      const courtTerme = q6_1 !== undefined && contientOption(q6_1, 'Q6_1_OUI');
+    if (contientOption(q6, 'DENTAIRE_PROTHESE')) {
+      const q6_1 = trouverReponse(reponses, 'DENTAIRE_HORIZON_12M');
+      const courtTerme = q6_1 !== undefined && contientOption(q6_1, 'DENTAIRE_HORIZON_12M_OUI');
       return {
         besoinId: 'PROTHESE_DENTAIRE',
         contexte: 'envisage',
         eventuel: courtTerme,
-        questionOrigine: courtTerme ? ['Q6', 'Q6_1'] : ['Q6'],
+        questionOrigine: courtTerme ? ['DENTAIRE', 'DENTAIRE_HORIZON_12M'] : ['DENTAIRE'],
       };
     }
-    if (contientOption(q6, 'Q6_INCERTAIN')) {
+    if (contientOption(q6, 'DENTAIRE_INCERTAIN')) {
       return {
         besoinId: 'PROTHESE_DENTAIRE',
         contexte: 'incertain',
         eventuel: false,
-        questionOrigine: ['Q6'],
+        questionOrigine: ['DENTAIRE'],
       };
     }
     return null;

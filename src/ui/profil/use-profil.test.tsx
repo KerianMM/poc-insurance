@@ -7,26 +7,26 @@ import type { Question } from '../../domain/profil/question.ts';
 import { ProfilProvider } from './profil-context.tsx';
 import { useProfil, type EtatProfil, type UseProfil } from './use-profil.ts';
 
-const Q1: Question = {
+const FOYER: Question = {
   id: 'q1',
-  cle: 'Q1',
-  libelle: 'Q1',
+  cle: 'FOYER',
+  libelle: 'FOYER',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'q1-seul', cle: 'Q1_SEUL', libelle: 'Seul' },
-    { id: 'q1-conjoint', cle: 'Q1_CONJOINT', libelle: 'Conjoint' },
+    { id: 'q1-seul', cle: 'FOYER_SEUL', libelle: 'Seul' },
+    { id: 'q1-conjoint', cle: 'FOYER_CONJOINT', libelle: 'Conjoint' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
 
-const Q2: Question = {
+const AGE: Question = {
   id: 'q2',
-  cle: 'Q2',
-  libelle: 'Q2',
+  cle: 'AGE',
+  libelle: 'AGE',
   type: 'CHOIX_UNIQUE',
   options: [
-    { id: 'q2-jeune', cle: 'Q2_MOINS_30', libelle: 'Jeune' },
-    { id: 'q2-vieux', cle: 'Q2_65_PLUS', libelle: 'Vieux' },
+    { id: 'q2-jeune', cle: 'AGE_MOINS_30', libelle: 'Jeune' },
+    { id: 'q2-vieux', cle: 'AGE_65_PLUS', libelle: 'Vieux' },
   ],
   conditionAffichage: { type: 'TOUJOURS' },
 };
@@ -77,7 +77,7 @@ function etatPret(uh: UseProfil): EtatProfil {
 
 describe('useProfil — chargement', () => {
   it('expose l\'état "chargement" avant que le Profil soit créé', () => {
-    const repo = new FakeProfilRepository([Q1]);
+    const repo = new FakeProfilRepository([FOYER]);
     const { result } = renderHook(() => useProfil(), {
       wrapper: wrapperAvec(repo),
     });
@@ -85,17 +85,17 @@ describe('useProfil — chargement', () => {
   });
 
   it('charge un Profil neuf via repository.creerNouveau au mount', async () => {
-    const { result } = await setup([Q1]);
+    const { result } = await setup([FOYER]);
     expect(result.current.etat).not.toBe('chargement');
   });
 });
 
 describe('useProfil — état initial après chargement', () => {
   it('pointe sur la première question répondable non répondue', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     const etat = etatPret(result.current);
     expect(etat.pasAffiche).toBe(0);
-    expect(etat.questionAffichee).toBe(Q1);
+    expect(etat.questionAffichee).toBe(FOYER);
     expect(etat.reponseAffichee).toBeUndefined();
     expect(etat.termine).toBe(false);
     expect(etat.peutRevenir).toBe(false);
@@ -112,7 +112,7 @@ describe('useProfil — état initial après chargement', () => {
 
 describe('useProfil — repondre', () => {
   it('enregistre la réponse via le repository', async () => {
-    const { repo, result } = await setup([Q1, Q2]);
+    const { repo, result } = await setup([FOYER, AGE]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
@@ -120,17 +120,17 @@ describe('useProfil — repondre', () => {
   });
 
   it('avance à la question suivante après réponse', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
     const etat = etatPret(result.current);
-    expect(etat.questionAffichee).toBe(Q2);
+    expect(etat.questionAffichee).toBe(AGE);
     expect(etat.pasAffiche).toBe(1);
   });
 
   it('termine=true après la dernière réponse', async () => {
-    const { result } = await setup([Q1]);
+    const { result } = await setup([FOYER]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
@@ -142,19 +142,19 @@ describe('useProfil — repondre', () => {
 
 describe('useProfil — navigation', () => {
   it('revenir() décrémente pasAffiche et expose la réponse pré-remplie', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
     act(() => result.current.revenir());
     const etat = etatPret(result.current);
     expect(etat.pasAffiche).toBe(0);
-    expect(etat.questionAffichee).toBe(Q1);
+    expect(etat.questionAffichee).toBe(FOYER);
     expect(etat.reponseAffichee?.valeurs).toEqual(['q1-seul']);
   });
 
   it('avancer() incrémente pasAffiche', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
@@ -162,11 +162,11 @@ describe('useProfil — navigation', () => {
     act(() => result.current.avancer());
     const etat = etatPret(result.current);
     expect(etat.pasAffiche).toBe(1);
-    expect(etat.questionAffichee).toBe(Q2);
+    expect(etat.questionAffichee).toBe(AGE);
   });
 
   it('peutRevenir reflète la borne basse (pasAffiche > 0)', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     expect(etatPret(result.current).peutRevenir).toBe(false);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
@@ -175,7 +175,7 @@ describe('useProfil — navigation', () => {
   });
 
   it('peutAvancer reflète la borne haute (pasAffiche < nb réponses)', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
@@ -185,7 +185,7 @@ describe('useProfil — navigation', () => {
   });
 
   it('modifier une réponse passée réécrit la réponse puis remet pasAffiche sur la prochaine', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
@@ -199,19 +199,19 @@ describe('useProfil — navigation', () => {
   });
 
   it('revenir() quand peutRevenir=false ne modifie pas pasAffiche', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     act(() => result.current.revenir());
     expect(etatPret(result.current).pasAffiche).toBe(0);
   });
 
   it('avancer() quand peutAvancer=false ne modifie pas pasAffiche', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     act(() => result.current.avancer());
     expect(etatPret(result.current).pasAffiche).toBe(0);
   });
 
   it('modifier la 1ère réponse avec plusieurs réponses déjà données remet pasAffiche à 1', async () => {
-    const { result } = await setup([Q1, Q2]);
+    const { result } = await setup([FOYER, AGE]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });
@@ -229,7 +229,7 @@ describe('useProfil — navigation', () => {
 
 describe('useProfil — terminé', () => {
   it('repondre() après termine est un no-op', async () => {
-    const { repo, result } = await setup([Q1]);
+    const { repo, result } = await setup([FOYER]);
     await act(async () => {
       await result.current.repondre(['q1-seul']);
     });

@@ -3,22 +3,22 @@ import { RegleAuditionClasseII } from './regle-audition-classe-ii';
 import type { ReponseMatching } from './reponse-matching';
 
 describe('RegleAuditionClasseII', () => {
-  it('retourne null quand Q10 absente', () => {
+  it('retourne null quand AUDITIF absente', () => {
     expect(new RegleAuditionClasseII().appliquer([])).toBeNull();
   });
 
-  it('retourne null quand Q10 = Q10_NON', () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q10', clesOptions: ['Q10_NON'] }];
+  it('retourne null quand AUDITIF = AUDITIF_NON', () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'AUDITIF', clesOptions: ['AUDITIF_NON'] }];
     expect(new RegleAuditionClasseII().appliquer(reponses)).toBeNull();
   });
 
-  it("exprime 'actif' quand Q10 = Q10_OUI", () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q10', clesOptions: ['Q10_OUI'] }];
+  it("exprime 'actif' quand AUDITIF = AUDITIF_OUI", () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'AUDITIF', clesOptions: ['AUDITIF_OUI'] }];
     expect(new RegleAuditionClasseII().appliquer(reponses)).toEqual({
       besoinId: 'AUDITION_CLASSE_II',
       contexte: 'actif',
       eventuel: false,
-      questionOrigine: ['Q10'],
+      questionOrigine: ['AUDITIF'],
     });
   });
 });

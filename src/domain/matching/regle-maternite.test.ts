@@ -7,97 +7,97 @@ describe('RegleMaternite — cas null', () => {
     expect(new RegleMaternite().appliquer([])).toBeNull();
   });
 
-  it('retourne null quand Q3 = Q3_NON et Q12 = Q12_AUCUNE', () => {
+  it('retourne null quand PROJET_ENFANT = PROJET_ENFANT_NON et SITUATION = SITUATION_AUCUNE', () => {
     const reponses: ReponseMatching[] = [
-      { cleQuestion: 'Q3', clesOptions: ['Q3_NON'] },
-      { cleQuestion: 'Q12', clesOptions: ['Q12_AUCUNE'] },
+      { cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_NON'] },
+      { cleQuestion: 'SITUATION', clesOptions: ['SITUATION_AUCUNE'] },
     ];
     expect(new RegleMaternite().appliquer(reponses)).toBeNull();
   });
 
-  it('retourne null quand Q12 = Q12_ONCOLOGIE et Q3 absente', () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q12', clesOptions: ['Q12_ONCOLOGIE'] }];
+  it('retourne null quand SITUATION = SITUATION_ONCOLOGIE et PROJET_ENFANT absente', () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'SITUATION', clesOptions: ['SITUATION_ONCOLOGIE'] }];
     expect(new RegleMaternite().appliquer(reponses)).toBeNull();
   });
 
-  it('retourne null quand Q3 = Q3_NON et Q12 absente', () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q3', clesOptions: ['Q3_NON'] }];
+  it('retourne null quand PROJET_ENFANT = PROJET_ENFANT_NON et SITUATION absente', () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_NON'] }];
     expect(new RegleMaternite().appliquer(reponses)).toBeNull();
   });
 });
 
 describe('RegleMaternite — branche projete', () => {
-  it("exprime contexte 'projete' quand Q3 = Q3_OUI et Q12 absente", () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q3', clesOptions: ['Q3_OUI'] }];
+  it("exprime contexte 'projete' quand PROJET_ENFANT = PROJET_ENFANT_OUI et SITUATION absente", () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_OUI'] }];
     expect(new RegleMaternite().appliquer(reponses)).toEqual({
       besoinId: 'MATERNITE',
       contexte: 'projete',
       eventuel: false,
-      questionOrigine: ['Q3'],
+      questionOrigine: ['PROJET_ENFANT'],
     });
   });
 
-  it("exprime contexte 'projete' quand Q3 = Q3_OUI et Q12 = Q12_AUCUNE", () => {
+  it("exprime contexte 'projete' quand PROJET_ENFANT = PROJET_ENFANT_OUI et SITUATION = SITUATION_AUCUNE", () => {
     const reponses: ReponseMatching[] = [
-      { cleQuestion: 'Q3', clesOptions: ['Q3_OUI'] },
-      { cleQuestion: 'Q12', clesOptions: ['Q12_AUCUNE'] },
+      { cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_OUI'] },
+      { cleQuestion: 'SITUATION', clesOptions: ['SITUATION_AUCUNE'] },
     ];
     expect(new RegleMaternite().appliquer(reponses)).toEqual({
       besoinId: 'MATERNITE',
       contexte: 'projete',
       eventuel: false,
-      questionOrigine: ['Q3'],
+      questionOrigine: ['PROJET_ENFANT'],
     });
   });
 
-  it("exprime contexte 'projete' quand Q3 = Q3_OUI et Q12 = Q12_ONCOLOGIE (non-grossesse n'affecte pas)", () => {
+  it("exprime contexte 'projete' quand PROJET_ENFANT = PROJET_ENFANT_OUI et SITUATION = SITUATION_ONCOLOGIE (non-grossesse n'affecte pas)", () => {
     const reponses: ReponseMatching[] = [
-      { cleQuestion: 'Q3', clesOptions: ['Q3_OUI'] },
-      { cleQuestion: 'Q12', clesOptions: ['Q12_ONCOLOGIE'] },
+      { cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_OUI'] },
+      { cleQuestion: 'SITUATION', clesOptions: ['SITUATION_ONCOLOGIE'] },
     ];
     expect(new RegleMaternite().appliquer(reponses)).toEqual({
       besoinId: 'MATERNITE',
       contexte: 'projete',
       eventuel: false,
-      questionOrigine: ['Q3'],
+      questionOrigine: ['PROJET_ENFANT'],
     });
   });
 });
 
 describe('RegleMaternite — branche en_cours', () => {
-  it("exprime contexte 'en_cours' quand Q12 = Q12_GROSSESSE et Q3 absente", () => {
-    const reponses: ReponseMatching[] = [{ cleQuestion: 'Q12', clesOptions: ['Q12_GROSSESSE'] }];
+  it("exprime contexte 'en_cours' quand SITUATION = SITUATION_GROSSESSE et PROJET_ENFANT absente", () => {
+    const reponses: ReponseMatching[] = [{ cleQuestion: 'SITUATION', clesOptions: ['SITUATION_GROSSESSE'] }];
     expect(new RegleMaternite().appliquer(reponses)).toEqual({
       besoinId: 'MATERNITE',
       contexte: 'en_cours',
       eventuel: true,
-      questionOrigine: ['Q12'],
+      questionOrigine: ['SITUATION'],
     });
   });
 
-  it("exprime contexte 'en_cours' quand Q12 = Q12_GROSSESSE et Q3 = Q3_NON", () => {
+  it("exprime contexte 'en_cours' quand SITUATION = SITUATION_GROSSESSE et PROJET_ENFANT = PROJET_ENFANT_NON", () => {
     const reponses: ReponseMatching[] = [
-      { cleQuestion: 'Q12', clesOptions: ['Q12_GROSSESSE'] },
-      { cleQuestion: 'Q3', clesOptions: ['Q3_NON'] },
+      { cleQuestion: 'SITUATION', clesOptions: ['SITUATION_GROSSESSE'] },
+      { cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_NON'] },
     ];
     expect(new RegleMaternite().appliquer(reponses)).toEqual({
       besoinId: 'MATERNITE',
       contexte: 'en_cours',
       eventuel: true,
-      questionOrigine: ['Q12'],
+      questionOrigine: ['SITUATION'],
     });
   });
 
-  it('priorité Q12 sur Q3 : Q12_GROSSESSE et Q3_OUI → en_cours, origine ["Q12"]', () => {
+  it('priorité SITUATION sur PROJET_ENFANT : SITUATION_GROSSESSE et PROJET_ENFANT_OUI → en_cours, origine ["SITUATION"]', () => {
     const reponses: ReponseMatching[] = [
-      { cleQuestion: 'Q12', clesOptions: ['Q12_GROSSESSE'] },
-      { cleQuestion: 'Q3', clesOptions: ['Q3_OUI'] },
+      { cleQuestion: 'SITUATION', clesOptions: ['SITUATION_GROSSESSE'] },
+      { cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_OUI'] },
     ];
     expect(new RegleMaternite().appliquer(reponses)).toEqual({
       besoinId: 'MATERNITE',
       contexte: 'en_cours',
       eventuel: true,
-      questionOrigine: ['Q12'],
+      questionOrigine: ['SITUATION'],
     });
   });
 });
@@ -105,15 +105,15 @@ describe('RegleMaternite — branche en_cours', () => {
 describe('RegleMaternite — robustesse', () => {
   it('ignore les réponses non pertinentes', () => {
     const reponses: ReponseMatching[] = [
-      { cleQuestion: 'Q1', clesOptions: ['Q1_FAMILLE'] },
-      { cleQuestion: 'Q5', clesOptions: ['Q5_OUI'] },
-      { cleQuestion: 'Q3', clesOptions: ['Q3_OUI'] },
+      { cleQuestion: 'FOYER', clesOptions: ['FOYER_FAMILLE'] },
+      { cleQuestion: 'OPTIQUE', clesOptions: ['OPTIQUE_OUI'] },
+      { cleQuestion: 'PROJET_ENFANT', clesOptions: ['PROJET_ENFANT_OUI'] },
     ];
     expect(new RegleMaternite().appliquer(reponses)).toEqual({
       besoinId: 'MATERNITE',
       contexte: 'projete',
       eventuel: false,
-      questionOrigine: ['Q3'],
+      questionOrigine: ['PROJET_ENFANT'],
     });
   });
 });

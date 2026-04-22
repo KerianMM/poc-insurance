@@ -26,11 +26,11 @@ export interface BesoinExprime {
 export interface Profil {
   id: string;
   dateCreation: Date;
-  /** Dénormalisé depuis la Reponse Q13 pour accès direct. */
+  /** Dénormalisé depuis la Reponse PRIORITES pour accès direct. */
   ponderationImmediatete: number;
-  /** Dénormalisé depuis la Reponse Q13 pour accès direct. */
+  /** Dénormalisé depuis la Reponse PRIORITES pour accès direct. */
   ponderationLisibilite: number;
-  /** Dénormalisé depuis la Reponse Q13 pour accès direct. */
+  /** Dénormalisé depuis la Reponse PRIORITES pour accès direct. */
   ponderationEvolutivite: number;
   reponses: Reponse[];
   besoinsExprimes: BesoinExprime[];

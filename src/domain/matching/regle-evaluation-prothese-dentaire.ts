@@ -10,7 +10,7 @@ import type { RegleEvaluation } from './regle-evaluation';
 /**
  * Évaluation dédiée du besoin PROTHESE_DENTAIRE.
  *
- * Spécificité : quand le besoin est eventuel (Q6.1_OUI = dans les 12
+ * Spécificité : quand le besoin est eventuel (DENTAIRE.1_OUI = dans les 12
  * prochains mois), une carence 1ère année rend l'offre structurellement
  * inadaptée → PARTIELLEMENT_COUVERT + veto. Le baseline générique capte
  * déjà ce cas quand TOUTES les garanties mentionnent "carence" ; cette
