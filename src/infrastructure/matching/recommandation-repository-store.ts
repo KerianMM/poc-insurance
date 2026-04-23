@@ -1,5 +1,5 @@
 import type { BesoinId } from '../../domain/matching/besoin';
-import type { EvaluationBesoin as EvaluationBesoinDomain } from '../../domain/matching/evaluation-besoin';
+import type { EvaluationBesoin as EvaluationBesoinDomain } from '../../domain/matching/evaluation-besoin/evaluation-besoin';
 import type {
   Offre as OffreDomain,
 } from '../../domain/matching/offre';

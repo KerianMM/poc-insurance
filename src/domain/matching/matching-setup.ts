@@ -1,24 +1,24 @@
-import { ExpressionBesoinsService } from './expression-besoins-service';
-import { RegleAllocationNaissance } from './regle-allocation-naissance';
-import { RegleAuditionClasseII } from './regle-audition-classe-ii';
-import { RegleChambreParticuliere } from './regle-chambre-particuliere';
-import { RegleChirurgieRefractive } from './regle-chirurgie-refractive';
-import { RegleContraceptionHorsSS } from './regle-contraception-hors-ss';
-import { RegleCureThermale } from './regle-cure-thermale';
-import { RegleDepassementsHonoraires } from './regle-depassements-honoraires';
-import type { RegleExpressionBesoin } from './regle-expression-besoin';
-import { RegleGrandAppareillage } from './regle-grand-appareillage';
-import { RegleImplantDentaire } from './regle-implant-dentaire';
-import { RegleLentilles } from './regle-lentilles';
-import { RegleLitAccompagnant } from './regle-lit-accompagnant';
-import { RegleMaternite } from './regle-maternite';
-import { RegleMedecinesDouces } from './regle-medecines-douces';
-import { RegleOptique } from './regle-optique';
-import { RegleOptiqueEnfant } from './regle-optique-enfant';
-import { RegleOrthodontie } from './regle-orthodontie';
-import { RegleParodontologie } from './regle-parodontologie';
-import { ReglePostCancer } from './regle-post-cancer';
-import { RegleProtheseDentaire } from './regle-prothese-dentaire';
+import { ExpressionBesoinsService } from './expression-besoin/expression-besoins-service';
+import { RegleAllocationNaissance } from './expression-besoin/regle-allocation-naissance';
+import { RegleAuditionClasseII } from './expression-besoin/regle-audition-classe-ii';
+import { RegleChambreParticuliere } from './expression-besoin/regle-chambre-particuliere';
+import { RegleChirurgieRefractive } from './expression-besoin/regle-chirurgie-refractive';
+import { RegleContraceptionHorsSS } from './expression-besoin/regle-contraception-hors-ss';
+import { RegleCureThermale } from './expression-besoin/regle-cure-thermale';
+import { RegleDepassementsHonoraires } from './expression-besoin/regle-depassements-honoraires';
+import type { RegleExpressionBesoin } from './expression-besoin/regle-expression-besoin';
+import { RegleGrandAppareillage } from './expression-besoin/regle-grand-appareillage';
+import { RegleImplantDentaire } from './expression-besoin/regle-implant-dentaire';
+import { RegleLentilles } from './expression-besoin/regle-lentilles';
+import { RegleLitAccompagnant } from './expression-besoin/regle-lit-accompagnant';
+import { RegleMaternite } from './expression-besoin/regle-maternite';
+import { RegleMedecinesDouces } from './expression-besoin/regle-medecines-douces';
+import { RegleOptique } from './expression-besoin/regle-optique';
+import { RegleOptiqueEnfant } from './expression-besoin/regle-optique-enfant';
+import { RegleOrthodontie } from './expression-besoin/regle-orthodontie';
+import { RegleParodontologie } from './expression-besoin/regle-parodontologie';
+import { ReglePostCancer } from './expression-besoin/regle-post-cancer';
+import { RegleProtheseDentaire } from './expression-besoin/regle-prothese-dentaire';
 
 /**
  * Catalogue complet des règles d'expression du contexte Matching.

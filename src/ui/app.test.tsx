@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { EvaluationBesoinsService } from '../domain/matching/evaluation-besoins-service.ts';
-import { ExpressionBesoinsService } from '../domain/matching/expression-besoins-service.ts';
-import { creerCatalogueEvaluations } from '../domain/matching/evaluation-setup.ts';
+import { EvaluationBesoinsService } from '../domain/matching/evaluation-besoin/evaluation-besoins-service.ts';
+import { ExpressionBesoinsService } from '../domain/matching/expression-besoin/expression-besoins-service.ts';
+import { creerCatalogueEvaluations } from '../domain/matching/evaluation-besoin/evaluation-setup.ts';
 import { creerCatalogueRegles } from '../domain/matching/matching-setup.ts';
-import { creerFabriqueMateriauNarratif } from '../domain/matching/narratif-setup.ts';
+import { creerFabriqueMateriauNarratif } from '../domain/matching/narratif/narratif-setup.ts';
 import type { PonderationsRepository } from '../domain/matching/ponderations-repository.ts';
 import type { Recommandation } from '../domain/matching/recommandation.ts';
 import type { RecommandationRepository } from '../domain/matching/recommandation-repository.ts';

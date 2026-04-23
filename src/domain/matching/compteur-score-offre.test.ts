@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { BesoinId } from './besoin';
 import type { CaracteristiqueStructurelle } from './caracteristique-structurelle';
 import type { EtatCouverture } from './etat-couverture';
-import type { EvaluationBesoin } from './evaluation-besoin';
+import type { EvaluationBesoin } from './evaluation-besoin/evaluation-besoin';
 import type { Offre } from './offre';
 import { CompteurScoreOffre } from './compteur-score-offre';
 

@@ -1,4 +1,4 @@
-import type { EvaluationBesoin } from './evaluation-besoin';
+import type { EvaluationBesoin } from './evaluation-besoin/evaluation-besoin';
 import type { Friction } from './friction';
 import type { Offre } from './offre';
 

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo } from 'react';
 import type { BesoinExprime } from '../../domain/matching/besoin-exprime';
-import type { EvaluationBesoin } from '../../domain/matching/evaluation-besoin';
+import type { EvaluationBesoin } from '../../domain/matching/evaluation-besoin/evaluation-besoin';
 import type { Offre } from '../../domain/matching/offre';
 import type { Ponderations } from '../../domain/matching/ponderations';
 import type { Recommandation } from '../../domain/matching/recommandation';

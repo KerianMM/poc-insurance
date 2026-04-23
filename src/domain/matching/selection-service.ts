@@ -1,9 +1,9 @@
 import type { BesoinExprime } from './besoin-exprime';
 import type { BesoinId } from './besoin';
 import { comparerScoreOffres } from './comparer-score-offres';
-import type { EvaluationBesoin } from './evaluation-besoin';
-import type { EvaluationBesoinsService } from './evaluation-besoins-service';
-import { CLE_PONDERATION, axeDominantOffre } from './narratif-helpers';
+import type { EvaluationBesoin } from './evaluation-besoin/evaluation-besoin';
+import type { EvaluationBesoinsService } from './evaluation-besoin/evaluation-besoins-service';
+import { CLE_PONDERATION, axeDominantOffre } from './narratif/narratif-helpers';
 import type { Offre } from './offre';
 import type { OffreRecommandee } from './offre-recommandee';
 import type { Ponderations } from './ponderations';

@@ -3,11 +3,11 @@ import type { BesoinId } from './besoin';
 import type { BesoinExprime } from './besoin-exprime';
 import type { CaracteristiqueStructurelle } from './caracteristique-structurelle';
 import type { EtatCouverture } from './etat-couverture';
-import type { EvaluationBesoin } from './evaluation-besoin';
-import { EvaluationBesoinsService } from './evaluation-besoins-service';
+import type { EvaluationBesoin } from './evaluation-besoin/evaluation-besoin';
+import { EvaluationBesoinsService } from './evaluation-besoin/evaluation-besoins-service';
 import type { Offre } from './offre';
 import type { Ponderations } from './ponderations';
-import type { RegleEvaluation } from './regle-evaluation';
+import type { RegleEvaluation } from './evaluation-besoin/regle-evaluation';
 import { SelectionService } from './selection-service';
 
 const EQUILIBRE: Ponderations = { immediatete: 2, lisibilite: 2, evolutivite: 1 };

@@ -1,8 +1,8 @@
 import { createContext, useMemo } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import type { EvaluationBesoinsService } from '../../domain/matching/evaluation-besoins-service';
-import type { ExpressionBesoinsService } from '../../domain/matching/expression-besoins-service';
-import type { FabriqueMateriauNarratif } from '../../domain/matching/fabrique-materiau-narratif';
+import type { EvaluationBesoinsService } from '../../domain/matching/evaluation-besoin/evaluation-besoins-service';
+import type { ExpressionBesoinsService } from '../../domain/matching/expression-besoin/expression-besoins-service';
+import type { FabriqueMateriauNarratif } from '../../domain/matching/narratif/fabrique-materiau-narratif';
 import type { Offre } from '../../domain/matching/offre';
 import type { PonderationsRepository } from '../../domain/matching/ponderations-repository';
 import type { RecommandationRepository } from '../../domain/matching/recommandation-repository';

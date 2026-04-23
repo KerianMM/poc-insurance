@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EvaluationBesoin } from '../../domain/matching/evaluation-besoin';
+import type { EvaluationBesoin } from '../../domain/matching/evaluation-besoin/evaluation-besoin';
 import type { Offre as OffreDomain } from '../../domain/matching/offre';
 import type { Recommandation } from '../../domain/matching/recommandation';
 import { seedBesoinCatalogue } from '../storage/catalogue-besoins';

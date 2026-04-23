@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { ORDRE_AXES, type AxePreference } from '../../domain/matching/axe-preference';
-import { CLE_PONDERATION } from '../../domain/matching/narratif-helpers';
+import { CLE_PONDERATION } from '../../domain/matching/narratif/narratif-helpers';
 import type { Ponderations } from '../../domain/matching/ponderations';
 import type { Scenario } from '../../domain/matching/scenario';
 

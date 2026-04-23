@@ -1,5 +1,5 @@
 import type { EtatCouverture } from './etat-couverture';
-import type { EvaluationBesoin } from './evaluation-besoin';
+import type { EvaluationBesoin } from './evaluation-besoin/evaluation-besoin';
 import type { Offre } from './offre';
 import type { ScoreOffre } from './score-offre';
 

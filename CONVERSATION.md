@@ -886,3 +886,23 @@ Harmoniser la navigation clavier du questionnaire sur deux points : autoriser le
 - Etape `test-mutation-writer` (Stryker scope) proposee, en attente de decision utilisateur.
 
 **Statut** : En cours
+
+### Reorganisation du dossier matching en sous-dossiers narratif et evaluation-besoin
+
+**Demande**
+
+Apres creation prealable de deux dossiers vides `narratif/` et `evaluation-besoin/` dans `src/domain/matching/`, deplacer les fichiers concernes et corriger leurs imports. L'utilisateur a ensuite demande une explication pedagogique du fonctionnement de `git mv`.
+
+**Reponse**
+
+- Analyse des trois familles de regles via grep sur `implements` : `RegleExpressionBesoin`, `RegleEvaluation`, `RegleNarratif`
+- Proposition de repartition validee par l'utilisateur :
+  - `narratif/` : 15 fichiers (interface `RegleNarratif`, 5 regles atypique/convergent/minimal/nominal/tension avec leurs tests, helpers, setup, fabrique-materiau-narratif)
+  - `evaluation-besoin/` : 12 fichiers (interface `RegleEvaluation`, 3 regles generique/optique/prothese-dentaire avec tests, type `EvaluationBesoin`, service, setup)
+  - Racine : 19 `RegleExpressionBesoin` et tronc commun (besoin, offre, scenario, ponderations, repositories, selection-service)
+- Deplacement des 27 fichiers via `git mv` pour preserver la detection de renommage
+- Correction des imports en trois vagues de `sed` : chemins internes aux nouveaux sous-dossiers, references croisees entre les deux sous-dossiers, imports externes dans 13 fichiers (deux passes necessaires pour rattraper les imports avec extension `.ts` explicite dans `main.tsx` et `app.test.tsx`)
+- Validation : `npx tsc --noEmit` sans erreur, `npx vitest run` avec 491 tests verts sur 52 fichiers
+- Explication pedagogique de `git mv` : equivalent a `mv` + `git rm` + `git add`, la "preservation d'historique" vient de l'algorithme de detection a posteriori par similarite de contenu (seuil 50 %), implications sur `git log --follow`, `git blame`, et importance de separer deplacement (similarite 100 %) et modification des imports pour maximiser la detection
+
+**Statut** : Fait
