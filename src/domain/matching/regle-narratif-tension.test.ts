@@ -66,8 +66,7 @@ function offreRecommandee(
     evaluations,
     angle: '',
     pointsForts: [],
-    friction: '',
-    socle: '',
+    friction: null,
   };
 }
 
@@ -226,8 +225,8 @@ describe('RegleNarratifTension — friction', () => {
       offreRecommandee(oB, 2, [evaluation('OPTIQUE', 'ADEQUAT')]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].friction).toBe('LENTILLES');
-    expect(enrichie.offres[1].friction).toBe('');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'LENTILLES' });
+    expect(enrichie.offres[1].friction).toBeNull();
   });
 
   it('priorité MAL_COUVERT > SUR_COUVERT > PARTIELLEMENT', () => {
@@ -242,7 +241,7 @@ describe('RegleNarratifTension — friction', () => {
       offreRecommandee(oB, 2, []),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].friction).toBe('IMPLANT_DENTAIRE');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'IMPLANT_DENTAIRE' });
   });
 
   it('ignore les évaluations en veto', () => {
@@ -256,7 +255,7 @@ describe('RegleNarratifTension — friction', () => {
       offreRecommandee(oB, 2, []),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].friction).toBe('OPTIQUE');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'OPTIQUE' });
   });
 
   it('garde le pire rencontré quand une évaluation suivante est moins sévère', () => {
@@ -270,88 +269,6 @@ describe('RegleNarratifTension — friction', () => {
       offreRecommandee(oB, 2, []),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].friction).toBe('OPTIQUE');
-  });
-});
-
-describe('RegleNarratifTension — socle', () => {
-  const regle = new RegleNarratifTension();
-
-  it('liste les besoinId convergents entre les 2 offres', () => {
-    const oA = offre('A', ANGLES_A, [C_IMME]);
-    const oB = offre('B', ANGLES_B, [C_EVOL]);
-    const r = reco([
-      offreRecommandee(oA, 1, [
-        evaluation('OPTIQUE', 'ADEQUAT'),
-        evaluation('LENTILLES', 'PARTIELLEMENT_COUVERT'),
-      ]),
-      offreRecommandee(oB, 2, [
-        evaluation('OPTIQUE', 'ADEQUAT'),
-        evaluation('LENTILLES', 'ADEQUAT'),
-      ]),
-    ]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].socle).toBe('OPTIQUE');
-  });
-
-  it('mentionne "garanties socle" si garanties sans besoinId', () => {
-    const garantieSocle: Garantie = {
-      unite: '%',
-      montant: '100%',
-      conditions: 'Pharma',
-      subtilite: '',
-    };
-    const oA = offre('A', ANGLES_A, [C_IMME], [garantieSocle]);
-    const oB = offre('B', ANGLES_B, [C_EVOL]);
-    const r = reco([offreRecommandee(oA, 1), offreRecommandee(oB, 2)]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].socle).toContain('garanties socle');
-    expect(enrichie.offres[1].socle).not.toContain('garanties socle');
-  });
-
-  it("ignore un besoin absent de l'autre offre (pas de convergence faussée)", () => {
-    const oA = offre('A', ANGLES_A, [C_IMME]);
-    const oB = offre('B', ANGLES_B, [C_EVOL]);
-    const r = reco([
-      offreRecommandee(oA, 1, [
-        evaluation('OPTIQUE', 'ADEQUAT'),
-        evaluation('LENTILLES', 'ADEQUAT'),
-      ]),
-      offreRecommandee(oB, 2, [evaluation('OPTIQUE', 'ADEQUAT')]),
-    ]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].socle).toBe('OPTIQUE');
-  });
-
-  it('ne converge pas si les subtilités diffèrent (même état)', () => {
-    const oA = offre('A', ANGLES_A, [C_IMME]);
-    const oB = offre('B', ANGLES_B, [C_EVOL]);
-    const r = reco([
-      offreRecommandee(oA, 1, [
-        { besoinId: 'OPTIQUE', etat: 'ADEQUAT', detail: '', subtilite: 'A-sub', veto: false },
-      ]),
-      offreRecommandee(oB, 2, [
-        { besoinId: 'OPTIQUE', etat: 'ADEQUAT', detail: '', subtilite: 'B-sub', veto: false },
-      ]),
-    ]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].socle).toBe('');
-  });
-
-  it('socle = "garanties socle" seul (sans préfixe) si pas de convergence mais garanties socle', () => {
-    const garantieSocle: Garantie = {
-      unite: '%',
-      montant: '100%',
-      conditions: 'Pharma',
-      subtilite: '',
-    };
-    const oA = offre('A', ANGLES_A, [C_IMME], [garantieSocle]);
-    const oB = offre('B', ANGLES_B, [C_EVOL]);
-    const r = reco([
-      offreRecommandee(oA, 1, [evaluation('OPTIQUE', 'ADEQUAT')]),
-      offreRecommandee(oB, 2, [evaluation('OPTIQUE', 'PARTIELLEMENT_COUVERT')]),
-    ]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_TENSION);
-    expect(enrichie.offres[0].socle).toBe('garanties socle');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'OPTIQUE' });
   });
 });

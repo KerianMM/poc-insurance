@@ -826,3 +826,43 @@ Ameliorer la couche UI du POC : stack CSS moderne, audit UX, implementation des 
 - Suite complete : 476/476 verts (96/96 sur l'UI)
 
 **Statut** : Fait
+
+### Ameliorations UI matching : socle unifie, friction structuree, bandeau profil
+
+**Demande**
+
+Corriger trois faiblesses UX sur l'ecran de matching :
+
+- Le bloc Socle garanti affichait un texte generique (`garanties socle`) meme quand l'offre n'en couvrait aucune, et restait visible a vide.
+- La section A accepter se limitait a un BesoinId brut (ex. `optique enfant`) sans expliquer ce qu'il fallait reellement accepter.
+- Aucune indication visible du narratif (NOMINAL/TENSION/CONVERGENT/ATYPIQUE/MINIMAL) ni de la facon dont les ponderations du profil ont produit les offres.
+
+**Reponse**
+
+Livraison en trois lots TDD independants, avec validation utilisateur entre chaque lot :
+
+- Lot 1 — Socle unifie : helper `construireSocle(or, autres)` dans `narratif-helpers.ts` (2 offres : convergences + `garanties socle` ; 1 offre : besoins ADEQUAT non-veto + `garanties socle`). Les 4 regles narratives y delegent. L'UI masque le collapse Socle garanti quand la chaine est vide.
+- Lot 2 — Friction structuree : remplacement de `friction: string` par un type `Friction { besoinId, etat, subtilite, detail, veto }`. Helper `toFriction(ev)` cote domaine, `formaterFriction(f)` cote UI (phrase composee a partir de l'etat, du detail concret et de la subtilite, avec variante `incompatible a court terme` si veto). Miroir infra dans `storage/recommandation.ts` et projections bidirectionnelles dans `recommandation-repository-store.ts`.
+- Lot 3 — Bandeau profil & scenario : composant `bandeau-profil.tsx` entre la section de reformulation et la grille d'offres. Affiche une etiquette scenario (Profil distinctif / en tension / convergent / atypique / minimal), une phrase narrative explicitant la logique et une phrase de priorites (axes tries par ponderation decroissante, axes a 0 masques, depart par ORDRE_AXES).
+- Suite de tests : 524/524 verts, `tsc -b` OK, `deps:check` propre apres ajout d'un `pathNot: '^src/infrastructure/storage/'` sur la regle `no-circular` pour documenter la dette du hub storage (ignore assume a la demande de l'utilisateur).
+
+**Statut** : Fait
+
+### Retrait du dropdown socle garanti et nettoyage du code mort
+
+**Demande**
+
+Retirer le dropdown "Socle garanti" de l'ecran de matching, redondant avec la section "Pour Vous", et supprimer tout le code mort associe.
+
+**Reponse**
+
+- Diagnostic partage : le socle listait les besoins ADEQUAT non-veto, doublon exact avec la section pointsForts ; les concepts annexes (mention 'garanties socle', convergences NOMINAL/TENSION) perdaient leur sens une fois le bloc retire
+- UI : suppression du bloc collapse `Socle garanti` dans `ecran-matching.tsx`, suppression de la fonction `humaniser` et de ses 4 tests dans `libelle-besoin.ts`
+- Domaine : retrait du champ `socle` de `OffreRecommandee`, suppression de `construireSocle` et `aGarantiesSansBesoinId` de `narratif-helpers.ts`, suppression du fichier `narratif-helpers.test.ts`, retrait des 5 `describe('— socle')` (NOMINAL, TENSION, CONVERGENT, ATYPIQUE, MINIMAL), nettoyage des `socle: ''` dans toutes les fixtures et commentaires JSDoc
+- Infra : retrait du champ `socle` dans `storage/recommandation.ts` et du mapping correspondant dans `recommandation-repository-store.ts`
+- Conserve : commentaire sur garanties sans `besoinId` dans `storage/offre.ts`, phrase MINIMAL « aucun besoin au-dela du socle » dans `bandeau-profil.tsx`, message « socle standard suffit » dans `ecran-matching.tsx`, contenus marketing des seeds
+- Alignement CONCEPTION.md : retrait de `socle: String` du diagramme `OffreRecommandee`, extraction de `Friction` en classe dediee avec relation `OffreRecommandee "1" --> "0..1" Friction`, retrait de la mention « socle condense » dans `Garantie`, ajout de `NOMINAL` a l'enum `Scenario` (divergence preexistante corrigee sur demande)
+- Validation : 481/481 tests verts, tsc OK, deps OK
+- Divergences annexes signalees avant action plutot que traitees unilateralement
+
+**Statut** : Fait

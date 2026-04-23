@@ -159,7 +159,11 @@ describe('EcranMatching — restitution du profil', () => {
 
   it('liste les besoins exprimés du profil (avec libellés humains)', () => {
     rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
-    expect(screen.getByText(/Optique/)).toBeDefined();
+    const titre = screen.getByRole('heading', {
+      name: /voici ce que nous avons compris/i,
+    });
+    const section = titre.closest('section') as HTMLElement;
+    expect(within(section).getByText(/Optique/)).toBeDefined();
   });
 
   it("appelle onModifier au clic sur le bouton 'modifier mes réponses'", async () => {
@@ -173,6 +177,11 @@ describe('EcranMatching — restitution du profil', () => {
   it("affiche 'Aucun besoin particulier' quand aucun besoin n'est exprimé", () => {
     rendreEcran([], [offreComplete('A', 'Offre A', ANGLES_A)]);
     expect(screen.getByText(/aucun besoin particulier/i)).toBeDefined();
+  });
+
+  it('affiche le bandeau scenario + priorités au-dessus des offres', () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    expect(screen.getByText(/vous privilégiez/i)).toBeDefined();
   });
 });
 
@@ -209,14 +218,6 @@ describe('EcranMatching — affichage des offres', () => {
       offreIncomplete('B', 'Offre B', ANGLES_B),
     ]);
     expect(screen.getAllByText(/à accepter/i).length).toBeGreaterThan(0);
-  });
-
-  it("affiche la section 'Socle garanti' repliable", () => {
-    rendreEcran(REPONSES_OPTIQUE, [
-      offreComplete('A', 'Offre A', ANGLES_A),
-      offreIncomplete('B', 'Offre B', ANGLES_B),
-    ]);
-    expect(screen.getAllByText(/socle garanti/i).length).toBeGreaterThan(0);
   });
 
   it("affiche les boutons Souscrire et Voir détail sur chaque carte", () => {
@@ -268,14 +269,6 @@ describe('EcranMatching — affichage des offres', () => {
     ).toBeDefined();
   });
 
-  it("affiche le repli '—' quand le socle est vide", () => {
-    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
-    const articles = screen.getAllByRole('article');
-    const titreSocle = within(articles[0]!).getByText(/socle garanti/i);
-    const collapse = titreSocle.closest('.collapse');
-    expect(collapse).not.toBeNull();
-    expect(within(collapse as HTMLElement).getByText('—')).toBeDefined();
-  });
 });
 
 describe('EcranMatching — comparateur', () => {

@@ -83,8 +83,7 @@ describe('RecommandationRepositoryStore.chargerPourProfil', () => {
           evaluations: [evaluation('MEDECINES_DOUCES', 'ADEQUAT')],
           angle: '',
           pointsForts: [],
-          friction: '',
-          socle: '',
+          friction: null,
         },
       ],
     };
@@ -109,7 +108,7 @@ describe('RecommandationRepositoryStore.enregistrer', () => {
     const oInfra = offreMEDInfra(store, 'OffreA');
     const reco: Recommandation = {
       scenario: 'MINIMAL',
-      offres: [{ offre: offreDomain(store, oInfra), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: '', socle: '' }],
+      offres: [{ offre: offreDomain(store, oInfra), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: null, }],
     };
     new RecommandationRepositoryStore(store).enregistrer(profilId, reco);
     expect(store.profils.read(profilId)!.recommandation).toBeDefined();
@@ -123,11 +122,11 @@ describe('RecommandationRepositoryStore.enregistrer', () => {
 
     repository.enregistrer(profilId, {
       scenario: 'NOMINAL',
-      offres: [{ offre: offreDomain(store, oInfraA), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: '', socle: '' }],
+      offres: [{ offre: offreDomain(store, oInfraA), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: null, }],
     });
     repository.enregistrer(profilId, {
       scenario: 'ATYPIQUE',
-      offres: [{ offre: offreDomain(store, oInfraB), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: '', socle: '' }],
+      offres: [{ offre: offreDomain(store, oInfraB), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: null, }],
     });
 
     const charge = repository.chargerPourProfil(profilId);
@@ -142,8 +141,8 @@ describe('RecommandationRepositoryStore.enregistrer', () => {
     const reco: Recommandation = {
       scenario: 'NOMINAL',
       offres: [
-        { offre: offreDomain(store, oA), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: '', socle: '' },
-        { offre: offreDomain(store, oB), rang: 2, evaluations: [], angle: '', pointsForts: [], friction: '', socle: '' },
+        { offre: offreDomain(store, oA), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: null, },
+        { offre: offreDomain(store, oB), rang: 2, evaluations: [], angle: '', pointsForts: [], friction: null, },
       ],
     };
     const repository = new RecommandationRepositoryStore(store);
@@ -164,7 +163,7 @@ describe('RecommandationRepositoryStore.enregistrer', () => {
     ];
     const reco: Recommandation = {
       scenario: 'NOMINAL',
-      offres: [{ offre: offreDomain(store, o), rang: 1, evaluations, angle: '', pointsForts: [], friction: '', socle: '' }],
+      offres: [{ offre: offreDomain(store, o), rang: 1, evaluations, angle: '', pointsForts: [], friction: null, }],
     };
     const repository = new RecommandationRepositoryStore(store);
     repository.enregistrer(profilId, reco);
@@ -177,7 +176,7 @@ describe('RecommandationRepositoryStore.enregistrer', () => {
     const oInfra = offreMEDInfra(store, 'A');
     const reco: Recommandation = {
       scenario: 'NOMINAL',
-      offres: [{ offre: offreDomain(store, oInfra), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: '', socle: '' }],
+      offres: [{ offre: offreDomain(store, oInfra), rang: 1, evaluations: [], angle: '', pointsForts: [], friction: null, }],
     };
     expect(() =>
       new RecommandationRepositoryStore(store).enregistrer('inconnu', reco),

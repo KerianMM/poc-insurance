@@ -1,8 +1,5 @@
 import type { AxePreference } from './axe-preference';
-import {
-  aGarantiesSansBesoinId,
-  axesTriesParPonderations,
-} from './narratif-helpers';
+import { axesTriesParPonderations } from './narratif-helpers';
 import type { OffreRecommandee } from './offre-recommandee';
 import type { Ponderations } from './ponderations';
 import type { Recommandation } from './recommandation';
@@ -17,8 +14,7 @@ import type { RegleNarratif } from './regle-narratif';
  *  - angle rang 1 : anglesParAxe[axe le plus pondéré]
  *  - angle rang 2 : anglesParAxe[axe le moins pondéré] (opposer)
  *  - pointsForts : [] (aucun besoin exprimé → rien à valoriser)
- *  - friction : '' (aucun besoin exprimé → rien à signaler)
- *  - socle : 'garanties socle' si l'offre en porte, sinon vide
+ *  - friction : null (aucun besoin exprimé → rien à signaler)
  */
 export class RegleNarratifMinimal implements RegleNarratif {
   readonly scenario = 'MINIMAL' as const;
@@ -47,7 +43,6 @@ function enrichirOffre(
     ...or,
     angle: or.offre.anglesParAxe[axe],
     pointsForts: [],
-    friction: '',
-    socle: aGarantiesSansBesoinId(or.offre) ? 'garanties socle' : '',
+    friction: null,
   };
 }

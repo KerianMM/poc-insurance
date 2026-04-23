@@ -46,8 +46,7 @@ function offreRecommandee(
     evaluations,
     angle: '',
     pointsForts: [],
-    friction: '',
-    socle: '',
+    friction: null,
   };
 }
 
@@ -164,7 +163,7 @@ describe('RegleNarratifAtypique — friction', () => {
       ]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_LISI);
-    expect(enrichie.offres[0].friction).toBe('CHIRURGIE_REFRACTIVE');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'CHIRURGIE_REFRACTIVE' });
   });
 
   it('priorité MAL > veto > SUR > PARTIELLEMENT', () => {
@@ -176,7 +175,7 @@ describe('RegleNarratifAtypique — friction', () => {
       ]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_LISI);
-    expect(enrichie.offres[0].friction).toBe('MEDECINES_DOUCES');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'MEDECINES_DOUCES' });
   });
 
   it('si aucun MAL ni SUR ni PARTIEL, friction = le premier veto', () => {
@@ -187,7 +186,7 @@ describe('RegleNarratifAtypique — friction', () => {
       ]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_LISI);
-    expect(enrichie.offres[0].friction).toBe('PROTHESE_DENTAIRE');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'PROTHESE_DENTAIRE' });
   });
 
   it('vide si tout ADEQUAT', () => {
@@ -195,7 +194,7 @@ describe('RegleNarratifAtypique — friction', () => {
       offreRecommandee(offre(), [evaluation('OPTIQUE', 'ADEQUAT')]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_LISI);
-    expect(enrichie.offres[0].friction).toBe('');
+    expect(enrichie.offres[0].friction).toBeNull();
   });
 
   it('garde le pire rencontré quand une évaluation suivante est moins sévère', () => {
@@ -206,30 +205,7 @@ describe('RegleNarratifAtypique — friction', () => {
       ]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_LISI);
-    expect(enrichie.offres[0].friction).toBe('OPTIQUE');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'OPTIQUE' });
   });
 });
 
-describe('RegleNarratifAtypique — socle', () => {
-  const regle = new RegleNarratifAtypique();
-
-  it('mention "garanties socle" si garanties sans besoinId', () => {
-    const garantieSocle: Garantie = {
-      unite: '%',
-      montant: '100%',
-      conditions: 'Pharmacie',
-      subtilite: '',
-    };
-    const r = reco([
-      offreRecommandee(offre('A', [garantieSocle])),
-    ]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_LISI);
-    expect(enrichie.offres[0].socle).toBe('garanties socle');
-  });
-
-  it('vide si aucune garantie socle', () => {
-    const r = reco([offreRecommandee(offre())]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_LISI);
-    expect(enrichie.offres[0].socle).toBe('');
-  });
-});

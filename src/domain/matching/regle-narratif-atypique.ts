@@ -1,10 +1,11 @@
-import type { BesoinId } from './besoin';
 import type { EtatCouverture } from './etat-couverture';
-import {
-  aGarantiesSansBesoinId,
-  axesTriesParPonderations,
-} from './narratif-helpers';
 import type { EvaluationBesoin } from './evaluation-besoin';
+import type { Friction } from './friction';
+import type { BesoinId } from './besoin';
+import {
+  axesTriesParPonderations,
+  toFriction,
+} from './narratif-helpers';
 import type { OffreRecommandee } from './offre-recommandee';
 import type { Ponderations } from './ponderations';
 import type { Recommandation } from './recommandation';
@@ -39,7 +40,6 @@ function niveauFriction(evaluation: EvaluationBesoin): number {
  *  - pointsForts : 2-3 besoins ADEQUAT de cette offre (non-veto)
  *  - friction : le besoin qui a déclenché l'ATYPIQUE (pire état ; priorité
  *    MAL > veto > SUR > PARTIELLEMENT)
- *  - socle : 'garanties socle' si l'offre en porte
  */
 export class RegleNarratifAtypique implements RegleNarratif {
   readonly scenario = 'ATYPIQUE' as const;
@@ -56,7 +56,6 @@ export class RegleNarratifAtypique implements RegleNarratif {
         angle: or.offre.anglesParAxe[axe],
         pointsForts: pointsForts(or),
         friction: friction(or),
-        socle: aGarantiesSansBesoinId(or.offre) ? 'garanties socle' : '',
       })),
     };
   }
@@ -71,14 +70,14 @@ function pointsForts(or: OffreRecommandee): readonly string[] {
   return besoins.slice(0, MAX_POINTS_FORTS);
 }
 
-function friction(or: OffreRecommandee): string {
-  let pire: { besoinId: BesoinId; severite: number } | null = null;
+function friction(or: OffreRecommandee): Friction | null {
+  let pire: { ev: EvaluationBesoin; severite: number } | null = null;
   for (const ev of or.evaluations) {
     const severite = niveauFriction(ev);
     if (severite === 0) continue;
     if (pire === null || severite > pire.severite) {
-      pire = { besoinId: ev.besoinId, severite };
+      pire = { ev, severite };
     }
   }
-  return pire === null ? '' : pire.besoinId;
+  return pire === null ? null : toFriction(pire.ev);
 }

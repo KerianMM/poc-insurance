@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { humaniser, libelleBesoin } from './libelle-besoin';
+import type { Friction } from '../../domain/matching/friction';
+import { formaterFriction, libelleBesoin } from './libelle-besoin';
+
+function friction(overrides: Partial<Friction> = {}): Friction {
+  return {
+    besoinId: 'OPTIQUE_ENFANT',
+    etat: 'MAL_COUVERT',
+    subtilite: '',
+    detail: '',
+    veto: false,
+    ...overrides,
+  };
+}
 
 describe('libelleBesoin', () => {
   it('traduit un BesoinId connu en libellé humain', () => {
@@ -12,23 +24,48 @@ describe('libelleBesoin', () => {
   });
 });
 
-describe('humaniser', () => {
-  it('remplace chaque BesoinId en majuscules par son libellé', () => {
-    expect(humaniser('OPTIQUE')).toBe('Optique');
-    expect(humaniser('IMPLANT_DENTAIRE')).toBe('Implants dentaires');
-  });
-
-  it("n'altère pas les textes en minuscules", () => {
-    expect(humaniser('garanties socle')).toBe('garanties socle');
-  });
-
-  it('traite les chaînes composites mélangeant ids et séparateurs', () => {
-    expect(humaniser('OPTIQUE, IMPLANT_DENTAIRE · garanties socle')).toBe(
-      'Optique, Implants dentaires · garanties socle',
+describe('formaterFriction', () => {
+  it('MAL_COUVERT : libellé + motif insuffisante', () => {
+    expect(formaterFriction(friction({ etat: 'MAL_COUVERT' }))).toBe(
+      'Optique enfant — couverture insuffisante',
     );
   });
 
-  it("retourne la chaîne vide pour une entrée vide", () => {
-    expect(humaniser('')).toBe('');
+  it('SUR_COUVERT : motif sur-couverture', () => {
+    expect(formaterFriction(friction({ etat: 'SUR_COUVERT' }))).toBe(
+      'Optique enfant — sur-couverture payée pour rien',
+    );
+  });
+
+  it('PARTIELLEMENT_COUVERT : motif couverture partielle', () => {
+    expect(formaterFriction(friction({ etat: 'PARTIELLEMENT_COUVERT' }))).toBe(
+      'Optique enfant — couverture partielle',
+    );
+  });
+
+  it('veto : motif incompatible à court terme (prioritaire sur l\'état)', () => {
+    expect(
+      formaterFriction(friction({ etat: 'ADEQUAT', veto: true })),
+    ).toBe('Optique enfant — incompatible à court terme');
+  });
+
+  it('ajoute le détail après « : » si non vide', () => {
+    expect(
+      formaterFriction(friction({ detail: 'plafond 100€/an' })),
+    ).toBe('Optique enfant — couverture insuffisante : plafond 100€/an');
+  });
+
+  it('ajoute la subtilité entre parenthèses si non vide', () => {
+    expect(
+      formaterFriction(friction({ subtilite: 'carence 3 mois' })),
+    ).toBe('Optique enfant — couverture insuffisante (carence 3 mois)');
+  });
+
+  it('combine détail et subtilité', () => {
+    expect(
+      formaterFriction(
+        friction({ detail: 'plafond 100€/an', subtilite: 'carence 3 mois' }),
+      ),
+    ).toBe('Optique enfant — couverture insuffisante : plafond 100€/an (carence 3 mois)');
   });
 });

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import type { OffreRecommandee } from '../../domain/matching/offre-recommandee';
-import { humaniser, libelleBesoin } from './libelle-besoin.ts';
+import { BandeauProfil } from './bandeau-profil.tsx';
+import { formaterFriction, libelleBesoin } from './libelle-besoin.ts';
 import { useMatching } from './use-matching.ts';
 
 export interface ProprietesEcranMatching {
@@ -68,6 +69,11 @@ export function EcranMatching({
             </div>
           </div>
         </section>
+
+        <BandeauProfil
+          scenario={recommandation.scenario}
+          ponderations={ponderations}
+        />
 
         <section className="grid gap-4 md:grid-cols-2">
           {recommandation.offres.map((or, index) => (
@@ -176,25 +182,15 @@ function CarteOffre({
           <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-base-content/60">
             À accepter
           </h3>
-          {offre.friction.length > 0 ? (
+          {offre.friction !== null ? (
             <div className="alert alert-warning">
-              <span>{libelleBesoin(offre.friction)}</span>
+              <span>{formaterFriction(offre.friction)}</span>
             </div>
           ) : (
             <div className="alert alert-success">
               <span>Aucune limite majeure.</span>
             </div>
           )}
-        </div>
-
-        <div className="collapse-arrow collapse bg-base-200">
-          <input type="checkbox" />
-          <div className="collapse-title text-sm font-semibold">
-            Socle garanti
-          </div>
-          <div className="collapse-content text-sm">
-            <p>{offre.socle.length > 0 ? humaniser(offre.socle) : '—'}</p>
-          </div>
         </div>
 
         <div className="card-actions mt-2 justify-end">

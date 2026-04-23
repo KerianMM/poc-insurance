@@ -43,8 +43,7 @@ function offreRecommandee(
     evaluations,
     angle: '',
     pointsForts: [],
-    friction: '',
-    socle: '',
+    friction: null,
   };
 }
 
@@ -153,7 +152,7 @@ describe('RegleNarratifConvergent — friction', () => {
       ]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_EVOL);
-    expect(enrichie.offres[0].friction).toBe('IMPLANT_DENTAIRE');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'IMPLANT_DENTAIRE' });
   });
 
   it('ignore les veto dans la friction', () => {
@@ -164,7 +163,7 @@ describe('RegleNarratifConvergent — friction', () => {
       ]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_EVOL);
-    expect(enrichie.offres[0].friction).toBe('OPTIQUE');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'OPTIQUE' });
   });
 
   it('vide si tout ADEQUAT', () => {
@@ -172,7 +171,7 @@ describe('RegleNarratifConvergent — friction', () => {
       offreRecommandee(offre(), [evaluation('OPTIQUE', 'ADEQUAT')]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_EVOL);
-    expect(enrichie.offres[0].friction).toBe('');
+    expect(enrichie.offres[0].friction).toBeNull();
   });
 
   it('garde le pire rencontré quand une évaluation suivante est moins sévère', () => {
@@ -183,28 +182,7 @@ describe('RegleNarratifConvergent — friction', () => {
       ]),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_EVOL);
-    expect(enrichie.offres[0].friction).toBe('OPTIQUE');
+    expect(enrichie.offres[0].friction).toMatchObject({ besoinId: 'OPTIQUE' });
   });
 });
 
-describe('RegleNarratifConvergent — socle', () => {
-  const regle = new RegleNarratifConvergent();
-
-  it('mention "garanties socle" si garanties sans besoinId', () => {
-    const garantieSocle: Garantie = {
-      unite: '%',
-      montant: '100%',
-      conditions: 'Pharma',
-      subtilite: '',
-    };
-    const r = reco([offreRecommandee(offre('A', [garantieSocle]))]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_EVOL);
-    expect(enrichie.offres[0].socle).toBe('garanties socle');
-  });
-
-  it('vide si aucune garantie socle', () => {
-    const r = reco([offreRecommandee(offre())]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_EVOL);
-    expect(enrichie.offres[0].socle).toBe('');
-  });
-});

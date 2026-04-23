@@ -13,8 +13,10 @@ import {
 import type { Offre as OffreInfra } from '../storage/offre';
 import type {
   EvaluationBesoin as EvaluationBesoinInfra,
+  Friction as FrictionInfra,
   OffreRecommandee as OffreRecommandeeInfra,
 } from '../storage/recommandation';
+import type { Friction as FrictionDomain } from '../../domain/matching/friction';
 import type { Store } from '../storage/store';
 import { mapperOffre } from './map-offre';
 
@@ -58,8 +60,7 @@ export class RecommandationRepositoryStore implements RecommandationRepository {
         evaluations: or.evaluations.map((e) => projeterEvaluationVersDomaine(e)),
         angle: or.angle,
         pointsForts: [...or.pointsForts],
-        friction: or.friction,
-        socle: or.socle,
+        friction: projeterFrictionVersDomaine(or.friction),
       })),
     };
   }
@@ -101,8 +102,7 @@ export class RecommandationRepositoryStore implements RecommandationRepository {
       rang: or.rang,
       angle: or.angle,
       pointsForts: [...or.pointsForts],
-      friction: or.friction,
-      socle: or.socle,
+      friction: projeterFrictionVersInfra(or.friction),
       offre: offreInfra,
       evaluations,
     });
@@ -154,5 +154,33 @@ function projeterEvaluationVersDomaine(
     detail: e.detail,
     subtilite: e.subtilite,
     veto: e.veto,
+  };
+}
+
+function projeterFrictionVersDomaine(f: FrictionInfra | null): FrictionDomain | null {
+  if (f === null) return null;
+  const besoinId = CLE_VERS_BESOIN_ID[f.besoinId];
+  if (besoinId === undefined) {
+    throw new Error(
+      `RecommandationRepositoryStore : CleBesoin "${f.besoinId}" non projetable vers BesoinId`,
+    );
+  }
+  return {
+    besoinId,
+    etat: f.etat,
+    subtilite: f.subtilite,
+    detail: f.detail,
+    veto: f.veto,
+  };
+}
+
+function projeterFrictionVersInfra(f: FrictionDomain | null): FrictionInfra | null {
+  if (f === null) return null;
+  return {
+    besoinId: BESOIN_ID_VERS_CLE[f.besoinId],
+    etat: f.etat,
+    subtilite: f.subtilite,
+    detail: f.detail,
+    veto: f.veto,
   };
 }

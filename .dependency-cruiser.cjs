@@ -109,8 +109,9 @@ module.exports = {
     {
       name: 'no-circular',
       severity: 'error',
-      comment: 'Pas de cycle de dépendance.',
-      from: {},
+      comment:
+        "Pas de cycle de dépendance. Exception : `src/infrastructure/storage/` — le store en mémoire et ses seeds forment un hub assumé (store importe les seeds, les seeds typent via store).",
+      from: { pathNot: '^src/infrastructure/storage/' },
       to: { circular: true },
     },
     {

@@ -38,8 +38,7 @@ function offreRecommandee(offreArg: Offre, rang: 1 | 2): OffreRecommandee {
     evaluations: [],
     angle: '',
     pointsForts: [],
-    friction: '',
-    socle: '',
+    friction: null,
   };
 }
 
@@ -139,46 +138,8 @@ describe('RegleNarratifMinimal — pointsForts / friction', () => {
       offreRecommandee(offre('B'), 2),
     ]);
     const enrichie = regle.enrichir(r, PONDERATIONS_IMME);
-    expect(enrichie.offres[0].friction).toBe('');
-    expect(enrichie.offres[1].friction).toBe('');
+    expect(enrichie.offres[0].friction).toBeNull();
+    expect(enrichie.offres[1].friction).toBeNull();
   });
 });
 
-describe('RegleNarratifMinimal — socle', () => {
-  const regle = new RegleNarratifMinimal();
-
-  it('mentionne "garanties socle" si garanties sans besoinId', () => {
-    const garantieSocle: Garantie = {
-      unite: '%',
-      montant: '100%',
-      conditions: 'Pharmacie',
-      subtilite: '',
-    };
-    const r = reco([
-      offreRecommandee(offre('A', ANGLES_A, [garantieSocle]), 1),
-    ]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_IMME);
-    expect(enrichie.offres[0].socle).toBe('garanties socle');
-  });
-
-  it('vide si aucune garantie socle', () => {
-    const r = reco([offreRecommandee(offre('A'), 1)]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_IMME);
-    expect(enrichie.offres[0].socle).toBe('');
-  });
-
-  it('garantie rattachée (avec besoinId) ne déclenche pas la mention', () => {
-    const garantieRattachee: Garantie = {
-      unite: '%',
-      montant: '100%',
-      conditions: '',
-      subtilite: '',
-      besoinId: 'OPTIQUE',
-    };
-    const r = reco([
-      offreRecommandee(offre('A', ANGLES_A, [garantieRattachee]), 1),
-    ]);
-    const enrichie = regle.enrichir(r, PONDERATIONS_IMME);
-    expect(enrichie.offres[0].socle).toBe('');
-  });
-});

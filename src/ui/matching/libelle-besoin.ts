@@ -1,4 +1,6 @@
 import type { BesoinId } from '../../domain/matching/besoin';
+import type { EtatCouverture } from '../../domain/matching/etat-couverture';
+import type { Friction } from '../../domain/matching/friction';
 
 const LIBELLES: Record<BesoinId, string> = {
   OPTIQUE: 'Optique',
@@ -26,12 +28,29 @@ export function libelleBesoin(id: string): string {
   return (LIBELLES as Record<string, string>)[id] ?? id;
 }
 
+const MOTIF_PAR_ETAT: Record<EtatCouverture, string> = {
+  MAL_COUVERT: 'couverture insuffisante',
+  SUR_COUVERT: 'sur-couverture payée pour rien',
+  PARTIELLEMENT_COUVERT: 'couverture partielle',
+  ADEQUAT: 'adéquat',
+};
+
 /**
- * Remplace les BesoinId en majuscules dans une chaîne composite (ex.
- * socle "OPTIQUE, IMPLANT_DENTAIRE · garanties socle") par leurs
- * libellés humains. Les séparateurs et textes en minuscules sont
- * laissés intacts.
+ * Compose la phrase « À accepter » affichée sur la carte d'offre. Explicite
+ * *ce qu'il faut accepter* (motif + détail concret + subtilité) plutôt que
+ * le seul nom du besoin.
+ *
+ * Forme : `{libellé} — {motif}[ : {detail}][ ({subtilite})]`.
+ *
+ * Priorités :
+ *  - veto (quel que soit l'état) → « incompatible à court terme » (carence
+ *    dépassant l'horizon, besoin à court terme non couvert…).
+ *  - sinon → motif dérivé de l'état.
  */
-export function humaniser(chaine: string): string {
-  return chaine.replace(/[A-Z_]+/g, (match) => libelleBesoin(match));
+export function formaterFriction(f: Friction): string {
+  const libelle = libelleBesoin(f.besoinId);
+  const motif = f.veto ? 'incompatible à court terme' : MOTIF_PAR_ETAT[f.etat];
+  const phrase = `${libelle} — ${motif}`;
+  const avecDetail = f.detail === '' ? phrase : `${phrase} : ${f.detail}`;
+  return f.subtilite === '' ? avecDetail : `${avecDetail} (${f.subtilite})`;
 }

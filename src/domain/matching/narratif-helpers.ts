@@ -1,5 +1,7 @@
 import { ORDRE_AXES, type AxePreference } from './axe-preference';
 import type { EtatCouverture } from './etat-couverture';
+import type { EvaluationBesoin } from './evaluation-besoin';
+import type { Friction } from './friction';
 import type { Offre } from './offre';
 import type { Ponderations } from './ponderations';
 
@@ -49,13 +51,17 @@ export function axesTriesParPonderations(
 }
 
 /**
- * Vrai si au moins un composant de l'offre porte une garantie socle
- * (sans `besoinId` — typiquement pharmacie, biologie, transport…).
+ * Projette une évaluation en Friction structurée (matériau narratif
+ * exposé à l'UI).
  */
-export function aGarantiesSansBesoinId(offre: Offre): boolean {
-  return offre.composants.some((c) =>
-    c.garanties.some((g) => g.besoinId === undefined),
-  );
+export function toFriction(ev: EvaluationBesoin): Friction {
+  return {
+    besoinId: ev.besoinId,
+    etat: ev.etat,
+    subtilite: ev.subtilite,
+    detail: ev.detail,
+    veto: ev.veto,
+  };
 }
 
 /**

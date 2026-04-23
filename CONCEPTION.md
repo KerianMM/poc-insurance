@@ -80,8 +80,14 @@ classDiagram
         rang: int
         angle: String
         pointsForts: List~String~
-        friction: String
-        socle: String
+    }
+
+    class Friction {
+        besoinId: String
+        etat: EtatCouverture
+        subtilite: String
+        detail: String
+        veto: boolean
     }
 
     class EvaluationBesoin {
@@ -118,6 +124,7 @@ classDiagram
         TENSION
         ATYPIQUE
         CONVERGENT
+        NOMINAL
     }
 
     class EtatCouverture {
@@ -140,6 +147,7 @@ classDiagram
     Profil "1" --> "0..1" Recommandation
     Recommandation "1" --> "1..2" OffreRecommandee
     OffreRecommandee "1" --> "*" EvaluationBesoin
+    OffreRecommandee "1" --> "0..1" Friction
 ```
 
 ### Catalogue des besoins
@@ -176,7 +184,7 @@ L'intensité et l'urgence sont portées par `BesoinExprime` (champs `contexte` e
 - **Offre** représente **une configuration souscriptible**, pas une gamme commerciale. Une gamme se matérialise par plusieurs Offres : APICIL Équilibre donne ~96 Offres (6 niveaux × 4 options pack Jeunes × 4 options pack Seniors), APRIL Flexi Santé en donne ~180 (paires HSC × ODA bornées + renforts Confort / Senior conditionnels). Chaque Offre nomme sa configuration (ex : "APICIL Équilibre E3 + Pack Jeunes PC2") et la matérialise via son tableau `composants`. Le matching score N Offres figées plutôt que composer à la volée — pas de règle de combinaison dans le modèle.
 - **Composant partagé par référence** : les Composants (un par niveau de module ou de renfort) sont seedés une seule fois par gamme et référencés par toutes les Offres (configurations) qui les incluent. Un même `composantE3` apparaît dans plusieurs Offres APICIL, pas recréé. L'invariant "≥ 1 Composant BASE par Offre" se vérifie par configuration. Le nombre exact de BASE peut varier : APICIL a 1 BASE par Offre (un E*), APRIL en a 2 (un HSC + un ODA co-obligatoires).
 - **Question** modélise les questions du questionnaire avec leurs branches conditionnelles. `conditionAffichage` est une expression textuelle interprétée par le métier (ex : "FOYER IN (couple, famille)"). `TypeQuestion` distingue choix unique (la majorité), choix multiple (DENTAIRE) et répartition de points (PRIORITES).
-- **Garantie** stocke les faits bruts du catalogue (unité, montant, conditions). L'état de couverture n'est pas précalculé — il est évalué par le métier au moment du matching. Le rattachement à un `Besoin` est optionnel : les garanties socle (pharmacie, biologie, transport, frais de séjour, paramédicaux…) uniformes entre offres et non interrogées par le questionnaire sont stockées sans besoin associé. Elles alimentent le "socle condensé" de l'écran matching mais n'entrent pas dans le scoring.
+- **Garantie** stocke les faits bruts du catalogue (unité, montant, conditions). L'état de couverture n'est pas précalculé — il est évalué par le métier au moment du matching. Le rattachement à un `Besoin` est optionnel : les garanties socle (pharmacie, biologie, transport, frais de séjour, paramédicaux…) uniformes entre offres et non interrogées par le questionnaire sont stockées sans besoin associé. Elles n'entrent pas dans le scoring.
 - **CaracteristiqueStructurelle** porte ce que PRIORITES pondère, rattachée à un axe. Double accroche : à `Offre` pour les traits globaux (modulabilité, bonus fidélité) et à `Composant` pour les traits spécifiques (carence d'un renfort donné). Les traits de niveau gamme (bonus fidélité, modularité, carence globale) sont **dupliqués par référence** sur toutes les Offres d'une même gamme — dette conceptuelle acceptée pour le POC ; une entité `Gamme` au-dessus d'`Offre` serait le refactor naturel si le catalogue devient dynamique.
 - **BesoinExprime** existe uniquement côté domaine Matching comme fait calculé à la volée par `ExpressionBesoinsService` — pas d'entité de stockage. La propriété `eventuel` marque un besoin à court terme déclencheur de veto ; un même `Besoin` catalogue peut être éventuel ou non selon le contexte utilisateur.
 - **EvaluationBesoin** est le snapshot de la décision : pour chaque offre recommandée × chaque besoin évalué, il fige l'évaluation telle qu'elle était au moment du matching. Auto-suffisant (porte `besoinId`), indépendant de toute référence vers un BesoinExprime storage. L'immutabilité repose sur l'invariant métier « le catalogue n'est pas muté en cours de vie applicative ».

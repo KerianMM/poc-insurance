@@ -131,8 +131,7 @@ function offreRecommandee(evaluee: OffreEvaluee, rang: 1 | 2): OffreRecommandee 
     evaluations: evaluee.evaluations,
     angle: '',
     pointsForts: [],
-    friction: '',
-    socle: '',
+    friction: null,
   };
 }
 

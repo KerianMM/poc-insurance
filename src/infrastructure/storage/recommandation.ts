@@ -18,13 +18,20 @@ export interface EvaluationBesoin {
   veto: boolean;
 }
 
+export interface Friction {
+  besoinId: CleBesoin;
+  etat: EtatCouverture;
+  subtilite: string;
+  detail: string;
+  veto: boolean;
+}
+
 export interface OffreRecommandee {
   id: string;
   rang: number;
   angle: string;
   pointsForts: string[];
-  friction: string;
-  socle: string;
+  friction: Friction | null;
   /**
    * L'Offre recommandée (configuration souscriptible complète).
    * Pointe par référence vers l'entrée du catalogue : l'exigence de

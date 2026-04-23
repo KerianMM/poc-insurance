@@ -25,8 +25,7 @@ function offreRecommandee(rang: 1 | 2): OffreRecommandee {
     evaluations: [],
     angle: '',
     pointsForts: [],
-    friction: '',
-    socle: '',
+    friction: null,
   };
 }
 
