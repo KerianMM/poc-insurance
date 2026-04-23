@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { ReactElement } from 'react';
+import type { KeyboardEvent, ReactElement } from 'react';
 import type { EtatProfil } from './use-profil.ts';
 import { QuestionChoixMultiple } from './question-choix-multiple.tsx';
 import { QuestionChoixUnique } from './question-choix-unique.tsx';
@@ -71,8 +71,18 @@ export function Questionnaire({
     if (selection.valide) void repondre(selection.valeurs);
   };
 
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'Enter' && selection.valide) {
+      event.preventDefault();
+      void repondre(selection.valeurs);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen flex-col bg-base-200">
+    <div
+      className="flex min-h-screen flex-col bg-base-200"
+      onKeyDown={onKeyDown}
+    >
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
         {rendu}
       </main>

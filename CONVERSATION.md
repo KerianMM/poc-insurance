@@ -866,3 +866,23 @@ Retirer le dropdown "Socle garanti" de l'ecran de matching, redondant avec la se
 - Divergences annexes signalees avant action plutot que traitees unilateralement
 
 **Statut** : Fait
+
+### Accessibilite clavier du questionnaire (profil)
+
+**Demande**
+
+Harmoniser la navigation clavier du questionnaire sur deux points : autoriser les fleches sur les questions a choix multiple (comme pour les radios a choix unique), et soumettre la question via la touche Entree.
+
+**Reponse**
+
+- Ambiguite de localisation signalee : composants de questions dans `src/ui/profil/` et non `src/ui/matching/`, perimetre confirme avant action.
+- Semantique "fleches choix multiple" clarifiee avec l'utilisateur : pattern ARIA roving tabindex (fleches deplacent le focus, Espace coche), sans auto-coche contrairement aux radios.
+- Flux TDD respecte (Contrats -> Tests -> Implementation).
+- `src/ui/profil/question-choix-multiple.tsx` : roving tabindex, fleches haut/bas/gauche/droite avec bouclage, Espace conserve le toggle natif.
+- `src/ui/profil/question-choix-multiple.test.tsx` : +5 tests (tabindex initial, navigation up/down, bouclage, absence de coche involontaire).
+- `src/ui/profil/questionnaire.tsx` : `onKeyDown` au niveau du conteneur, Entree declenche `repondre` si la selection est valide.
+- `src/ui/profil/questionnaire.test.tsx` : +4 tests (soumission Entree sur CHOIX_UNIQUE et CHOIX_MULTIPLE, rejet sur selection invalide unique et repartition).
+- Suite complete verte (491 tests), typecheck OK.
+- Etape `test-mutation-writer` (Stryker scope) proposee, en attente de decision utilisateur.
+
+**Statut** : En cours

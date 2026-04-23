@@ -178,4 +178,98 @@ describe('QuestionChoixMultiple', () => {
     });
     expect((titre as HTMLElement).tabIndex).toBe(-1);
   });
+
+  describe('navigation clavier — roving tabindex', () => {
+    it('initialement, seule la première case est dans l\'ordre de tabulation', () => {
+      render(
+        <QuestionChoixMultiple
+          question={Q}
+          reponseInitiale={undefined}
+          onChange={vi.fn()}
+        />,
+      );
+      const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
+      expect(cases[0].tabIndex).toBe(0);
+      expect(cases[1].tabIndex).toBe(-1);
+      expect(cases[2].tabIndex).toBe(-1);
+    });
+
+    it('flèche bas déplace le focus sur la case suivante', async () => {
+      const user = userEvent.setup();
+      render(
+        <QuestionChoixMultiple
+          question={Q}
+          reponseInitiale={undefined}
+          onChange={vi.fn()}
+        />,
+      );
+      const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
+      cases[0].focus();
+      await user.keyboard('{ArrowDown}');
+      expect(document.activeElement).toBe(cases[1]);
+      expect(cases[1].tabIndex).toBe(0);
+      expect(cases[0].tabIndex).toBe(-1);
+    });
+
+    it('flèche haut déplace le focus sur la case précédente', async () => {
+      const user = userEvent.setup();
+      render(
+        <QuestionChoixMultiple
+          question={Q}
+          reponseInitiale={undefined}
+          onChange={vi.fn()}
+        />,
+      );
+      const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
+      cases[1].focus();
+      await user.keyboard('{ArrowUp}');
+      expect(document.activeElement).toBe(cases[0]);
+    });
+
+    it('flèche bas depuis la dernière option boucle sur la première', async () => {
+      const user = userEvent.setup();
+      render(
+        <QuestionChoixMultiple
+          question={Q}
+          reponseInitiale={undefined}
+          onChange={vi.fn()}
+        />,
+      );
+      const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
+      cases[2].focus();
+      await user.keyboard('{ArrowDown}');
+      expect(document.activeElement).toBe(cases[0]);
+    });
+
+    it('flèche haut depuis la première option boucle sur la dernière', async () => {
+      const user = userEvent.setup();
+      render(
+        <QuestionChoixMultiple
+          question={Q}
+          reponseInitiale={undefined}
+          onChange={vi.fn()}
+        />,
+      );
+      const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
+      cases[0].focus();
+      await user.keyboard('{ArrowUp}');
+      expect(document.activeElement).toBe(cases[2]);
+    });
+
+    it('la navigation fléchée ne coche pas les options parcourues', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <QuestionChoixMultiple
+          question={Q}
+          reponseInitiale={undefined}
+          onChange={onChange}
+        />,
+      );
+      const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
+      cases[0].focus();
+      await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}');
+      expect(cases.every((c) => !c.checked)).toBe(true);
+    });
+  });
 });

@@ -234,3 +234,35 @@ describe('Questionnaire — navigation', () => {
     expect(boutonSuivant().disabled).toBe(false);
   });
 });
+
+describe('Questionnaire — soumission clavier', () => {
+  it('CHOIX_UNIQUE : Entrée soumet la sélection valide', async () => {
+    const user = userEvent.setup();
+    const { repondre } = rendre(etatAffichant(FOYER));
+    await user.click(screen.getByLabelText('Seul'));
+    await user.keyboard('{Enter}');
+    expect(repondre).toHaveBeenCalledWith(['q1-seul']);
+  });
+
+  it('CHOIX_MULTIPLE : Entrée soumet la sélection valide', async () => {
+    const user = userEvent.setup();
+    const { repondre } = rendre(etatAffichant(DENTAIRE));
+    await user.click(screen.getByLabelText('Prothèse'));
+    await user.keyboard('{Enter}');
+    expect(repondre).toHaveBeenCalledWith(['q6-prothese']);
+  });
+
+  it("Entrée n'appelle pas repondre quand la sélection est invalide", async () => {
+    const user = userEvent.setup();
+    const { repondre } = rendre(etatAffichant(FOYER));
+    await user.keyboard('{Enter}');
+    expect(repondre).not.toHaveBeenCalled();
+  });
+
+  it("Entrée n'appelle pas repondre tant que la répartition ne totalise pas 5 points", async () => {
+    const user = userEvent.setup();
+    const { repondre } = rendre(etatAffichant(PRIORITES));
+    await user.keyboard('{Enter}');
+    expect(repondre).not.toHaveBeenCalled();
+  });
+});
