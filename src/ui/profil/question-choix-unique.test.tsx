@@ -43,7 +43,7 @@ describe('QuestionChoixUnique', () => {
     expect(screen.getByLabelText('Moi + conjoint(e)')).toBeDefined();
   });
 
-  it('ne coche aucune option si reponseInitiale est undefined', () => {
+  it('pré-coche la première option si reponseInitiale est undefined', () => {
     render(
       <QuestionChoixUnique
         question={Q}
@@ -51,8 +51,10 @@ describe('QuestionChoixUnique', () => {
         onChange={vi.fn()}
       />,
     );
-    const radios = screen.getAllByRole('radio') as HTMLInputElement[];
-    expect(radios.every((r) => !r.checked)).toBe(true);
+    expect((screen.getByLabelText('Moi seul') as HTMLInputElement).checked).toBe(true);
+    expect(
+      (screen.getByLabelText('Moi + conjoint(e)') as HTMLInputElement).checked,
+    ).toBe(false);
   });
 
   it('pré-coche la radio correspondant à reponseInitiale', () => {
@@ -70,7 +72,7 @@ describe('QuestionChoixUnique', () => {
     expect(seul.checked).toBe(false);
   });
 
-  it('notifie onChange au mount avec [] et valide=false quand aucune reponseInitiale', () => {
+  it('notifie onChange au mount avec la première option et valide=true quand aucune reponseInitiale', () => {
     const onChange = vi.fn();
     render(
       <QuestionChoixUnique
@@ -79,7 +81,7 @@ describe('QuestionChoixUnique', () => {
         onChange={onChange}
       />,
     );
-    expect(onChange).toHaveBeenCalledWith([], false);
+    expect(onChange).toHaveBeenCalledWith(['opt-seul'], true);
   });
 
   it('notifie onChange au mount avec la valeur initiale et valide=true', () => {
@@ -105,8 +107,8 @@ describe('QuestionChoixUnique', () => {
         onChange={onChange}
       />,
     );
-    await user.click(screen.getByLabelText('Moi seul'));
-    expect(onChange).toHaveBeenLastCalledWith(['opt-seul'], true);
+    await user.click(screen.getByLabelText('Moi + conjoint(e)'));
+    expect(onChange).toHaveBeenLastCalledWith(['opt-conjoint'], true);
   });
 
   it('expose les options dans un radiogroup étiqueté par le titre de la question', () => {
@@ -124,7 +126,7 @@ describe('QuestionChoixUnique', () => {
     expect(within(groupe).getAllByRole('radio')).toHaveLength(2);
   });
 
-  it('place le focus sur le titre de la question au montage', () => {
+  it('place le focus sur la première option au montage', () => {
     render(
       <QuestionChoixUnique
         question={Q}
@@ -132,23 +134,18 @@ describe('QuestionChoixUnique', () => {
         onChange={vi.fn()}
       />,
     );
-    const titre = screen.getByRole('heading', {
-      name: /qui voulez-vous couvrir/i,
-    });
-    expect(document.activeElement).toBe(titre);
+    expect(document.activeElement).toBe(screen.getByLabelText('Moi seul'));
   });
 
-  it('rend le titre avec tabIndex=-1 (focus programmatique, hors tab order)', () => {
+  it('place le focus sur la première option même quand une réponse est pré-cochée', () => {
+    const reponse: Reponse = { id: 'r1', question: Q, valeurs: ['opt-conjoint'] };
     render(
       <QuestionChoixUnique
         question={Q}
-        reponseInitiale={undefined}
+        reponseInitiale={reponse}
         onChange={vi.fn()}
       />,
     );
-    const titre = screen.getByRole('heading', {
-      name: /qui voulez-vous couvrir/i,
-    });
-    expect((titre as HTMLElement).tabIndex).toBe(-1);
+    expect(document.activeElement).toBe(screen.getByLabelText('Moi seul'));
   });
 });

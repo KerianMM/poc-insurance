@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Question } from '../../domain/profil/question.ts';
@@ -151,7 +151,7 @@ describe('QuestionChoixMultiple', () => {
     expect(within(groupe).getAllByRole('checkbox')).toHaveLength(3);
   });
 
-  it('place le focus sur le titre de la question au montage', () => {
+  it('le groupe est décrit par une aide existante via aria-describedby', () => {
     render(
       <QuestionChoixMultiple
         question={Q}
@@ -159,13 +159,15 @@ describe('QuestionChoixMultiple', () => {
         onChange={vi.fn()}
       />,
     );
-    const titre = screen.getByRole('heading', {
+    const groupe = screen.getByRole('group', {
       name: /soins dentaires prévus/i,
     });
-    expect(document.activeElement).toBe(titre);
+    const descriptionId = groupe.getAttribute('aria-describedby');
+    expect(descriptionId).toBeTruthy();
+    expect(document.getElementById(descriptionId!)).not.toBeNull();
   });
 
-  it('rend le titre avec tabIndex=-1 (focus programmatique, hors tab order)', () => {
+  it('place le focus sur la première case au montage', () => {
     render(
       <QuestionChoixMultiple
         question={Q}
@@ -173,10 +175,8 @@ describe('QuestionChoixMultiple', () => {
         onChange={vi.fn()}
       />,
     );
-    const titre = screen.getByRole('heading', {
-      name: /soins dentaires prévus/i,
-    });
-    expect((titre as HTMLElement).tabIndex).toBe(-1);
+    const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
+    expect(document.activeElement).toBe(cases[0]);
   });
 
   describe('navigation clavier — roving tabindex', () => {
@@ -254,6 +254,20 @@ describe('QuestionChoixMultiple', () => {
       cases[0].focus();
       await user.keyboard('{ArrowUp}');
       expect(document.activeElement).toBe(cases[2]);
+    });
+
+    it('un focus direct sur une case non-initiale met à jour le roving tabindex', () => {
+      render(
+        <QuestionChoixMultiple
+          question={Q}
+          reponseInitiale={undefined}
+          onChange={vi.fn()}
+        />,
+      );
+      const cases = screen.getAllByRole('checkbox') as HTMLInputElement[];
+      fireEvent.focus(cases[2]);
+      expect(cases[2].tabIndex).toBe(0);
+      expect(cases[0].tabIndex).toBe(-1);
     });
 
     it('la navigation fléchée ne coche pas les options parcourues', async () => {

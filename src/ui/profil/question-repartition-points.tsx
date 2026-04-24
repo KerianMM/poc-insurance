@@ -23,7 +23,7 @@ export function QuestionRepartitionPoints({
   const [valeurs, setValeurs] = useState<string[]>(
     reponseInitiale?.valeurs ?? question.options.map(() => '0'),
   );
-  const titreRef = useRef<HTMLHeadingElement>(null);
+  const premierSliderRef = useRef<HTMLInputElement>(null);
   const titreId = `${question.id}-titre`;
   const aideId = `${question.id}-aide`;
   const compteurId = `${question.id}-compteur`;
@@ -37,7 +37,7 @@ export function QuestionRepartitionPoints({
   }, [valeurs, valide, onChange]);
 
   useEffect(() => {
-    titreRef.current?.focus();
+    premierSliderRef.current?.focus();
   }, []);
 
   function modifier(index: number, valeur: string): void {
@@ -61,12 +61,7 @@ export function QuestionRepartitionPoints({
   return (
     <div className="card bg-base-100 shadow-xl">
       <div className="card-body gap-6">
-        <h2
-          ref={titreRef}
-          id={titreId}
-          tabIndex={-1}
-          className="card-title text-2xl outline-none"
-        >
+        <h2 id={titreId} className="card-title text-2xl">
           {question.libelle}
         </h2>
         <p id={aideId} className="text-sm text-base-content/60">
@@ -110,6 +105,7 @@ export function QuestionRepartitionPoints({
                   </span>
                 </div>
                 <input
+                  ref={index === 0 ? premierSliderRef : undefined}
                   id={`${question.id}-${option.id}`}
                   type="range"
                   min={0}

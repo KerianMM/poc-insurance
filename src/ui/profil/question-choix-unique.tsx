@@ -15,9 +15,9 @@ export function QuestionChoixUnique({
   onChange,
 }: ProprietesQuestionChoixUnique): ReactElement {
   const [selection, setSelection] = useState<string | null>(
-    reponseInitiale?.valeurs[0] ?? null,
+    reponseInitiale?.valeurs[0] ?? question.options[0]?.id ?? null,
   );
-  const titreRef = useRef<HTMLHeadingElement>(null);
+  const premiereOptionRef = useRef<HTMLInputElement>(null);
   const titreId = `${question.id}-titre`;
 
   useEffect(() => {
@@ -26,18 +26,13 @@ export function QuestionChoixUnique({
   }, [selection, onChange]);
 
   useEffect(() => {
-    titreRef.current?.focus();
+    premiereOptionRef.current?.focus();
   }, []);
 
   return (
     <div className="card bg-base-100 shadow-xl">
       <div className="card-body gap-6">
-        <h2
-          ref={titreRef}
-          id={titreId}
-          tabIndex={-1}
-          className="card-title text-2xl outline-none"
-        >
+        <h2 id={titreId} className="card-title text-2xl">
           {question.libelle}
         </h2>
         <div
@@ -45,7 +40,7 @@ export function QuestionChoixUnique({
           aria-labelledby={titreId}
           className="flex flex-col gap-2"
         >
-          {question.options.map((option) => {
+          {question.options.map((option, index) => {
             const actif = selection === option.id;
             return (
               <label
@@ -58,6 +53,7 @@ export function QuestionChoixUnique({
                 ].join(' ')}
               >
                 <input
+                  ref={index === 0 ? premiereOptionRef : undefined}
                   type="radio"
                   name={question.id}
                   value={option.id}

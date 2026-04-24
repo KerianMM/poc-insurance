@@ -1037,3 +1037,23 @@ Passer a l'implementation du drawer apres validation du design, puis ajuster le 
 - Aucun test n'assertait sur ces chaines ; TypeScript compile ; serveur de dev lance pour validation manuelle.
 
 **Statut** : Fait
+
+### Accessibilite clavier et pre-selection dans le questionnaire profil
+
+**Demande**
+
+Ameliorer l'accessibilite du questionnaire (`src/ui/profil/`) sur trois points : auto-focus sur la premiere reponse au montage plutot que sur le titre h2, raccourci clavier pour revenir a la question precedente, et pre-cocher la premiere option uniquement pour les questions de type CHOIX_UNIQUE.
+
+**Reponse**
+
+- Planification et validation des choix avant code : focus sur la 1ere option (radio / checkbox / slider), `Echap` pour revenir, indices clavier visibles dans le footer.
+- Flux TDD strict : tests rouges avant implementation, section par section.
+- `questionnaire.tsx` : ajout du raccourci `Echap -> revenir()` dans `onKeyDown` (gardé par `etat.peutRevenir`), attributs `aria-keyshortcuts` (`Enter` / `Escape`) et chips `<kbd>Entree</kbd>` / `<kbd>Echap</kbd>` affiches en sm+. Suppression de la garde redondante `if (selection.valide)` dans `onSuivant`.
+- Trois composants de question : suppression de `titreRef` et `tabIndex=-1` sur le `h2`, focus initial deplace via un ref sur la premiere option.
+- `QuestionChoixUnique` : `selection` initial devient `reponseInitiale?.valeurs[0] ?? question.options[0]?.id ?? null`, assurant la pre-cochage de la 1ere option si pas de reponse anterieure. Choix multiple et repartition gardent leur etat vide par defaut.
+- Tests : 5 nouveaux tests pour tuer les mutants Stryker de categorie A (ciblage precis des touches, `aria-describedby` pointant vers un element existant, roving tabindex sur focus direct). Tests existants adaptes (bascule FOYER -> DENTAIRE pour preserver des cas invalides au mount).
+- Stryker sur le perimetre modifie : score 71.78% -> ~76%, survivants restants tous en categorie B (classes CSS, deps stables, refs toujours definis, branches defensives inatteignables, equivalents).
+- `use-profil` non modifie : le flag `enConsultation` continue de fonctionner puisque la pre-selection emet une notification `onChange` valide au mount.
+- Resultat : 85/85 tests verts dans `src/ui/profil/`. 2 echecs hors perimetre preexistants signales (`drawer-offre.test.tsx`, `e2e/narratif-par-scenario.spec.ts`) mais non corriges.
+
+**Statut** : Fait

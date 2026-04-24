@@ -68,13 +68,18 @@ export function Questionnaire({
   }
 
   const onSuivant = (): void => {
-    if (selection.valide) void repondre(selection.valeurs);
+    void repondre(selection.valeurs);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (event.key === 'Enter' && selection.valide) {
       event.preventDefault();
       void repondre(selection.valeurs);
+      return;
+    }
+    if (event.key === 'Escape' && etat.peutRevenir) {
+      event.preventDefault();
+      revenir();
     }
   };
 
@@ -90,19 +95,27 @@ export function Questionnaire({
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost gap-2"
             onClick={revenir}
             disabled={!etat.peutRevenir}
+            aria-keyshortcuts="Escape"
           >
-            Précédent
+            <span>Précédent</span>
+            <kbd className="kbd kbd-sm hidden sm:inline-flex" aria-hidden>
+              Échap
+            </kbd>
           </button>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary gap-2"
             onClick={onSuivant}
             disabled={!selection.valide}
+            aria-keyshortcuts="Enter"
           >
-            Suivant
+            <span>Suivant</span>
+            <kbd className="kbd kbd-sm hidden sm:inline-flex" aria-hidden>
+              Entrée
+            </kbd>
           </button>
         </div>
       </footer>

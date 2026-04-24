@@ -96,23 +96,27 @@ describe('Questionnaire — dispatch par type', () => {
 
 describe('Questionnaire — bouton Suivant', () => {
   it('désactivé tant que la sélection courante est invalide', () => {
-    rendre(etatAffichant(FOYER));
+    rendre(etatAffichant(DENTAIRE));
     expect(boutonSuivant().disabled).toBe(true);
   });
 
   it('activé dès que la sélection devient valide', async () => {
     const user = userEvent.setup();
-    rendre(etatAffichant(FOYER));
-    await user.click(screen.getByLabelText('Seul'));
+    rendre(etatAffichant(DENTAIRE));
+    await user.click(screen.getByLabelText('Prothèse'));
     expect(boutonSuivant().disabled).toBe(false);
   });
 
   it("appelle repondre avec les valeurs sélectionnées au clic Suivant", async () => {
     const user = userEvent.setup();
     const { repondre } = rendre(etatAffichant(FOYER));
-    await user.click(screen.getByLabelText('Seul'));
     await user.click(boutonSuivant());
     expect(repondre).toHaveBeenCalledWith(['q1-seul']);
+  });
+
+  it('CHOIX_UNIQUE : Suivant activé au mount grâce à la pré-sélection de la première option', () => {
+    rendre(etatAffichant(FOYER));
+    expect(boutonSuivant().disabled).toBe(false);
   });
 
   it('affiche "Fin" quand questionAffichee est undefined', () => {
@@ -155,8 +159,10 @@ describe("Questionnaire — isolation d'état entre questions", () => {
         revenir={vi.fn()}
       />,
     );
-    await user.click(screen.getByLabelText('Seul'));
-    expect(boutonSuivant().disabled).toBe(false);
+    await user.click(screen.getByLabelText('Conjoint'));
+    expect(
+      (screen.getByLabelText('Conjoint') as HTMLInputElement).checked,
+    ).toBe(true);
     rerender(
       <Questionnaire
         etat={etatAffichant(AGE)}
@@ -164,7 +170,12 @@ describe("Questionnaire — isolation d'état entre questions", () => {
         revenir={vi.fn()}
       />,
     );
-    expect(boutonSuivant().disabled).toBe(true);
+    expect(
+      (screen.getByLabelText('Moins de 30') as HTMLInputElement).checked,
+    ).toBe(true);
+    expect((screen.getByLabelText('30-50') as HTMLInputElement).checked).toBe(
+      false,
+    );
   });
 
   it('CHOIX_MULTIPLE : la sélection de la question précédente ne contamine pas la suivante', async () => {
@@ -254,7 +265,7 @@ describe('Questionnaire — soumission clavier', () => {
 
   it("Entrée n'appelle pas repondre quand la sélection est invalide", async () => {
     const user = userEvent.setup();
-    const { repondre } = rendre(etatAffichant(FOYER));
+    const { repondre } = rendre(etatAffichant(DENTAIRE));
     await user.keyboard('{Enter}');
     expect(repondre).not.toHaveBeenCalled();
   });
@@ -264,5 +275,58 @@ describe('Questionnaire — soumission clavier', () => {
     const { repondre } = rendre(etatAffichant(PRIORITES));
     await user.keyboard('{Enter}');
     expect(repondre).not.toHaveBeenCalled();
+  });
+
+  it("une touche autre que Entrée n'appelle pas repondre même avec sélection valide", async () => {
+    const user = userEvent.setup();
+    const { repondre } = rendre(etatAffichant(FOYER));
+    await user.click(screen.getByLabelText('Seul'));
+    await user.keyboard('a');
+    expect(repondre).not.toHaveBeenCalled();
+  });
+});
+
+describe('Questionnaire — indices clavier', () => {
+  it('le bouton Suivant annonce le raccourci Entrée via aria-keyshortcuts', () => {
+    rendre(etatAffichant(FOYER));
+    expect(boutonSuivant().getAttribute('aria-keyshortcuts')).toBe('Enter');
+  });
+
+  it('le bouton Précédent annonce le raccourci Échap via aria-keyshortcuts', () => {
+    rendre(etatAffichant(FOYER, { peutRevenir: true }));
+    expect(boutonPrecedent().getAttribute('aria-keyshortcuts')).toBe('Escape');
+  });
+
+  it('affiche un indice visuel Entrée dans le footer', () => {
+    rendre(etatAffichant(FOYER));
+    expect(screen.getByText('Entrée')).toBeDefined();
+  });
+
+  it('affiche un indice visuel Échap dans le footer', () => {
+    rendre(etatAffichant(FOYER));
+    expect(screen.getByText('Échap')).toBeDefined();
+  });
+});
+
+describe('Questionnaire — raccourci Précédent', () => {
+  it('Échap appelle revenir quand peutRevenir=true', async () => {
+    const user = userEvent.setup();
+    const { revenir } = rendre(etatAffichant(FOYER, { peutRevenir: true }));
+    await user.keyboard('{Escape}');
+    expect(revenir).toHaveBeenCalled();
+  });
+
+  it("Échap n'appelle pas revenir quand peutRevenir=false", async () => {
+    const user = userEvent.setup();
+    const { revenir } = rendre(etatAffichant(FOYER, { peutRevenir: false }));
+    await user.keyboard('{Escape}');
+    expect(revenir).not.toHaveBeenCalled();
+  });
+
+  it("une touche autre qu'Échap n'appelle pas revenir", async () => {
+    const user = userEvent.setup();
+    const { revenir } = rendre(etatAffichant(FOYER, { peutRevenir: true }));
+    await user.keyboard('a');
+    expect(revenir).not.toHaveBeenCalled();
   });
 });

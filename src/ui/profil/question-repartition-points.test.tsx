@@ -166,7 +166,7 @@ describe('QuestionRepartitionPoints', () => {
     expect(region.textContent).toMatch(/0 \/ 5 points/);
   });
 
-  it('place le focus sur le titre de la question au montage', () => {
+  it('place le focus sur le premier slider au montage', () => {
     render(
       <QuestionRepartitionPoints
         question={Q}
@@ -174,20 +174,7 @@ describe('QuestionRepartitionPoints', () => {
         onChange={vi.fn()}
       />,
     );
-    const titre = screen.getByRole('heading', { name: /répartissez 5 points/i });
-    expect(document.activeElement).toBe(titre);
-  });
-
-  it('rend le titre avec tabIndex=-1 (focus programmatique, hors tab order)', () => {
-    render(
-      <QuestionRepartitionPoints
-        question={Q}
-        reponseInitiale={undefined}
-        onChange={vi.fn()}
-      />,
-    );
-    const titre = screen.getByRole('heading', { name: /répartissez 5 points/i });
-    expect((titre as HTMLElement).tabIndex).toBe(-1);
+    expect(document.activeElement).toBe(screen.getByLabelText('Immédiateté'));
   });
 
   it('regroupe les sliders dans un role="group" étiqueté par le titre', () => {
@@ -200,6 +187,24 @@ describe('QuestionRepartitionPoints', () => {
     );
     const groupe = screen.getByRole('group', { name: /répartissez 5 points/i });
     expect(groupe).toBeDefined();
+  });
+
+  it('le groupe est décrit par aide et compteur via aria-describedby', () => {
+    render(
+      <QuestionRepartitionPoints
+        question={Q}
+        reponseInitiale={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    const groupe = screen.getByRole('group', { name: /répartissez 5 points/i });
+    const attr = groupe.getAttribute('aria-describedby');
+    expect(attr).toBeTruthy();
+    const ids = attr!.split(/\s+/).filter(Boolean);
+    expect(ids.length).toBeGreaterThanOrEqual(2);
+    for (const id of ids) {
+      expect(document.getElementById(id)).not.toBeNull();
+    }
   });
 
   it('affiche "en trop" quand la somme dépasse 5', () => {

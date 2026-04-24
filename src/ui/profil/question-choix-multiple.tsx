@@ -18,7 +18,6 @@ export function QuestionChoixMultiple({
     reponseInitiale?.valeurs ?? [],
   );
   const [indexFocalise, setIndexFocalise] = useState(0);
-  const titreRef = useRef<HTMLHeadingElement>(null);
   const casesRef = useRef<(HTMLInputElement | null)[]>([]);
   const titreId = `${question.id}-titre`;
   const aideId = `${question.id}-aide`;
@@ -28,7 +27,7 @@ export function QuestionChoixMultiple({
   }, [selection, onChange]);
 
   useEffect(() => {
-    titreRef.current?.focus();
+    casesRef.current[0]?.focus();
   }, []);
 
   function basculer(id: string): void {
@@ -62,12 +61,7 @@ export function QuestionChoixMultiple({
   return (
     <div className="card bg-base-100 shadow-xl">
       <div className="card-body gap-6">
-        <h2
-          ref={titreRef}
-          id={titreId}
-          tabIndex={-1}
-          className="card-title text-2xl outline-none"
-        >
+        <h2 id={titreId} className="card-title text-2xl">
           {question.libelle}
         </h2>
         <p id={aideId} className="text-sm text-base-content/60">
