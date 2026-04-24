@@ -220,13 +220,15 @@ describe('EcranMatching — affichage des offres', () => {
     expect(screen.getAllByText(/à accepter/i).length).toBeGreaterThan(0);
   });
 
-  it("affiche les boutons Souscrire et Voir détail sur chaque carte", () => {
+  it("affiche les boutons Souscrire et 'Voir ce qui compte pour vous' sur chaque carte", () => {
     rendreEcran(REPONSES_OPTIQUE, [
       offreComplete('A', 'Offre A', ANGLES_A),
       offreIncomplete('B', 'Offre B', ANGLES_B),
     ]);
     expect(screen.getAllByRole('button', { name: /souscrire/i })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: /voir détail/i })).toHaveLength(2);
+    expect(
+      screen.getAllByRole('button', { name: /voir ce qui compte pour vous/i }),
+    ).toHaveLength(2);
   });
 
   it('marque la première offre comme Recommandée et elle seule', () => {
@@ -269,6 +271,46 @@ describe('EcranMatching — affichage des offres', () => {
     ).toBeDefined();
   });
 
+});
+
+describe('EcranMatching — drawer de détail', () => {
+  it("n'affiche pas le drawer au rendu initial", () => {
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it("ouvre le drawer au clic sur 'Voir ce qui compte pour vous'", async () => {
+    const user = userEvent.setup();
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    await user.click(
+      screen.getByRole('button', { name: /voir ce qui compte pour vous/i }),
+    );
+    expect(screen.getByRole('dialog')).toBeDefined();
+  });
+
+  it('ferme le drawer au clic sur le bouton Fermer', async () => {
+    const user = userEvent.setup();
+    rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
+    await user.click(
+      screen.getByRole('button', { name: /voir ce qui compte pour vous/i }),
+    );
+    await user.click(screen.getByRole('button', { name: /fermer/i }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it("ouvre le drawer avec l'offre cliquée", async () => {
+    const user = userEvent.setup();
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    const boutons = screen.getAllByRole('button', {
+      name: /voir ce qui compte pour vous/i,
+    });
+    await user.click(boutons[1]!);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Offre B')).toBeDefined();
+  });
 });
 
 describe('EcranMatching — comparateur', () => {

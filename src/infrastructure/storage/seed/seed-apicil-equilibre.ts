@@ -35,36 +35,36 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     axe: 'LISIBILITE',
     cle: 'niveau_unique',
     valeur:
-      "Un seul niveau (Equilibre 1 à 6) choisi pour toutes les garanties. Pas de modularité poste par poste.",
+      "Un seul niveau de couverture s'applique à tous les postes : impossible de renforcer uniquement le dentaire ou l'optique sans élever l'ensemble.",
   });
   const caractDevisObligatoire = store.caracteristiquesStructurelles.create({
     axe: 'LISIBILITE',
     cle: 'devis_obligatoire',
     valeur:
-      "Devis préalable obligatoire sur optique hors 100% Santé, dentaire >1 000€ et aides auditives hors 100% Santé. Sans devis, remboursement réduit au minimum du contrat responsable.",
+      "Un devis préalable est exigé avant certains équipements (optique et aides auditives hors 100% Santé, soins dentaires au-delà de 1 000 €). Sans ce devis, le remboursement tombe au minimum légal.",
   });
   const caractExtensibilite = store.caracteristiquesStructurelles.create({
     axe: 'EVOLUTIVITE',
     cle: 'extensibilite',
     valeur:
-      "Packs Confort optionnels (Pack Jeunes & Familles ou Pack Seniors, niveaux PC1/PC2/PC3) accessibles sans condition de niveau Equilibre.",
+      "Des packs de renfort optionnels (Jeunes & Familles ou Seniors, en 3 niveaux) peuvent être ajoutés au contrat, quel que soit le niveau de couverture de base choisi.",
   });
   const caractCarence1ereAnnee = store.caracteristiquesStructurelles.create({
     axe: 'IMMEDIATETE',
     cle: 'carence_1ere_annee',
     valeur:
-      "Plafond prothèses dentaires plus bas la 1ère année d'adhésion que les suivantes (ex : E4 = 700€ en année 1, 1 000€ ensuite).",
+      "Sur les prothèses dentaires, le plafond de remboursement est réduit la première année d'adhésion, puis monte à son niveau nominal les années suivantes (par exemple 700 € en année 1 puis 1 000 € ensuite sur un niveau intermédiaire).",
   });
   const caractComplexiteStructurelle = store.caracteristiquesStructurelles.create({
     axe: 'LISIBILITE',
     cle: 'complexite_structurelle',
     valeur:
-      "Plafonds multiples : double plafond chambre particulière (durée + montant), plafond global auditif Classe II à 1 700€/oreille (SS + 100% BR-SS + forfait supplémentaire), plafonnements à partir de E4 sur plusieurs postes (biologie, non OPTAM, non conventionné, paramédicaux, transport).",
+      "Plusieurs postes combinent plusieurs limites simultanées : la chambre particulière est plafonnée à la fois en durée et en montant, les aides auditives sont bornées à 1 700 €/oreille tous remboursements cumulés, et aux niveaux de couverture les plus élevés plusieurs postes (biologie, honoraires hors OPTAM, paramédicaux, transport) restent plafonnés. Comparer un remboursement demande de vérifier chaque limite.",
   });
   const caracteristiquesGamme: CaracteristiqueStructurelle[] = [
     caractNiveauUnique,
-    caractDevisObligatoire,
     caractExtensibilite,
+    caractDevisObligatoire,
     caractCarence1ereAnnee,
     caractComplexiteStructurelle,
   ];

@@ -35,18 +35,6 @@ const MOTIF_PAR_ETAT: Record<EtatCouverture, string> = {
   ADEQUAT: 'adéquat',
 };
 
-/**
- * Compose la phrase « À accepter » affichée sur la carte d'offre. Explicite
- * *ce qu'il faut accepter* (motif + détail concret) plutôt que le seul
- * nom du besoin.
- *
- * Forme : `{libellé} — {motif}[ : {detail}]`.
- *
- * Priorités :
- *  - veto (quel que soit l'état) → « incompatible à court terme » (carence
- *    dépassant l'horizon, besoin à court terme non couvert…).
- *  - sinon → motif dérivé de l'état.
- */
 export function formaterFriction(f: Friction): string {
   const libelle = libelleBesoin(f.besoinId);
   const motif = f.veto ? 'incompatible à court terme' : MOTIF_PAR_ETAT[f.etat];

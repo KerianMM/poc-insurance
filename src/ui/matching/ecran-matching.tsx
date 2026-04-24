@@ -1,5 +1,6 @@
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import type { OffreRecommandee } from '../../domain/matching/offre-recommandee';
+import { DrawerOffre } from './drawer-offre.tsx';
 import { PrioritesProfil, SyntheseProfil } from './profil.tsx';
 import { formaterFriction, libelleBesoin } from './libelle-besoin.ts';
 import { useMatching } from './use-matching.ts';
@@ -14,6 +15,7 @@ export function EcranMatching({
   onModifier,
 }: ProprietesEcranMatching): ReactElement {
   const { besoinsExprimes, ponderations, recommandation } = useMatching(profilId);
+  const [offreOuverte, setOffreOuverte] = useState<OffreRecommandee | null>(null);
 
   if (ponderations === null) {
     return (
@@ -82,7 +84,12 @@ export function EcranMatching({
 
         <section className="grid gap-4 md:grid-cols-2">
           {recommandation.offres.map((or, index) => (
-            <CarteOffre key={or.offre.id} offre={or} featured={index === 0} />
+            <CarteOffre
+              key={or.offre.id}
+              offre={or}
+              featured={index === 0}
+              onVoirDetail={() => setOffreOuverte(or)}
+            />
           ))}
         </section>
 
@@ -97,6 +104,13 @@ export function EcranMatching({
           </button>
         )}
       </main>
+
+      <DrawerOffre
+        offre={offreOuverte ?? recommandation.offres[0]!}
+        besoinsExprimes={besoinsExprimes}
+        ouvert={offreOuverte !== null}
+        onFermer={() => setOffreOuverte(null)}
+      />
     </div>
   );
 }
@@ -132,9 +146,11 @@ function EtatImpossible({
 function CarteOffre({
   offre,
   featured,
+  onVoirDetail,
 }: {
   offre: OffreRecommandee;
   featured: boolean;
+  onVoirDetail: () => void;
 }): ReactElement {
   return (
     <article
@@ -199,8 +215,8 @@ function CarteOffre({
         </div>
 
         <div className="card-actions mt-2 justify-end">
-          <button type="button" className="btn btn-ghost">
-            Voir détail
+          <button type="button" className="btn btn-ghost" onClick={onVoirDetail}>
+            Voir ce qui compte pour vous
           </button>
           <button type="button" className="btn btn-primary">
             Souscrire

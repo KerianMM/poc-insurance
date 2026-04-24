@@ -36,25 +36,25 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     axe: 'EVOLUTIVITE',
     cle: 'modulabilite',
     valeur:
-      "Deux modules indépendants (HSC : Hospitalisation / Soins Courants, et ODA : Optique / Dentaire / Audiologie), chacun décliné en 6 niveaux (N1 à N6). L'assuré choisit un niveau par module, avec un écart maximum de 2 niveaux entre les deux.",
+      "Le contrat se compose de deux modules choisis indépendamment : Hospitalisation & Soins Courants d'un côté, Optique / Dentaire / Audio de l'autre. Chaque module se règle sur 6 niveaux, avec un écart maximum de 2 niveaux entre les deux — utile pour renforcer le dentaire ou l'hospitalisation sans booster le reste.",
   });
   const caractBonusFidelite = store.caracteristiquesStructurelles.create({
     axe: 'EVOLUTIVITE',
     cle: 'bonus_fidelite',
     valeur:
-      "Plusieurs postes (honoraires DPTAM et non DPTAM en hospitalisation et en soins courants, prothèses dentaires Offre Modérée/Libre, optique Classe B, paramédicaux) voient leur remboursement augmenter après 1 ou 2 ans d'adhésion sans action de l'assuré. La comparaison à l'entrée diffère de la comparaison à moyen terme.",
+      "Sur plusieurs postes (hospitalisation, soins courants, prothèses dentaires, optique hors 100% Santé, paramédical), le remboursement augmente automatiquement après 1 ou 2 ans d'adhésion sans démarche à faire.",
   });
   const caractExtensibilite = store.caracteristiquesStructurelles.create({
     axe: 'EVOLUTIVITE',
     cle: 'extensibilite',
     valeur:
-      "Deux renforts facultatifs (Confort et Senior), chacun à 2 niveaux, peuvent être ajoutés au contrat. Le niveau 2 des renforts n'est accessible que si le module HSC est au niveau 3 ou plus. Les deux renforts sont cumulables entre eux uniquement s'ils sont souscrits au même niveau.",
+      "Deux renforts facultatifs (Confort et Senior) peuvent être ajoutés, chacun en deux niveaux. Le niveau le plus élevé n'est accessible qu'à partir du niveau 3 sur le module Hospitalisation & Soins Courants, et les deux renforts ne se cumulent que s'ils sont souscrits au même niveau.",
   });
   const caractComplexiteStructurelle = store.caracteristiquesStructurelles.create({
     axe: 'LISIBILITE',
     cle: 'complexite_structurelle',
     valeur:
-      "Double palier de bonus fidélité (1 an puis 2 ans selon les postes), changement d'unité entre N1 (% BR) et N2-N6 (forfait €) sur l'optique libre Classe B et les prestations d'adaptation, calcul spécifique pour l'équipement optique mixte Classes A + B. Rend la lecture des montants dépendante du niveau et de l'ancienneté.",
+      "Les montants dépendent à la fois du niveau choisi et de l'ancienneté dans le contrat : le bonus fidélité se déclenche en deux paliers (1 an puis 2 ans selon les postes), et sur l'optique hors 100% Santé le remboursement passe d'un pourcentage au niveau le plus bas à un forfait fixe aux niveaux supérieurs. Comparer deux offres suppose de fixer le même horizon d'ancienneté.",
   });
   const caracteristiquesGamme: CaracteristiqueStructurelle[] = [
     caractModulabilite,
@@ -1239,7 +1239,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     axe: 'EVOLUTIVITE',
     cle: 'condition_acces',
     valeur:
-      "Niveau 2 accessible uniquement si le Module Hospitalisation / Soins Courants du contrat principal est souscrit au niveau 3 ou plus.",
+      "Ce niveau n'est accessible que si le module Hospitalisation & Soins Courants du contrat principal est souscrit au niveau 3 ou plus.",
   });
 
   composants['Confort_N2'] = store.composants.create({
@@ -1375,7 +1375,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     axe: 'EVOLUTIVITE',
     cle: 'condition_acces',
     valeur:
-      "Niveau 2 accessible uniquement si le Module Hospitalisation / Soins Courants du contrat principal est souscrit au niveau 3 ou plus.",
+      "Ce niveau n'est accessible que si le module Hospitalisation & Soins Courants du contrat principal est souscrit au niveau 3 ou plus.",
   });
 
   composants['Senior_N2'] = store.composants.create({

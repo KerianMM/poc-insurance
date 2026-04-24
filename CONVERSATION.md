@@ -990,3 +990,50 @@ Concevoir un drawer UI affichant le detail d'une offre depuis l'ecran de matchin
 - 488 tests passants, phase 7 (implementation drawer) en attente d'un dernier point utilisateur.
 
 **Statut** : En cours
+
+### Implementation du drawer "Voir ce qui compte pour vous"
+
+**Demande**
+
+Passer a l'implementation du drawer apres validation du design, puis ajuster le rendu suite aux retours de test manuel.
+
+**Reponse**
+
+- Plan en 4 sous-etapes valide : (A) fonction pure de partition, (B) composant DrawerOffre, (C) integration dans EcranMatching, (D) verification manuelle navigateur.
+- Sous-etape A : `partitionnerBesoins` (TDD, 12 tests) dans `src/ui/matching/partitionner-besoins.ts`. Bascule vers "a examiner" si `evaluation.veto === true`, `etat === 'MAL_COUVERT'`, ou au moins une garantie porte une contrainte de categorie `alerte`.
+- Sous-etape B : composant `DrawerOffre` (19 tests). Props `offre`, `besoinsExprimes`, `ouvert`, `onFermer`. Structure : en-tete (nom + assureur + angle + badges composants), section "Ce qui compte pour vous" a 2 blocs, section "Ce qui est inclus par defaut", section "Conditions qui s'appliquent au contrat". Fermeture croix / Escape / backdrop. Accessibilite `role="dialog"`, `aria-modal`, `aria-labelledby`.
+- Sous-etape C : remplacement du bouton "Voir detail" par "Voir ce qui compte pour vous" dans `EcranMatching`, etat local `offreOuverte`, rendu conditionnel (+4 tests).
+- Sous-etape D : test manuel par l'utilisateur, 3 retours traites :
+  - Montants sans unite : concatenation `${montant} ${unite}` dans `GarantieDetail` et `EntreeCondense`.
+  - Trop de garanties dans "Autres garanties" (36 items Apicil sans `besoinId`) : abandon de l'enumeration, socle devient une synthese statique ("Frais d'hospitalisation standard, soins courants au tarif conventionne, 100 % Sante, medicaments prescrits, forfait journalier hospitalier").
+  - Libelles besoin trop larges : resolus par la simplification du socle.
+- Nettoyage : suppression de `categorieBesoin` et `collecterGarantiesSocle` devenus inutiles.
+- Etat final : 71 tests UI matching passants, TS clean. Phase 7 cloturee.
+- Nouvelle memoire ajoutee : `feedback_user_tests_manually.md` (lancer le serveur seulement, ne pas piloter Playwright MCP a la place de l'utilisateur pour la validation visuelle).
+- Iteration design : enumeration groupee du socle jugee trop bruyante, synthese statique mieux alignee avec "regroupe par grands postes, sans detailler chaque montant" de FEATURE.md.
+
+**Statut** : Fait
+
+### Reformulation des caracteristiques structurelles du drawer d'offre
+
+**Demande**
+
+- Dans `src/ui/matching/drawer-offre.tsx`, la section « Conditions qui s'appliquent a tout le contrat » melange de vraies conditions contractuelles et des faits d'architecture produit, ce qui rend certaines phrases peu parlantes pour l'utilisateur final.
+- Demande de correction, puis dans un second temps de reecriture des `valeur` des seeds pour les rendre plus accessibles.
+
+**Reponse**
+
+- Diagnostic : `CaracteristiqueStructurelle` porte deux natures differentes (conditions contractuelles vs faits d'architecture), le titre de section surpromet.
+- Deux postures proposees :
+  - A. Aligner le titre sur le modele (zero refactor).
+  - B. Typer la nature dans le domaine via un discriminant (refactor seed + scoring + UI).
+- Recommandation A validee par l'utilisateur ; B remise a plus tard si besoin.
+- Reecriture des `valeur` : 3 defauts identifies (jargon DPTAM/OPTAM/BR-SS/HSC/E4/N1-N6, descriptif d'architecture plutot qu'impact utilisateur, phrases denses) ; 3 principes (attaquer par l'impact utilisateur, remplacer les sigles, une phrase = une idee).
+- Arbitrages valides : conserver les montants d'exemple, garder `complexite_structurelle` en une caracteristique reformulee.
+- Edits realises :
+  - `src/ui/matching/drawer-offre.tsx` — renommage du titre en « Ce qu'il faut savoir sur cette offre » + fallback vide adapte.
+  - `src/infrastructure/storage/seed/seed-apicil-equilibre.ts` — 5 `valeur` reecrites (`niveau_unique`, `devis_obligatoire`, `extensibilite`, `carence_1ere_annee`, `complexite_structurelle`).
+  - `src/infrastructure/storage/seed/seed-april-flexi-sante.ts` — 6 `valeur` reecrites (`modulabilite`, `bonus_fidelite`, `extensibilite`, `complexite_structurelle`, 2 `condition_acces` des renforts N2).
+- Aucun test n'assertait sur ces chaines ; TypeScript compile ; serveur de dev lance pour validation manuelle.
+
+**Statut** : Fait
