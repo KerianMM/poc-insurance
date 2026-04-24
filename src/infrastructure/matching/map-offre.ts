@@ -92,12 +92,18 @@ export function mapperOffre(
   offre: OffreInfra,
   catalogue: BesoinCatalogue,
 ): OffreDomain {
+  const caracteristiques = [
+    ...offre.caracteristiques.map(({ axe, cle, valeur }) => ({ axe, cle, valeur })),
+    ...offre.composants.flatMap((c) =>
+      c.caracteristiques.map(({ axe, cle, valeur }) => ({ axe, cle, valeur })),
+    ),
+  ];
   return {
     id: offre.id,
     nom: offre.nom,
     assureur: offre.assureur,
     composants: offre.composants.map((c) => mapperComposant(c, catalogue)),
-    caracteristiques: [],
+    caracteristiques,
     anglesParAxe: offre.anglesParAxe ?? ANGLES_VIDES,
   };
 }

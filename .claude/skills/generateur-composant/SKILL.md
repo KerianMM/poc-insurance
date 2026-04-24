@@ -59,6 +59,21 @@ Chaque `Garantie` qui couvre un poste interroge par le questionnaire est rattach
 
 **Garanties socle sans Besoin rattache** (uniformes, non interrogees) : frais de sejour, forfait journalier hospitalier, honoraires paramedicaux, actes de biologie, pharmacie (toutes vignettes), transport, medicaments SS, psychologues SS (MonParcoursPsy), actes lourds, forfait patient urgences, soins dentaires SS (non prothetiques), soins 100% Sante, accessoires auditifs Classe I et piles, vaccins hors SS, petit appareillage. Pour ces garanties, omettre le champ `besoin`.
 
+### Garanties encodant une non-couverture — `besoin` OMIS
+
+Une garantie dont le `montant` encode l'absence de couverture **ne doit PAS etre rattachee au Besoin du catalogue**. Elle reste emise (documentation, trace de l'exclusion), mais `besoin:` est omis.
+
+Patterns du `montant` a traiter comme exclusion :
+- `"non couvert"`
+- `"pas de forfait"`
+- `"non pris en charge"` (equivalent)
+
+Raison imperative : l'evaluation domaine est presence-based. Toute garantie rattachee au catalogue via `besoin:` est lue comme ADEQUAT quel que soit le montant. Rattacher une garantie `"non couvert"` produit un faux ADEQUAT qui biaise le matching (un besoin reellement non couvert ressort comme couvert).
+
+**A distinguer des cas proches** :
+- Plafond modeste (`"300€/an"`, `"100% BR"` sur un poste ou les frais reels depassent largement) : garantie valide avec `besoin:` rattache — c'est un palier bas, pas une exclusion. L'evaluation par paliers est le bon dispositif pour ca (pas l'omission du `besoin:`).
+- Carence temporelle (subtilite mentionnant "1ere annee" ou equivalent) : `besoin:` reste rattache — le veto temporel est traite par la regle d'evaluation dediee (ex: `RegleEvaluationProtheseDentaire`) via la subtilite, pas par omission.
+
 Regle d'echec : si une garantie du markdown ne matche ni le catalogue ni la liste socle, s'arreter et signaler — pas de creation silencieuse.
 
 ## Regle "plusieurs Garantie par Composant x Besoin"
@@ -127,7 +142,7 @@ const garantie<Slug1><Secteur?> = store.garanties.create({
   montant: '<valeur niveau cible>',
   conditions: '<conditions>',
   subtilite: '<subtilite ou "">',
-  besoin: catalogue.get('<ID_BESOIN>'),  // omis si socle
+  besoin: catalogue.get('<ID_BESOIN>'),  // omis si socle OU si montant encode une non-couverture
 });
 // ... une entree par garantie du composant
 
@@ -151,7 +166,8 @@ L'insertion se fait **avant** le `return offres;`, dans la zone des composants. 
 
 - Un seul composant par invocation.
 - Aucune `Offre` creee (c'est le role de `generateur-configuration`).
-- Toutes les garanties du niveau cible emises, y compris "non couvert".
+- Toutes les garanties du niveau cible emises, y compris `"non couvert"`.
+- Une garantie dont le `montant` encode une non-couverture (`"non couvert"`, `"pas de forfait"`, `"non pris en charge"`) est emise **sans** `besoin:` rattache — jamais de `catalogue.get(...)` pour ces garanties.
 - Garanties socle sans `besoin`.
 - Si plusieurs Garantie partagent le meme Besoin, noms de variables distincts (suffixe).
 - Pas de barrel.

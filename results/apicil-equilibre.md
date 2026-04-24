@@ -221,35 +221,24 @@ Offre: API Santé - Gamme Équilibre
 ### Inlays-onlays paniers modéré et libre
 - Unité: % BR - SS
 - Montant: E1: 100% | E2: 120% | E3: 150% | E4: 200% | E5: 250% | E6: 300%
-- Conditions: progression régulière.
+- Conditions: progression régulière. Soumis au plafond annuel dentaire commun aux actes prothétiques : E3: 500€/800€ | E4: 700€/1 000€ | E5: 800€/1 200€ | E6: 1 000€/1 500€ (1ère année d'adhésion / à partir de la 2e). E1-E2 sans plafond mentionné. Au-delà, remboursement au ticket modérateur pour les prothèses SS.
 
 ### Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre)
 - Unité: % BR - SS
 - Montant: E1: 100% | E2: 150% | E3: 200% | E4: 250% | E5: 350% | E6: 500%
-- Conditions: pris en charge par la SS. Devis obligatoire >1000€, sinon remboursement réduit. Saut E5→E6 de +150%.
+- Conditions: pris en charge par la SS. Devis obligatoire >1000€, sinon remboursement réduit. Saut E5→E6 de +150%. Soumis au plafond annuel dentaire commun aux actes prothétiques : E3: 500€/800€ | E4: 700€/1 000€ | E5: 800€/1 200€ | E6: 1 000€/1 500€ (1ère année d'adhésion / à partir de la 2e). E1-E2 sans plafond mentionné. Au-delà, remboursement au ticket modérateur pour les prothèses SS.
 
 ### Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre)
 - Unité: % BR - SS
 - Montant: E1: 100% | E2: 120% | E3: 150% | E4: 200% | E5: 300% | E6: 450%
-- Conditions: pris en charge par la SS. Facture détaillant les numéros de dents requise. Position visible/non visible définie dans la notice.
+- Conditions: pris en charge par la SS. Facture détaillant les numéros de dents requise. Position visible/non visible définie dans la notice. Soumis au plafond annuel dentaire commun aux actes prothétiques : E3: 500€/800€ | E4: 700€/1 000€ | E5: 800€/1 200€ | E6: 1 000€/1 500€ (1ère année d'adhésion / à partir de la 2e). E1-E2 sans plafond mentionné. Au-delà, remboursement au ticket modérateur pour les prothèses SS.
 - ⚠️ Montants inférieurs aux prothèses sur dents visibles à niveau égal
 
 ### Prothèses non prises en charge par la SS
 - Unité: forfait €/an
 - Montant: E1-E2: non couvert | E3: 100€ | E4: 200€ | E5: 300€ | E6: 300€
-- Conditions: par an et par bénéficiaire (année civile).
+- Conditions: par an et par bénéficiaire (année civile). Soumis au plafond annuel dentaire commun aux actes prothétiques : E3: 500€/800€ | E4: 700€/1 000€ | E5: 800€/1 200€ | E6: 1 000€/1 500€ (1ère année d'adhésion / à partir de la 2e). E1-E2 sans plafond mentionné.
 - ⚠️ Non couvert E1-E2. E5=E6.
-
-### Plafond de remboursement dentaire 1ère année
-- Unité: €/année d'adhésion
-- Montant: E1-E2: pas de plafond mentionné | E3: 500€ | E4: 700€ | E5: 800€ | E6: 1 000€
-- Conditions: plafond unique commun à tous les actes prothétiques. Au-delà, remboursement au ticket modérateur pour les prothèses SS.
-- ⚠️ Carence déguisée : plafond 1ère année systématiquement inférieur aux années suivantes (E4: 700€ vs 1 000€)
-
-### Plafond de remboursement dentaire 2ème année et suivantes
-- Unité: €/année d'adhésion
-- Montant: E1-E2: pas de plafond mentionné | E3: 800€ | E4: 1 000€ | E5: 1 200€ | E6: 1 500€
-- Conditions: même logique. S'applique à partir de la 2ème année d'adhésion.
 
 ### Orthodontie prise en charge par la SS
 - Unité: % BR - SS
@@ -265,7 +254,7 @@ Offre: API Santé - Gamme Équilibre
 ### Forfait Implantologie (prise en charge exclusive de l'implant)
 - Unité: €/implant
 - Montant: E1-E3: non couvert | E4: 250€ | E5: 500€ | E6: 700€
-- Conditions: limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Coût réel : 1000-2500€.
+- Conditions: limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Coût réel : 1000-2500€. Soumis au plafond annuel dentaire commun aux actes prothétiques : E4: 700€/1 000€ | E5: 800€/1 200€ | E6: 1 000€/1 500€ (1ère année d'adhésion / à partir de la 2e).
 - ⚠️ Non couvert avant E4.
 
 ### Équipements auditifs 100% Santé Classe I

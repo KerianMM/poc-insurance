@@ -167,12 +167,7 @@ L'offre est organisée en 2 modules indépendants, chacun décliné en 6 niveaux
 ### Prothèses Offre Modérée et Offre Libre remboursées par la SS
 - Unité: % BR
 - Montant: N1: 100% | N2: 125% | N3: 150% | N4: 200% | N5: 250% | N6: 300%
-- Conditions: bonus fidélité après 2 ans → N2: 175% | N3: 200% | N4: 250% | N5: 300% | N6: 350%. C'est le poste où l'écart entre niveaux est le plus marqué, et le bonus fidélité le plus impactant.
-
-### Plafond prothèses Offre Modérée ou Offre Libre
-- Unité: €/an d'adhésion
-- Montant: N1: pas de plafond | N2: pas de plafond | N3: pas de plafond | N4: 1 500€ | N5: 1 800€ | N6: 2 000€
-- Conditions: hors soins et prothèses 100% Santé. Au-delà du plafond, remboursement à 100% BR uniquement. Le tiret "-" dans le document pour N1-N3 indique l'absence de plafond : le remboursement en % BR (plus faible à ces niveaux) s'applique sans limite de montant annuel.
+- Conditions: bonus fidélité après 2 ans → N2: 175% | N3: 200% | N4: 250% | N5: 300% | N6: 350%. C'est le poste où l'écart entre niveaux est le plus marqué, et le bonus fidélité le plus impactant. Plafond annuel de remboursement (hors soins et prothèses 100% Santé) : N1-N3 sans plafond | N4: 1 500€/an | N5: 1 800€/an | N6: 2 000€/an. Au-delà du plafond, remboursement à 100% BR uniquement.
 
 ### Orthodontie remboursée par la SS
 - Unité: % BR

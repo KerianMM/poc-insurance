@@ -200,14 +200,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     subtilite: '',
   });
   // partagée : E1, E2
-  const garantieNuiteeNonCouvert = store.garanties.create({
-    unite: "€/jour",
-    montant: "non couvert",
-    conditions: "Nuitée d'accompagnement (lit + repas du soir). Réservé aux enfants de moins de 16 ans et adultes de plus de 70 ans. Limité à 15 jours par hospitalisation.",
-    subtilite: "Condition d'âge restrictive.",
-    besoin: catalogue.get('LIT_ACCOMPAGNANT'),
-  });
-  // partagée : E1, E2
   const garantieLentillesSs100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100%",
@@ -221,54 +213,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "100%",
     conditions: "Soins dentaires paniers modéré et libre. Panier modéré limité aux HLF réglementaires.",
     subtilite: '',
-  });
-  // partagée : E1, E2
-  const garantieProthesesHorsSsNonCouvert = store.garanties.create({
-    unite: "forfait €/an",
-    montant: "non couvert",
-    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile).",
-    subtilite: '',
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  // partagée : E1, E2
-  const garantiePlafondDentaire1ASansPlafond = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "pas de plafond mentionné",
-    conditions: "Plafond unique commun à tous les actes prothétiques, 1ère année d'adhésion.",
-    subtilite: "Plafond réduit la 1ère année d'adhésion.",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  // partagée : E1, E2
-  const garantiePlafondDentaire2ASansPlafond = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "pas de plafond mentionné",
-    conditions: "Plafond commun aux actes prothétiques à partir de la 2ème année d'adhésion.",
-    subtilite: '',
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  // partagée : E1, E2
-  const garantieParodontologieNonCouvert = store.garanties.create({
-    unite: "forfait €/an",
-    montant: "non couvert",
-    conditions: "Parodontologie non prise en charge par la SS. Par an et par bénéficiaire (année civile).",
-    subtilite: '',
-    besoin: catalogue.get('PARODONTOLOGIE'),
-  });
-  // partagée : E1, E2, E3
-  const garantieChirurgieRefractiveNonCouvert = store.garanties.create({
-    unite: "€/œil/an",
-    montant: "non couvert",
-    conditions: "Chirurgie réfractive par an et par bénéficiaire (année civile). Devis obligatoire.",
-    subtilite: "Coût réel d'une chirurgie réfractive : 1 000 à 3 000€ par œil.",
-    besoin: catalogue.get('CHIRURGIE_REFRACTIVE'),
-  });
-  // partagée : E1, E2, E3
-  const garantieImplantologieNonCouvert = store.garanties.create({
-    unite: "€/implant",
-    montant: "non couvert",
-    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne).",
-    subtilite: "Coût réel d'un implant : 1 000 à 2 500€.",
-    besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
   // partagée : E2, E3
   const garantieMaisonAccueil20 = store.garanties.create({
@@ -343,7 +287,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieProthesesHorsSs300 = store.garanties.create({
     unite: "forfait €/an",
     montant: "300€",
-    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile).",
+    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile). Soumis au plafond annuel dentaire commun aux actes prothétiques (voir garanties Prothèses fixes du niveau).",
     subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
@@ -367,13 +311,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     conditions: "Médecins conventionnés non signataires OPTAM (consultations, visites, actes techniques, imagerie).",
     subtilite: '',
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
-  });
-  const garantieGrandAppareillageForfaitNonCouvert = store.garanties.create({
-    unite: "€/an",
-    montant: "non couvert",
-    conditions: "Forfait annuel complémentaire pour grand appareillage, par bénéficiaire (année civile).",
-    subtilite: "Le 100% BR-SS seul couvre uniquement le ticket modérateur, insuffisant sur du matériel coûteux.",
-    besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
   const garantiePetitAppareillage100 = store.garanties.create({
     unite: "% BR - SS",
@@ -401,27 +338,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     conditions: "Hospitalisation auprès de praticiens non conventionnés, remboursement sur base du tarif d'autorité.",
     subtilite: "Mêmes montants que non OPTAM mais base de calcul bien inférieure en pratique.",
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
-  });
-  const garantieChambreStandardNonCouvert = store.garanties.create({
-    unite: "€/jour",
-    montant: "non couvert",
-    conditions: "Chambre particulière hors ambulatoire, y compris maternité. Limité à 30 jours/an en psychiatrie, 180 jours/an pour les autres séjours (année civile).",
-    subtilite: "Double plafond : durée + montant.",
-    besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
-  });
-  const garantieChambreAmbuNonCouvert = store.garanties.create({
-    unite: "€/jour",
-    montant: "non couvert",
-    conditions: "Chambre particulière en hospitalisation ambulatoire. Limité à 15 jours/an par bénéficiaire (année civile).",
-    subtilite: "Forfait et plafond de durée inférieurs à la chambre particulière standard.",
-    besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
-  });
-  const garantieMaisonAccueilNonCouvert = store.garanties.create({
-    unite: "€/jour",
-    montant: "non couvert",
-    conditions: "Maisons d'accueil hospitalières (Fédération des maisons d'accueil hospitalières, maison de répit de Lyon). Limité à 15 jours par séjour.",
-    subtilite: '',
-    besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieOptiqueSimples100BR = store.garanties.create({
     unite: "% BR - SS",
@@ -472,13 +388,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     subtilite: '',
     besoin: catalogue.get('ORTHODONTIE'),
   });
-  const garantieAuditifsClasseIiForfaitPasDeForfait = store.garanties.create({
-    unite: "€/oreille",
-    montant: "pas de forfait",
-    conditions: "Équipements auditifs Classe II — forfait supplémentaire, complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille. Reste dans la limite du plafond global de 1 700€/oreille.",
-    subtilite: '',
-    besoin: catalogue.get('AUDITION_CLASSE_II'),
-  });
   composants['E1'] = store.composants.create({
     nom: 'APICIL Équilibre 1',
     type: 'BASE',
@@ -494,7 +403,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       garantieVignetteBleue100BR,
       garantieVignetteOrange100BR,
       garantieGrandAppareillageSs100,
-      garantieGrandAppareillageForfaitNonCouvert,
       garantiePetitAppareillage100,
       garantieHospiOptam100,
       garantieHospiNonOptam100,
@@ -504,30 +412,19 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       garantieSejourNonConventionne100BR,
       garantieActesLourds100,
       garantieForfaitUrgences100,
-      garantieChambreStandardNonCouvert,
-      garantieChambreAmbuNonCouvert,
-      garantieMaisonAccueilNonCouvert,
-      garantieNuiteeNonCouvert,
       garantieOptique100SanteClasseAZRAC,
       garantieOptiqueSimples100BR,
       garantieOptiqueComplexes100BR,
       garantieOptiqueTresComplexes100BR,
       garantieLentillesSs100,
-      garantieChirurgieRefractiveNonCouvert,
       garantieDentaire100SanteZRAC,
       garantieSoinsDentairesPaniers100,
       garantieInlaysOnlays100,
       garantieProthesesFixesVisibles100,
       garantieProthesesFixesNonVisibles100,
-      garantieProthesesHorsSsNonCouvert,
-      garantiePlafondDentaire1ASansPlafond,
-      garantiePlafondDentaire2ASansPlafond,
       garantieOrthodontie100,
-      garantieParodontologieNonCouvert,
-      garantieImplantologieNonCouvert,
       garantieAuditifs100SanteClasseIZRAC,
       garantieAuditifsClasseIiAppareil100BR,
-      garantieAuditifsClasseIiForfaitPasDeForfait,
       garantiePiles100BR,
     ],
     caracteristiques: [],
@@ -680,24 +577,17 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       garantieChambreStandard30,
       garantieChambreAmbu20,
       garantieMaisonAccueil20,
-      garantieNuiteeNonCouvert,
       garantieOptique100SanteClasseAZRAC,
       garantieOptiqueSimples100,
       garantieOptiqueComplexes200,
       garantieOptiqueTresComplexes250,
       garantieLentillesSs100,
-      garantieChirurgieRefractiveNonCouvert,
       garantieDentaire100SanteZRAC,
       garantieSoinsDentairesPaniers100,
       garantieInlaysOnlays120,
       garantieProthesesFixesVisibles150,
       garantieProthesesFixesNonVisibles120,
-      garantieProthesesHorsSsNonCouvert,
-      garantiePlafondDentaire1ASansPlafond,
-      garantiePlafondDentaire2ASansPlafond,
       garantieOrthodontie150,
-      garantieParodontologieNonCouvert,
-      garantieImplantologieNonCouvert,
       garantieAuditifs100SanteClasseIZRAC,
       garantieAuditifsClasseIiAppareil100BR,
       garantieAuditifsClasseIiForfait100,
@@ -838,42 +728,28 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieInlaysOnlays150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150%",
-    conditions: "Inlays-onlays paniers modéré et libre.",
+    conditions: "Inlays-onlays paniers modéré et libre. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 500€ / à partir de la 2e 800€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
     subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200%",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit.",
-    subtilite: '',
+    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 500€ / à partir de la 2e 800€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
+    subtilite: "Carence déguisée : plafond 1ère année (500€) inférieur aux années suivantes (800€).",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150%",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise.",
+    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 500€ / à partir de la 2e 800€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
     subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesHorsSs100 = store.garanties.create({
     unite: "forfait €/an",
     montant: "100€",
-    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile).",
-    subtilite: '',
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondDentaire1A500 = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "500€",
-    conditions: "Plafond unique commun à tous les actes prothétiques, 1ère année d'adhésion. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Carence déguisée : plafond 1ère année (500€) inférieur aux années suivantes (800€).",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondDentaire2A800 = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "800€",
-    conditions: "Plafond commun aux actes prothétiques à partir de la 2ème année d'adhésion.",
+    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 500€ / à partir de la 2e 800€.",
     subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
@@ -932,18 +808,14 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       garantieOptiqueComplexes300,
       garantieOptiqueTresComplexes350,
       garantieLentillesSs125,
-      garantieChirurgieRefractiveNonCouvert,
       garantieDentaire100SanteZRAC,
       garantieSoinsDentairesPaniers120,
       garantieInlaysOnlays150,
       garantieProthesesFixesVisibles200,
       garantieProthesesFixesNonVisibles150,
       garantieProthesesHorsSs100,
-      garantiePlafondDentaire1A500,
-      garantiePlafondDentaire2A800,
       garantieOrthodontie200,
       garantieParodontologie100,
-      garantieImplantologieNonCouvert,
       garantieAuditifs100SanteClasseIZRAC,
       garantieAuditifsClasseIiAppareil100BR,
       garantieAuditifsClasseIiForfait200,
@@ -1045,42 +917,28 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieInlaysOnlays200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200%",
-    conditions: "Inlays-onlays paniers modéré et libre.",
+    conditions: "Inlays-onlays paniers modéré et libre. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
     subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles250 = store.garanties.create({
     unite: "% BR - SS",
     montant: "250%",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit.",
-    subtilite: '',
+    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
+    subtilite: "Carence déguisée : plafond 1ère année (700€) inférieur aux années suivantes (1 000€).",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200%",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise.",
+    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
     subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesHorsSs200 = store.garanties.create({
     unite: "forfait €/an",
     montant: "200€",
-    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile).",
-    subtilite: '',
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondDentaire1A700 = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "700€",
-    conditions: "Plafond unique commun à tous les actes prothétiques, 1ère année d'adhésion. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Carence déguisée : plafond 1ère année (700€) inférieur aux années suivantes (1 000€).",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondDentaire2A1000 = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "1 000€",
-    conditions: "Plafond commun aux actes prothétiques à partir de la 2ème année d'adhésion.",
+    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€.",
     subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
@@ -1101,7 +959,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieImplantologie250 = store.garanties.create({
     unite: "€/implant",
     montant: "250€",
-    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne).",
+    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€.",
     subtilite: "Coût réel d'un implant : 1 000 à 2 500€.",
     besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
@@ -1153,8 +1011,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       garantieProthesesFixesVisibles250,
       garantieProthesesFixesNonVisibles200,
       garantieProthesesHorsSs200,
-      garantiePlafondDentaire1A700,
-      garantiePlafondDentaire2A1000,
       garantieOrthodontie300,
       garantieParodontologie150,
       garantieImplantologie250,
@@ -1259,36 +1115,22 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieInlaysOnlays250 = store.garanties.create({
     unite: "% BR - SS",
     montant: "250%",
-    conditions: "Inlays-onlays paniers modéré et libre.",
+    conditions: "Inlays-onlays paniers modéré et libre. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 800€ / à partir de la 2e 1 200€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
     subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles350 = store.garanties.create({
     unite: "% BR - SS",
     montant: "350%",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit.",
-    subtilite: '',
+    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 800€ / à partir de la 2e 1 200€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
+    subtilite: "Carence déguisée : plafond 1ère année (800€) inférieur aux années suivantes (1 200€).",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles300 = store.garanties.create({
     unite: "% BR - SS",
     montant: "300%",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise.",
+    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 800€ / à partir de la 2e 1 200€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
     subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondDentaire1A800 = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "800€",
-    conditions: "Plafond unique commun à tous les actes prothétiques, 1ère année d'adhésion. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Carence déguisée : plafond 1ère année (800€) inférieur aux années suivantes (1 200€).",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondDentaire2A1200 = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "1 200€",
-    conditions: "Plafond commun aux actes prothétiques à partir de la 2ème année d'adhésion.",
-    subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOrthodontie400 = store.garanties.create({
@@ -1308,7 +1150,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieImplantologie500 = store.garanties.create({
     unite: "€/implant",
     montant: "500€",
-    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne).",
+    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 800€ / à partir de la 2e 1 200€.",
     subtilite: "Coût réel : 1 000-2 500€ par implant.",
     besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
@@ -1360,8 +1202,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       garantieProthesesFixesVisibles350,
       garantieProthesesFixesNonVisibles300,
       garantieProthesesHorsSs300,
-      garantiePlafondDentaire1A800,
-      garantiePlafondDentaire2A1200,
       garantieOrthodontie400,
       garantieParodontologie200,
       garantieImplantologie500,
@@ -1466,36 +1306,22 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieInlaysOnlays300 = store.garanties.create({
     unite: "% BR - SS",
     montant: "300%",
-    conditions: "Inlays-onlays paniers modéré et libre.",
+    conditions: "Inlays-onlays paniers modéré et libre. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 1 000€ / à partir de la 2e 1 500€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
     subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles500 = store.garanties.create({
     unite: "% BR - SS",
     montant: "500%",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit.",
-    subtilite: '',
+    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 1 000€ / à partir de la 2e 1 500€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
+    subtilite: "Carence déguisée : plafond 1ère année (1 000€) inférieur aux années suivantes (1 500€).",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles450 = store.garanties.create({
     unite: "% BR - SS",
     montant: "450%",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise.",
+    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 1 000€ / à partir de la 2e 1 500€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
     subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondDentaire1A1000 = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "1 000€",
-    conditions: "Plafond unique commun à tous les actes prothétiques, 1ère année d'adhésion. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Carence déguisée : plafond 1ère année (1 000€) inférieur aux années suivantes (1 500€).",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondDentaire2A1500 = store.garanties.create({
-    unite: "€/année d'adhésion",
-    montant: "1 500€",
-    conditions: "Plafond commun aux actes prothétiques à partir de la 2ème année d'adhésion.",
-    subtilite: '',
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOrthodontie500 = store.garanties.create({
@@ -1515,7 +1341,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieImplantologie700 = store.garanties.create({
     unite: "€/implant",
     montant: "700€",
-    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne).",
+    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 1 000€ / à partir de la 2e 1 500€.",
     subtilite: "Coût réel d'un implant : 1 000 à 2 500€.",
     besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
@@ -1567,8 +1393,6 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       garantieProthesesFixesVisibles500,
       garantieProthesesFixesNonVisibles450,
       garantieProthesesHorsSs300,
-      garantiePlafondDentaire1A1000,
-      garantiePlafondDentaire2A1500,
       garantieOrthodontie500,
       garantieParodontologie350,
       garantieImplantologie700,

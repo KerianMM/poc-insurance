@@ -270,16 +270,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
 
-  // N1, N2 et N3 ODA : plafond prothèses absent
-  const garantiePlafondProthesesSansPlafond = store.garanties.create({
-    unite: "€/an d'adhésion",
-    montant: 'pas de plafond',
-    conditions:
-      "Plafond annuel applicable au remboursement des prothèses Offre Modérée et Offre Libre, hors dispositif 100% Santé.",
-    subtilite:
-      "Absence de plafond : le remboursement en pourcentage s'applique sans limite annuelle.",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
   // N2 à N6 ODA : prestations d'adaptation à 50% des frais réels
   const garantieAdaptationOptique50FraisReels = store.garanties.create({
     unite: '% frais réels',
@@ -315,32 +305,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       "Couverture au niveau de la base de remboursement. Pour un médecin non DPTAM, les dépassements d'honoraires peuvent être importants et ne sont pas couverts par cette garantie.",
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
-  const garantieChambreParticuliereHospiNonCouverte = store.garanties.create({
-    unite: '€/jour',
-    montant: 'non couvert',
-    conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
-    subtilite:
-      "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement. Ce poste n'est pas pris en charge par cette garantie.",
-    besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
-  });
-  const garantieFraisAccompagnantNonCouvert = store.garanties.create({
-    unite: '€/jour',
-    montant: 'non couvert',
-    conditions:
-      "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
-    subtilite:
-      "Ce poste n'est pas pris en charge par cette garantie. Les frais d'un accompagnant restent entièrement à votre charge.",
-    besoin: catalogue.get('LIT_ACCOMPAGNANT'),
-  });
-  const garantieChambreParticuliereSmrNonCouverte = store.garanties.create({
-    unite: '€/jour',
-    montant: 'non couvert',
-    conditions:
-      "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique.",
-    subtilite:
-      "Ce poste n'est pas pris en charge par cette garantie. Les frais de chambre particulière en SMR restent à votre charge.",
-    besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
-  });
   const garantieHonorairesSoinsCourantsDptam100BRSansBonus = store.garanties.create({
     unite: '% BR',
     montant: '100% BR',
@@ -373,9 +337,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     garanties: [
       garantieHonorairesHospiDptam100BR,
       garantieHonorairesHospiNonDptam100BR,
-      garantieChambreParticuliereHospiNonCouverte,
-      garantieFraisAccompagnantNonCouvert,
-      garantieChambreParticuliereSmrNonCouverte,
       garantieHonorairesSoinsCourantsDptam100BRSansBonus,
       garantieHonorairesSoinsCourantsNonDptam100BRSansBonus,
       garantieParamedicauxLabo100BRSansBonus,
@@ -860,7 +821,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     unite: '% BR',
     montant: '100% BR',
     conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Pas de bonus fidélité à ce niveau.",
+      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Pas de bonus fidélité à ce niveau. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
     subtilite:
       "Couverture au niveau de la base de remboursement. Le prix d'une prothèse dentaire hors 100% Santé (1 000 à 2 500€ selon les actes) laisse un reste à charge très significatif à ce niveau de prise en charge.",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
@@ -898,7 +859,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     garanties: [
       garantieSoinsDentairesSs100BR,
       garantieProthesesOffreLibre100BR,
-      garantiePlafondProthesesSansPlafond,
       garantieOptiqueClasseBSimples100BR,
       garantieOptiqueClasseBComplexes100BR,
       garantieAdaptationOptique100BR,
@@ -919,7 +879,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     unite: '% BR',
     montant: '125% BR',
     conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 175% BR.",
+      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 175% BR. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
     subtilite:
       "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part.",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
@@ -949,7 +909,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     garanties: [
       garantieSoinsDentairesSs125BR,
       garantieProthesesOffreLibre125BR,
-      garantiePlafondProthesesSansPlafond,
       garantieOptiqueClasseBSimples100,
       garantieOptiqueClasseBComplexes200SansBonus,
       garantieAdaptationOptique50FraisReels,
@@ -970,7 +929,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     unite: '% BR',
     montant: '150% BR',
     conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 200% BR.",
+      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 200% BR. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
     subtilite:
       "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part.",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
@@ -1000,7 +959,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     garanties: [
       garantieSoinsDentairesSs150BR,
       garantieProthesesOffreLibre150BR,
-      garantiePlafondProthesesSansPlafond,
       garantieOptiqueClasseBSimples150,
       garantieOptiqueClasseBComplexes200AvecBonus,
       garantieAdaptationOptique50FraisReels,
@@ -1021,18 +979,9 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     unite: '% BR',
     montant: '200% BR',
     conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 250% BR.",
+      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 250% BR. Plafond annuel de remboursement : 1 500€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
     subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part.",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondProtheses1500 = store.garanties.create({
-    unite: "€/an d'adhésion",
-    montant: '1 500€',
-    conditions:
-      "Plafond annuel applicable au remboursement des prothèses Offre Modérée et Offre Libre, hors dispositif 100% Santé. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
-    subtilite:
-      "Au-delà de 1 500€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR, même si le pourcentage affiché pour les prothèses est plus élevé.",
+      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part. Au-delà de 1 500€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR.",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples200 = store.garanties.create({
@@ -1060,7 +1009,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     garanties: [
       garantieSoinsDentairesSs200BR,
       garantieProthesesOffreLibre200BR,
-      garantiePlafondProtheses1500,
       garantieOptiqueClasseBSimples200,
       garantieOptiqueClasseBComplexes250,
       garantieAdaptationOptique50FraisReels,
@@ -1081,18 +1029,9 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     unite: '% BR',
     montant: '250% BR',
     conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 300% BR.",
+      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 300% BR. Plafond annuel de remboursement : 1 800€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
     subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part.",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondProtheses1800 = store.garanties.create({
-    unite: "€/an d'adhésion",
-    montant: '1 800€',
-    conditions:
-      "Plafond annuel applicable au remboursement des prothèses Offre Modérée et Offre Libre, hors dispositif 100% Santé. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
-    subtilite:
-      "Au-delà de 1 800€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR, même si le pourcentage affiché pour les prothèses est plus élevé.",
+      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part. Au-delà de 1 800€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR.",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples250 = store.garanties.create({
@@ -1120,7 +1059,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     garanties: [
       garantieSoinsDentairesSs250BR,
       garantieProthesesOffreLibre250BR,
-      garantiePlafondProtheses1800,
       garantieOptiqueClasseBSimples250,
       garantieOptiqueClasseBComplexes300,
       garantieAdaptationOptique50FraisReels,
@@ -1141,18 +1079,9 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     unite: '% BR',
     montant: '300% BR',
     conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 350% BR.",
+      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 350% BR. Plafond annuel de remboursement : 2 000€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
     subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part.",
-    besoin: catalogue.get('PROTHESE_DENTAIRE'),
-  });
-  const garantiePlafondProtheses2000 = store.garanties.create({
-    unite: "€/an d'adhésion",
-    montant: '2 000€',
-    conditions:
-      "Plafond annuel applicable au remboursement des prothèses Offre Modérée et Offre Libre, hors dispositif 100% Santé. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
-    subtilite:
-      "Au-delà de 2 000€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR, même si le pourcentage affiché pour les prothèses est plus élevé.",
+      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part. Au-delà de 2 000€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR.",
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples300 = store.garanties.create({
@@ -1180,7 +1109,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     garanties: [
       garantieSoinsDentairesSs300BR,
       garantieProthesesOffreLibre300BR,
-      garantiePlafondProtheses2000,
       garantieOptiqueClasseBSimples300,
       garantieOptiqueClasseBComplexes350,
       garantieAdaptationOptique50FraisReels,

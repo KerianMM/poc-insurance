@@ -906,3 +906,22 @@ Apres creation prealable de deux dossiers vides `narratif/` et `evaluation-besoi
 - Explication pedagogique de `git mv` : equivalent a `mv` + `git rm` + `git add`, la "preservation d'historique" vient de l'algorithme de detection a posteriori par similarite de contenu (seuil 50 %), implications sur `git log --follow`, `git blame`, et importance de separer deplacement (similarite 100 %) et modification des imports pour maximiser la detection
 
 **Statut** : Fait
+
+### Diagnostic des scenarios de narratif et tests e2e Playwright
+
+**Demande**
+
+L'utilisateur constate que tous ses tests de matching aboutissent au scenario CONVERGENT et veut comprendre quels parcours menent aux autres narratifs (MINIMAL, ATYPIQUE, TENSION, NOMINAL).
+
+**Reponse**
+
+- Cartographie des 5 scenarios dans `src/domain/matching/selection-service.ts` : MINIMAL (zero besoin), ATYPIQUE (veto total ou MAL_COUVERT partout), TENSION (top-1/top-2 avec axes dominants differents et ponderes), CONVERGENT (ex-aequo sur scoreBesoin/nbSurCouvert/nbPartiellement), NOMINAL sinon.
+- Mise en place de tests e2e Playwright : installation `@playwright/test` + Chromium, `playwright.config.ts` avec webServer `pnpm build && pnpm preview`, `e2e/narratif-par-scenario.spec.ts` avec 5 tests parcours questionnaire reel.
+- Resultat : 3 verts (MINIMAL, CONVERGENT, ATYPIQUE via `OPTIQUE_ENFANT`), 2 inatteignables (NOMINAL, TENSION) marques `test.fixme()`.
+- Diagnostic : evaluation domaine purement presence-based (`RegleEvaluationGenerique`), `SUR_COUVERT` jamais emis, bug dans `mapperOffre` qui ignorait les `caracteristiques` des composants (axeDominantOffre toujours null).
+- Correctifs : nettoyage manuel des seeds APICIL/APRIL (retrait des garanties `"non couvert"` rattachees aux besoins), fix de `src/infrastructure/matching/map-offre.ts` pour consolider caracteristiques offre + composants.
+- Malgre correctifs : 9 configs APICIL+PackSeniors restent ex-aequo car evaluation presence-based ne discrimine pas les montants.
+- Roadmap formalisee dans `IMPROVE_evaluation_montants.md` : evaluation sensible aux montants (PROTHESE, IMPLANT, AUDITION) projetant `(montant, intensite)` vers `{PARTIEL, ADEQUAT, SUR_COUVERT}` via seuils metier, plus enrichissement questionnaire pour capter l'intensite.
+- Correction systeme agentique : ajout section « Garanties encodant une non-couverture » dans `.claude/skills/generateur-composant/SKILL.md` et invariant « Non-couverture vs rattachement Besoin » dans `.claude/skills/reviseur-modele/SKILL.md` pour empecher la reapparition du bug.
+
+**Statut** : Fait (NOMINAL/TENSION bloques sur evaluation presence-based, roadmap documentee)

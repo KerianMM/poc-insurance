@@ -25,7 +25,18 @@ Les 20 ids autorises :
 
 Pour chaque appel `catalogue.get('<ID>')` dans le fichier, verifier que `<ID>` est dans cette liste. Si un id inconnu est utilise : **echec non corrigible** (faudrait reexaminer le markdown pour trouver le bon id). Signaler.
 
-L'absence de champ `besoin` sur une `Garantie` est **autorisee** (garantie socle) — ne pas signaler.
+L'absence de champ `besoin` sur une `Garantie` est **autorisee** (garantie socle OU garantie encodant une non-couverture) — ne pas signaler.
+
+### Non-couverture vs rattachement Besoin
+
+Une `Garantie` dont le `montant` encode une non-couverture (`"non couvert"`, `"pas de forfait"`, `"non pris en charge"`) **ne doit PAS** porter `besoin: catalogue.get(...)`. La garantie reste emise pour la documentation, mais l'omission du champ `besoin` est obligatoire : l'evaluation domaine est presence-based (`RegleEvaluationGenerique`) — toute garantie rattachee au catalogue est lue comme ADEQUAT quel que soit son montant. Rattacher une garantie `"non couvert"` produit un faux ADEQUAT qui biaise le matching.
+
+Detecte (garantie avec `montant` de non-couverture ET `besoin: catalogue.get(...)` present) → **echec corrigible automatiquement** : retirer la ligne `besoin: catalogue.get(...),` de la garantie concernee via Edit.
+
+A ne PAS signaler (faux positifs a eviter) :
+- Plafond modeste (`"300€/an"`, `"100% BR"`) avec `besoin:` rattache — c'est une couverture valide faible, pas une exclusion.
+- Montant `"Frais reels"` avec `besoin:` rattache — couverture integrale, l'oppose d'une exclusion.
+- Carence temporelle encodee dans la subtilite (`"1ere annee"`, `"carence"`) — le `besoin:` reste rattache (le veto est porte par la regle d'evaluation dediee, pas par omission).
 
 ### Structure de l'Offre (chaque configuration souscriptible)
 
