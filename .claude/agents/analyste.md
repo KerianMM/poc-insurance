@@ -60,10 +60,53 @@ Une garantie = un bloc. Structure plate, sans regroupement par categorie :
 ```
 ### [Nom de la garantie]
 - Unite: [euro, % BR, % frais reels, forfait/jour, forfait/acte...]
-- Montant: [valeur telle que dans le document, declinee par niveau si applicable]
+- Montant: [valeurs scalaires uniquement, declinees par niveau si applicable]
 - Conditions: [delais, plafonds, exclusions, parcours de soins...]
 - ⚠️ [ambiguite eventuelle — uniquement si elle existe]
 ```
+
+### Separation unite / montant
+
+Le champ `Unite` porte la nature du remboursement (€/jour, % BR, forfait €, frais reels...). Le champ `Montant` porte **uniquement les valeurs**, sans repeter le symbole ni l'unite. C'est une invariante stricte : chaque information vit dans un seul champ.
+
+- Si l'unite est `€/jour` : Montant = `N1: non couvert | N2: 30 | N3: 45` (pas `30€`, pas `30€/jour`)
+- Si l'unite est `% BR` : Montant = `N1: 100 | N2: 125` (pas `100%`, pas `100% BR`)
+- Si l'unite est `forfait €` : Montant = `N2: 100 | N3: 150` (pas `100€`)
+- Si l'unite est `frais reels` : Montant = `integral (tous niveaux)` (pas `Frais reels`)
+- Valeurs non numeriques admises : `non couvert`, `integral`, `-` (quand le document affiche un tiret).
+
+### Cas des unites heterogenes entre niveaux
+
+Si un niveau utilise une unite differente des autres (ex: N1 en `% BR` et N2-N6 en `forfait €`), il est **interdit** de glisser l'unite dans le Montant pour compenser. Le bloc doit etre scinde en deux blocs distincts, un par unite, avec un suffixe qui precise le perimetre de niveaux :
+
+```
+### [Nom de la garantie] — N1
+- Unite: % BR
+- Montant: N1: 100
+- Conditions: ...
+
+### [Nom de la garantie] — N2 a N6
+- Unite: forfait €
+- Montant: N2: 100 | N3: 150 | N4: 200 | N5: 250 | N6: 300
+- Conditions: ...
+- ⚠️ L'unite change entre N1 et N2+ — les deux blocs ne sont pas directement comparables
+```
+
+Le ⚠️ est obligatoire sur le bloc dont l'unite differe de la convention dominante du poste.
+
+### Garanties non exploitables (exclues du seed)
+
+Certaines garanties n'ont pas de valeur scalaire directe : elles renvoient a un calcul combinatoire externe (ex: equipement optique mixte qui suppose un calcul Classe A + Classe B). Ces garanties ne doivent **pas** etre modelisees comme un bloc standard destine a etre propage en seed. Les marquer avec :
+
+```
+### [Nom de la garantie]
+- Unite: non exploitable
+- Montant: non exploitable
+- Conditions: [description textuelle de la regle de calcul]
+- ⚠️ Bloc non propage au seed : ne repose sur aucune valeur scalaire comparable.
+```
+
+Regle : des qu'un bloc porte `Unite: non exploitable`, il ne doit pas alimenter le modele de donnees en aval.
 
 ## Langue
 

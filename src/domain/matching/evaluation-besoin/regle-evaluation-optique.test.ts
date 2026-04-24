@@ -27,7 +27,7 @@ const G_POURCENT_BR: Garantie = {
 
 const G_FORFAIT_EURO: Garantie = {
   unite: 'forfait €',
-  montant: '200€ (30€ monture max)',
+  montant: '200',
   conditions: '',
   subtilite: '',
   besoinId: 'OPTIQUE',
@@ -88,10 +88,10 @@ describe('RegleEvaluationOptique', () => {
     ).toBe('ADEQUAT');
   });
 
-  it("contexte 'complexes' + uniquement signal '€' dans le montant (sans forfait, sans % élevé) → ADEQUAT", () => {
+  it("contexte 'complexes' + signal '€' dans l'unité (sans forfait, sans % élevé) → ADEQUAT", () => {
     const garantie = {
-      unite: 'plafond',
-      montant: '500€',
+      unite: '€/an',
+      montant: '500',
       conditions: '',
       subtilite: '',
       besoinId: 'OPTIQUE' as const,
@@ -101,10 +101,10 @@ describe('RegleEvaluationOptique', () => {
     ).toBe('ADEQUAT');
   });
 
-  it("contexte 'complexes' + uniquement signal '%% élevé' (≥ 200%) → ADEQUAT", () => {
+  it("contexte 'complexes' + unité '%% BR' avec montant scalaire ≥ 200 → ADEQUAT", () => {
     const garantie = {
-      unite: 'pourcentage',
-      montant: '300% BR',
+      unite: '% BR',
+      montant: '300',
       conditions: '',
       subtilite: '',
       besoinId: 'OPTIQUE' as const,
@@ -112,5 +112,18 @@ describe('RegleEvaluationOptique', () => {
     expect(
       new RegleEvaluationOptique().evaluer(besoin('complexes'), offreAvec(garantie)).etat,
     ).toBe('ADEQUAT');
+  });
+
+  it("contexte 'complexes' + unité '%% BR' avec montant scalaire < 200 → PARTIELLEMENT_COUVERT", () => {
+    const garantie = {
+      unite: '% BR',
+      montant: '125',
+      conditions: '',
+      subtilite: '',
+      besoinId: 'OPTIQUE' as const,
+    };
+    expect(
+      new RegleEvaluationOptique().evaluer(besoin('complexes'), offreAvec(garantie)).etat,
+    ).toBe('PARTIELLEMENT_COUVERT');
   });
 });

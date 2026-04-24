@@ -48,6 +48,35 @@ Le PDF fourni est la **seule source de verite** pour juger l'exactitude du fichi
 - La pertinence pratique est commentee quand le remboursement est insuffisant face au cout reel
 - Les "frais reels" sont qualifies (montant reglemente fixe vs montant variable)
 
+### Separation unite / montant (invariante stricte)
+
+Le champ `Unite` porte l'unite ; le champ `Montant` porte **uniquement les valeurs scalaires**. Aucun symbole d'unite (`€`, `%`, `€/jour`, `% BR`, `Frais reels`...) ne doit apparaitre dans le Montant.
+
+A corriger directement avec Edit :
+- `Montant: N1: 30€ | N2: 45€` avec `Unite: €/jour` → `Montant: N1: 30 | N2: 45`
+- `Montant: 100% BR (tous niveaux)` avec `Unite: % BR` → `Montant: 100 (tous niveaux)`
+- `Montant: Frais reels (tous niveaux)` avec `Unite: frais reels` → `Montant: integral (tous niveaux)`
+- `Montant: N1: 100% | N2: 125%` avec `Unite: % BR` → `Montant: N1: 100 | N2: 125`
+
+Valeurs non numeriques admises dans Montant : `non couvert`, `integral`, `-`.
+
+### Unites heterogenes entre niveaux
+
+Si un niveau utilise une unite differente des autres, le Montant ne doit pas melanger les unites (`N1: 100% BR | N2: 100€`). Le bloc doit etre scinde en deux blocs distincts suffixes par le perimetre de niveaux concerne (`### Nom — N1`, `### Nom — N2 a N6`), chacun avec son `Unite` propre et un ⚠️ signalant que les blocs ne sont pas directement comparables. Corriger directement avec Edit quand c'est le cas.
+
+### Garanties non exploitables (exclues du seed)
+
+Un bloc dont la valeur n'est pas scalaire (renvoi a un calcul combinatoire externe, ex: equipement optique mixte) doit etre normalise en :
+
+```
+- Unite: non exploitable
+- Montant: non exploitable
+- Conditions: [regle de calcul en texte]
+- ⚠️ Bloc non propage au seed : ne repose sur aucune valeur scalaire comparable.
+```
+
+Toute variante comme `Unite: calcul`, `Montant: -`, `Montant: se referer a...` doit etre corrigee directement avec Edit vers cette forme canonique.
+
 ### Erreurs courantes a detecter
 - Decalage de colonnes lors de la lecture du tableau PDF (montant attribue au mauvais niveau)
 - Confusion entre montants avec et sans bonus fidelite

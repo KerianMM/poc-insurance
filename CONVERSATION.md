@@ -925,3 +925,29 @@ L'utilisateur constate que tous ses tests de matching aboutissent au scenario CO
 - Correction systeme agentique : ajout section « Garanties encodant une non-couverture » dans `.claude/skills/generateur-composant/SKILL.md` et invariant « Non-couverture vs rattachement Besoin » dans `.claude/skills/reviseur-modele/SKILL.md` pour empecher la reapparition du bug.
 
 **Statut** : Fait (NOMINAL/TENSION bloques sur evaluation presence-based, roadmap documentee)
+
+### Separation unite / montant dans les analyses et seeds
+
+**Demande**
+
+- Constater que les montants des fichiers `results/*.md` embarquent parfois l'unite (`30€`, `100% BR`, `Frais reels`) alors que le champ `Unite` la porte deja, et corriger les agents.
+- Arbitrer deux points : interdire les pourcentages dans les montants, et ignorer les blocs non exploitables (type "equipement optique mixte" combinatoire) sans les propager dans les seeds.
+- Corriger les seeds en consequence puis executer les tests playwright en detaillant les echecs.
+
+**Reponse**
+
+- Mise a jour des agents `analyste.md` et `reviseur.md` :
+  - Invariant strict : `Montant` scalaire uniquement (`100`, `30`, `non couvert`, `integral`, `-`), jamais de symbole d'unite.
+  - Unites heterogenes entre niveaux : scinder en blocs suffixes par perimetre (`### Nom — N1`, `### Nom — N2 a N6`), chacun avec son `Unite` et un marqueur d'alerte.
+  - Garanties non exploitables : forme canonique `Unite: non exploitable` / `Montant: non exploitable` + mention "Bloc non propage au seed", toute variante normalisee.
+- Passage du reviseur en parallele sur les 6 fichiers `results/` (april-flexi-sante, april-renfort-senior, april-renfort-confort, apicil-equilibre, apicil-pack-confort-seniors, apicil-pack-confort-jeunes-familles) pour appliquer la regle (scissions sur optique Classe B notamment).
+- Correction manuelle du bloc "Equipement optique mixte" dans april-flexi-sante en forme canonique non exploitable.
+- Propagation dans les seeds TypeScript :
+  - Suppression du bloc `garantieOptiqueMixte` dans `seed-april-flexi-sante.ts` (definition + reference partagee).
+  - Scalarisation des `montant` dans les deux seeds via perl (`'100% BR'` → `'100'`, `'30€/jour'` → `'30'`, `'Frais reels'`/`'Zero reste a charge'` → `'integral'`, `'200€ (30€ monture max)'` → `'200'`, etc.), plafonds/perimetres non dupliques.
+  - Adaptation de `regle-evaluation-optique.ts:30-38` pour detecter forfait/BR via `unite` plutot que via parsing de `montant`, avec mise a jour des tests unitaires.
+- Verifications : `tsc --noEmit` OK, vitest 492/492 verts.
+- Tests playwright : 3 passes (MINIMAL, CONVERGENT, ATYPIQUE), 1 skipped (TENSION via `test.fixme`), 1 echec sur NOMINAL (`e2e/narratif-par-scenario.spec.ts:88`) : attendu "Profil distinctif", obtenu "Profil convergent". Cause : les deux offres top partagent la meme signature d'evaluation (scoreBesoin, nbSurCouvert, nbPartiellement identiques), pas une regression des modifs courantes (unit tests optique verts).
+- Rappels utilisateur : pas de `git stash` defensif pour comparer HEAD (privilegier git log/show/worktree), et reponse synthetique attendue sur les echecs playwright.
+
+**Statut** : Fait

@@ -27,7 +27,7 @@ Offre: Flexi Santé - Renfort Confort (optionnel)
 
 ### Forfait supplémentaire chambre particulière
 - Unité: EUR/jour
-- Montant: N1: +10 EUR | N2: +20 EUR
+- Montant: N1: 10 | N2: 20
 - Conditions: supplément qui s'ajoute au forfait chambre particulière du module Hospitalisation / Soins Courants. Le montant total de prise en charge chambre particulière est donc le forfait du module de base + le forfait du renfort. Exemple : avec un module HSC au niveau 3 (45 EUR/jour) + Renfort Confort N1 (+10 EUR/jour), la prise en charge totale est de 55 EUR/jour.
 - Le coût réel d'une chambre particulière varie de 50 EUR à 200 EUR/jour selon les établissements.
 - Le document ne précise pas si le supplément s'applique aussi aux séjours en soins médicaux et de réadaptation (SMR) ou uniquement à l'hospitalisation en médecine/chirurgie/maternité.
@@ -35,14 +35,14 @@ Offre: Flexi Santé - Renfort Confort (optionnel)
 
 ### Médicaments ou vaccins prescrits non remboursés par la Sécurité sociale
 - Unité: EUR/an
-- Montant: N1: 30 EUR | N2: 70 EUR
+- Montant: N1: 30 | N2: 70
 - Conditions: par année d'adhésion. Les médicaments et vaccins doivent être prescrits (ordonnance requise). L'automédication n'est pas couverte.
 - Les montants sont des plafonds annuels modestes. À titre indicatif, un vaccin non remboursé (grippe hors population cible, vaccin voyage) coûte entre 20 EUR et 100 EUR par injection. Le plafond N1 (30 EUR) peut être épuisé par un seul vaccin.
 - Le document ne précise pas le type de prescription accepté (médecin généraliste, spécialiste, sage-femme, pharmacien).
 
 ### Médecines naturelles
 - Unité: EUR/an (plafonné à 40 EUR par séance)
-- Montant: N1: 80 EUR | N2: 180 EUR
+- Montant: N1: 80 | N2: 180
 - Conditions: par année d'adhésion. Maximum 40 EUR par séance.
 - Praticiens couverts (liste exhaustive du document) : ostéopathe, homéopathe, acupuncteur, naturopathe, étiopathe, diététicien, chiropracteur, micro-kinésithérapeute, podologue, réflexologue, pédicure, sophrologue, luminothérapeute, hypnothérapeute. ⚠️ Le PDF source mentionne "hypnotérapeute" (sans "h" après "t", probable coquille) ; la forme standard "hypnothérapeute" a été retenue.
 - Nombre de séances implicite : avec le plafond par séance de 40 EUR, N1 permet 2 séances complètes (2 x 40 EUR = 80 EUR), N2 permet 4 séances complètes et une 5e partiellement remboursée (4 x 40 EUR = 160 EUR, reste 20 EUR pour la 5e).
@@ -52,7 +52,7 @@ Offre: Flexi Santé - Renfort Confort (optionnel)
 
 ### Forfait chirurgie réfractive, traitement au laser
 - Unité: EUR/an
-- Montant: N1: 125 EUR | N2: 250 EUR
+- Montant: N1: 125 | N2: 250
 - Conditions: par année d'adhésion.
 - Le coût réel d'une chirurgie réfractive (LASIK, PKR) est de 1 000 EUR à 3 000 EUR par œil. Ces forfaits représentent une contribution partielle : N1 couvre environ 2% à 6% du coût d'une opération pour les deux yeux, N2 environ 4% à 13%.
 - Le document ne précise pas si le forfait est par œil ou pour les deux yeux.
@@ -60,7 +60,7 @@ Offre: Flexi Santé - Renfort Confort (optionnel)
 
 ### Forfait Lentilles remboursées ou non remboursées par la Sécurité sociale
 - Unité: EUR/an
-- Montant: N1: 75 EUR | N2: 150 EUR
+- Montant: N1: 75 | N2: 150
 - Conditions: par année d'adhésion. Couvre aussi bien les lentilles remboursées que les lentilles non remboursées par la Sécurité sociale.
 - Cette garantie est complémentaire de la garantie "Lentilles remboursées par la SS" du module de base (100% BR). Pour les lentilles remboursées par la SS, le renfort s'ajoute au remboursement de base. Pour les lentilles non remboursées par la SS, le renfort est la seule source de prise en charge.
 - Le coût annuel de lentilles jetables journalières est de 400 EUR à 800 EUR. Le forfait N1 (75 EUR) couvre environ 10% à 19% de ce budget, N2 (150 EUR) environ 19% à 38%.

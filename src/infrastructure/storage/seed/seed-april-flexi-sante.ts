@@ -69,7 +69,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
 
   const garantieFraisSejourHospi = store.garanties.create({
     unite: 'frais réels',
-    montant: 'Frais réels',
+    montant: 'intégral',
     conditions:
       "Secteur conventionné. Couvre les frais d'hébergement et de traitement pendant le séjour en médecine, chirurgie, HAD et maternité.",
     subtilite:
@@ -78,47 +78,47 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieForfaitJournalierHospi = store.garanties.create({
     unite: 'frais réels',
-    montant: 'Frais réels',
+    montant: 'intégral',
     conditions: "Pris en charge pendant toute la durée du séjour hospitalier.",
     subtilite:
       "Le forfait journalier hospitalier est un montant réglementé (20€/jour en hôpital, 15€/jour en psychiatrie). « Frais réels » signifie ici prise en charge intégrale de ce montant fixe, pas un remboursement variable.",
   });
   const garantieFraisSejourSmr = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions: "Soins médicaux et réadaptation, psychiatrie. Secteur conventionné.",
     subtilite: '',
   });
   const garantieForfaitJournalierSmr = store.garanties.create({
     unite: 'frais réels',
-    montant: 'Frais réels',
+    montant: 'intégral',
     conditions: "Forfait journalier en séjour SMR ou psychiatrie.",
     subtilite:
       "Même logique que le forfait journalier hospitalier standard : montant réglementé pris en charge intégralement.",
   });
   const garantieHonorairesSmr = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Honoraires et frais médicaux en SMR et psychiatrie. Secteur conventionné.",
     subtilite: '',
   });
   const garantieForfaitPatientUrgences = store.garanties.create({
     unite: 'frais réels',
-    montant: 'Frais réels',
+    montant: 'intégral',
     conditions: "Forfait Patient Urgences et actes lourds.",
     subtilite:
       "Le forfait patient urgences est un montant réglementé (19,61€ en 2024). « Frais réels » signifie prise en charge intégrale de ce montant fixe.",
   });
   const garantieTransport = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions: "Transport sanitaire pris en charge par la Sécurité sociale.",
     subtilite: '',
   });
   const garantieMedicamentsSs = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Médicaments remboursés par la Sécurité sociale. Couvre le ticket modérateur.",
     subtilite:
@@ -126,7 +126,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantiePsychologuesSs = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Séances avec un psychologue conventionné remboursées par la Sécurité sociale.",
     subtilite:
@@ -134,7 +134,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieCureThermaleSs = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Cure thermale : uniquement les soins pris en charge par la Sécurité sociale.",
     subtilite:
@@ -143,7 +143,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieDepensesEtrangerSs = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Dépenses médicales engagées à l'étranger remboursées par la Sécurité sociale française.",
     subtilite:
@@ -170,7 +170,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
 
   const garantieSoinsProtheses100Sante = store.garanties.create({
     unite: 'frais réels',
-    montant: 'Frais réels',
+    montant: 'intégral',
     conditions:
       "Soins et prothèses du dispositif 100% Santé, tarifs plafonnés par la réglementation.",
     subtilite:
@@ -178,7 +178,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOrthodontieSs = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Orthodontie remboursée par la Sécurité sociale. L'orthodontie SS est réservée aux enfants de moins de 16 ans (sauf cas exceptionnels).",
     subtilite:
@@ -187,25 +187,15 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptique100SanteClasseA = store.garanties.create({
     unite: 'frais réels',
-    montant: 'Frais réels',
+    montant: 'intégral',
     conditions:
       "Équipement optique 100% Santé Classe A : 1 monture + 2 verres, avec prestation d'appairage et d'adaptation de la correction visuelle.",
     subtilite:
       "« Frais réels » signifie ici zéro reste à charge conformément au dispositif 100% Santé réglementaire.",
   });
-  const garantieOptiqueMixte = store.garanties.create({
-    unite: 'calcul',
-    montant:
-      "Se référer aux montants des équipements de Classe B, sous déduction des remboursements de Classe A pris en charge à hauteur des frais réels (y compris Régime Obligatoire).",
-    conditions:
-      "Équipement optique mixte : combinaison d'un verre Classe A et d'un verre Classe B, ou d'une monture de l'une et de verres de l'autre.",
-    subtilite:
-      "Le remboursement d'un équipement mixte nécessite un calcul spécifique. Demandez un devis détaillé avant tout engagement.",
-    besoin: catalogue.get('OPTIQUE'),
-  });
   const garantieLentillesSs = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions: "Lentilles de contact remboursées par la Sécurité sociale.",
     subtilite:
       "Les lentilles non remboursées par la Sécurité sociale (majorité des cas adultes) ne sont pas prises en charge par cette garantie.",
@@ -213,14 +203,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieAuditifs100SanteClasseI = store.garanties.create({
     unite: 'frais réels',
-    montant: 'Frais réels',
+    montant: 'intégral',
     conditions: "Équipements auditifs du dispositif 100% Santé Classe I.",
     subtilite:
       "« Frais réels » signifie ici zéro reste à charge conformément au dispositif 100% Santé réglementaire.",
   });
   const garantieAuditifsClasseIi = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Équipements auditifs Offre libre Classe II, par oreille. 100% BR est le minimum réglementaire pour un contrat responsable.",
     subtilite:
@@ -229,7 +219,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieAccessoiresAuditifs = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions: "Accessoires et consommables auditifs.",
     subtilite: '',
   });
@@ -238,7 +228,6 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     garantieSoinsProtheses100Sante,
     garantieOrthodontieSs,
     garantieOptique100SanteClasseA,
-    garantieOptiqueMixte,
     garantieLentillesSs,
     garantieAuditifs100SanteClasseI,
     garantieAuditifsClasseIi,
@@ -252,7 +241,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // N1 et N2 HSC : matériel médical au même montant (100% BR) avec conditions identiques
   const garantieMaterielMedical100BR = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
     subtilite:
@@ -262,7 +251,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // N5 et N6 HSC : honoraires hospitalisation non DPTAM au plafond contractuel (200% BR, pas de bonus)
   const garantieHonorairesHospiNonDptam200BR = store.garanties.create({
     unite: '% BR',
-    montant: '200% BR',
+    montant: '200',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements. Pas de bonus fidélité sur ce poste.",
     subtilite:
@@ -273,7 +262,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // N2 à N6 ODA : prestations d'adaptation à 50% des frais réels
   const garantieAdaptationOptique50FraisReels = store.garanties.create({
     unite: '% frais réels',
-    montant: '50% frais réels',
+    montant: '50',
     conditions:
       "Prestations d'adaptation de la correction visuelle pour 1 équipement complet Classe B.",
     subtilite:
@@ -289,7 +278,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module HSC - Niveau 1 ---------------------------------------------------
   const garantieHonorairesHospiDptam100BR = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM (Dispositif de Pratique Tarifaire Maîtrisée), qui s'engagent à limiter leurs dépassements d'honoraires.",
     subtilite:
@@ -298,7 +287,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesHospiNonDptam100BR = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements.",
     subtilite:
@@ -307,7 +296,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsDptam100BRSansBonus = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM.",
     subtilite:
@@ -316,7 +305,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsNonDptam100BRSansBonus = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM.",
     subtilite:
@@ -325,7 +314,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieParamedicauxLabo100BRSansBonus = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile).",
     subtilite: '',
@@ -349,7 +338,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module HSC - Niveau 2 ---------------------------------------------------
   const garantieHonorairesHospiDptam125BR = store.garanties.create({
     unite: '% BR',
-    montant: '125% BR',
+    montant: '125',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 150% BR.",
     subtilite:
@@ -358,7 +347,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesHospiNonDptam105BR = store.garanties.create({
     unite: '% BR',
-    montant: '105% BR',
+    montant: '105',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements. Pas de bonus fidélité sur ce poste.",
     subtilite:
@@ -367,7 +356,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereHospi30 = store.garanties.create({
     unite: '€/jour',
-    montant: '30€/jour',
+    montant: '30',
     conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
     subtilite:
       "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement. Un reste à charge reste probable.",
@@ -375,7 +364,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieFraisAccompagnant10 = store.garanties.create({
     unite: '€/jour',
-    montant: '10€/jour',
+    montant: '10',
     conditions:
       "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
     subtilite: '',
@@ -383,7 +372,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereSmr30 = store.garanties.create({
     unite: '€/jour',
-    montant: '30€/jour',
+    montant: '30',
     conditions:
       "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
     subtilite:
@@ -392,7 +381,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsDptam100BRAvecBonus = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 125% BR. Bonus fidélité après 2 ans : 150% BR.",
     subtilite:
@@ -401,7 +390,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsNonDptam100BRAvecBonus = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Bonus fidélité après 1 an d'adhésion : 105% BR.",
     subtilite:
@@ -410,7 +399,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieParamedicauxLabo100BRAvecBonus = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 125% BR.",
     subtilite:
@@ -438,7 +427,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module HSC - Niveau 3 ---------------------------------------------------
   const garantieHonorairesHospiDptam150BR = store.garanties.create({
     unite: '% BR',
-    montant: '150% BR',
+    montant: '150',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 175% BR.",
     subtilite:
@@ -447,7 +436,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesHospiNonDptam125BR = store.garanties.create({
     unite: '% BR',
-    montant: '125% BR',
+    montant: '125',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements. Pas de bonus fidélité sur ce poste.",
     subtilite:
@@ -456,7 +445,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereHospi45 = store.garanties.create({
     unite: '€/jour',
-    montant: '45€/jour',
+    montant: '45',
     conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
     subtilite:
       "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement. Un reste à charge reste probable.",
@@ -464,7 +453,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieFraisAccompagnant15 = store.garanties.create({
     unite: '€/jour',
-    montant: '15€/jour',
+    montant: '15',
     conditions:
       "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
     subtilite: '',
@@ -472,7 +461,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereSmr45 = store.garanties.create({
     unite: '€/jour',
-    montant: '45€/jour',
+    montant: '45',
     conditions:
       "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
     subtilite:
@@ -481,7 +470,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsDptam125BR = store.garanties.create({
     unite: '% BR',
-    montant: '125% BR',
+    montant: '125',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 150% BR. Bonus fidélité après 2 ans : 175% BR.",
     subtilite:
@@ -490,7 +479,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsNonDptam105BR = store.garanties.create({
     unite: '% BR',
-    montant: '105% BR',
+    montant: '105',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Bonus fidélité après 1 an d'adhésion : 125% BR.",
     subtilite:
@@ -499,7 +488,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieParamedicauxLabo125BR = store.garanties.create({
     unite: '% BR',
-    montant: '125% BR',
+    montant: '125',
     conditions:
       "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 150% BR.",
     subtilite:
@@ -507,7 +496,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieMaterielMedical125BR = store.garanties.create({
     unite: '% BR',
-    montant: '125% BR',
+    montant: '125',
     conditions:
       "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
     subtilite:
@@ -536,7 +525,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module HSC - Niveau 4 ---------------------------------------------------
   const garantieHonorairesHospiDptam200BR = store.garanties.create({
     unite: '% BR',
-    montant: '200% BR',
+    montant: '200',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 225% BR.",
     subtilite:
@@ -545,7 +534,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesHospiNonDptam150BR = store.garanties.create({
     unite: '% BR',
-    montant: '150% BR',
+    montant: '150',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements. Pas de bonus fidélité sur ce poste.",
     subtilite:
@@ -554,7 +543,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereHospi60 = store.garanties.create({
     unite: '€/jour',
-    montant: '60€/jour',
+    montant: '60',
     conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
     subtilite:
       "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement ; un reste à charge peut subsister pour les établissements haut de gamme.",
@@ -562,7 +551,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieFraisAccompagnant20 = store.garanties.create({
     unite: '€/jour',
-    montant: '20€/jour',
+    montant: '20',
     conditions:
       "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
     subtilite: '',
@@ -570,7 +559,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereSmr60 = store.garanties.create({
     unite: '€/jour',
-    montant: '60€/jour',
+    montant: '60',
     conditions:
       "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
     subtilite:
@@ -579,7 +568,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsDptam150BR = store.garanties.create({
     unite: '% BR',
-    montant: '150% BR',
+    montant: '150',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 175% BR. Bonus fidélité après 2 ans : 200% BR.",
     subtilite:
@@ -588,7 +577,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsNonDptam125BR = store.garanties.create({
     unite: '% BR',
-    montant: '125% BR',
+    montant: '125',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Bonus fidélité après 1 an d'adhésion : 150% BR.",
     subtilite:
@@ -597,7 +586,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieParamedicauxLabo150BR = store.garanties.create({
     unite: '% BR',
-    montant: '150% BR',
+    montant: '150',
     conditions:
       "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 175% BR.",
     subtilite:
@@ -605,7 +594,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieMaterielMedical150BR = store.garanties.create({
     unite: '% BR',
-    montant: '150% BR',
+    montant: '150',
     conditions:
       "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
     subtilite:
@@ -634,7 +623,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module HSC - Niveau 5 ---------------------------------------------------
   const garantieHonorairesHospiDptam250BR = store.garanties.create({
     unite: '% BR',
-    montant: '250% BR',
+    montant: '250',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 275% BR.",
     subtilite:
@@ -643,7 +632,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereHospi70 = store.garanties.create({
     unite: '€/jour',
-    montant: '70€/jour',
+    montant: '70',
     conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
     subtilite:
       "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement ; un reste à charge peut subsister pour les établissements haut de gamme.",
@@ -651,7 +640,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieFraisAccompagnant25 = store.garanties.create({
     unite: '€/jour',
-    montant: '25€/jour',
+    montant: '25',
     conditions:
       "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
     subtilite: '',
@@ -659,7 +648,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereSmr70 = store.garanties.create({
     unite: '€/jour',
-    montant: '70€/jour',
+    montant: '70',
     conditions:
       "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
     subtilite:
@@ -668,7 +657,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsDptam200BR = store.garanties.create({
     unite: '% BR',
-    montant: '200% BR',
+    montant: '200',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 225% BR. Bonus fidélité après 2 ans : 250% BR.",
     subtilite:
@@ -677,7 +666,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsNonDptam150BR = store.garanties.create({
     unite: '% BR',
-    montant: '150% BR',
+    montant: '150',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Bonus fidélité après 1 an d'adhésion : 200% BR.",
     subtilite:
@@ -686,7 +675,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieParamedicauxLabo200BR = store.garanties.create({
     unite: '% BR',
-    montant: '200% BR',
+    montant: '200',
     conditions:
       "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 225% BR.",
     subtilite:
@@ -694,7 +683,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieMaterielMedical200BR = store.garanties.create({
     unite: '% BR',
-    montant: '200% BR',
+    montant: '200',
     conditions:
       "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
     subtilite:
@@ -723,7 +712,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module HSC - Niveau 6 ---------------------------------------------------
   const garantieHonorairesHospiDptam300BR = store.garanties.create({
     unite: '% BR',
-    montant: '300% BR',
+    montant: '300',
     conditions:
       "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 325% BR.",
     subtilite:
@@ -732,7 +721,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereHospi80 = store.garanties.create({
     unite: '€/jour',
-    montant: '80€/jour',
+    montant: '80',
     conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
     subtilite:
       "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement ; un reste à charge peut subsister pour les établissements haut de gamme.",
@@ -740,7 +729,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieFraisAccompagnant30 = store.garanties.create({
     unite: '€/jour',
-    montant: '30€/jour',
+    montant: '30',
     conditions:
       "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
     subtilite: '',
@@ -748,7 +737,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChambreParticuliereSmr80 = store.garanties.create({
     unite: '€/jour',
-    montant: '80€/jour',
+    montant: '80',
     conditions:
       "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
     subtilite:
@@ -757,7 +746,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsDptam250BR = store.garanties.create({
     unite: '% BR',
-    montant: '250% BR',
+    montant: '250',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 275% BR. Bonus fidélité après 2 ans : 300% BR.",
     subtilite:
@@ -766,7 +755,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieHonorairesSoinsCourantsNonDptam200BRSansBonus = store.garanties.create({
     unite: '% BR',
-    montant: '200% BR',
+    montant: '200',
     conditions:
       "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Pas de bonus fidélité sur ce poste (montant déjà au plafond contractuel non DPTAM).",
     subtilite:
@@ -775,7 +764,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieParamedicauxLabo250BR = store.garanties.create({
     unite: '% BR',
-    montant: '250% BR',
+    montant: '250',
     conditions:
       "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 275% BR.",
     subtilite:
@@ -783,7 +772,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieMaterielMedical250BR = store.garanties.create({
     unite: '% BR',
-    montant: '250% BR',
+    montant: '250',
     conditions:
       "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
     subtilite:
@@ -812,14 +801,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module ODA - Niveau 1 ---------------------------------------------------
   const garantieSoinsDentairesSs100BR = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
     subtilite: '',
   });
   const garantieProthesesOffreLibre100BR = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Pas de bonus fidélité à ce niveau. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
     subtilite:
@@ -828,7 +817,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBSimples100BR = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue).",
     subtilite:
@@ -837,7 +826,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBComplexes100BR = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue).",
     subtilite:
@@ -846,7 +835,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieAdaptationOptique100BR = store.garanties.create({
     unite: '% BR',
-    montant: '100% BR',
+    montant: '100',
     conditions:
       "Prestations d'adaptation de la correction visuelle pour 1 équipement complet Classe B.",
     subtilite: '',
@@ -870,14 +859,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module ODA - Niveau 2 ---------------------------------------------------
   const garantieSoinsDentairesSs125BR = store.garanties.create({
     unite: '% BR',
-    montant: '125% BR',
+    montant: '125',
     conditions:
       "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
     subtilite: '',
   });
   const garantieProthesesOffreLibre125BR = store.garanties.create({
     unite: '% BR',
-    montant: '125% BR',
+    montant: '125',
     conditions:
       "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 175% BR. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
     subtilite:
@@ -886,7 +875,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBSimples100 = store.garanties.create({
     unite: 'forfait €',
-    montant: '100€',
+    montant: '100',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 175€.",
     subtilite:
@@ -895,7 +884,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBComplexes200SansBonus = store.garanties.create({
     unite: 'forfait €',
-    montant: '200€',
+    montant: '200',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Pas de bonus fidélité à ce niveau.",
     subtilite:
@@ -920,14 +909,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module ODA - Niveau 3 ---------------------------------------------------
   const garantieSoinsDentairesSs150BR = store.garanties.create({
     unite: '% BR',
-    montant: '150% BR',
+    montant: '150',
     conditions:
       "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
     subtilite: '',
   });
   const garantieProthesesOffreLibre150BR = store.garanties.create({
     unite: '% BR',
-    montant: '150% BR',
+    montant: '150',
     conditions:
       "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 200% BR. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
     subtilite:
@@ -936,7 +925,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBSimples150 = store.garanties.create({
     unite: 'forfait €',
-    montant: '150€',
+    montant: '150',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 225€.",
     subtilite:
@@ -945,7 +934,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBComplexes200AvecBonus = store.garanties.create({
     unite: 'forfait €',
-    montant: '200€',
+    montant: '200',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 300€.",
     subtilite:
@@ -970,14 +959,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module ODA - Niveau 4 ---------------------------------------------------
   const garantieSoinsDentairesSs200BR = store.garanties.create({
     unite: '% BR',
-    montant: '200% BR',
+    montant: '200',
     conditions:
       "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
     subtilite: '',
   });
   const garantieProthesesOffreLibre200BR = store.garanties.create({
     unite: '% BR',
-    montant: '200% BR',
+    montant: '200',
     conditions:
       "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 250% BR. Plafond annuel de remboursement : 1 500€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
     subtilite:
@@ -986,7 +975,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBSimples200 = store.garanties.create({
     unite: 'forfait €',
-    montant: '200€',
+    montant: '200',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 275€.",
     subtilite:
@@ -995,7 +984,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBComplexes250 = store.garanties.create({
     unite: 'forfait €',
-    montant: '250€',
+    montant: '250',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 350€.",
     subtilite:
@@ -1020,14 +1009,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module ODA - Niveau 5 ---------------------------------------------------
   const garantieSoinsDentairesSs250BR = store.garanties.create({
     unite: '% BR',
-    montant: '250% BR',
+    montant: '250',
     conditions:
       "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
     subtilite: '',
   });
   const garantieProthesesOffreLibre250BR = store.garanties.create({
     unite: '% BR',
-    montant: '250% BR',
+    montant: '250',
     conditions:
       "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 300% BR. Plafond annuel de remboursement : 1 800€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
     subtilite:
@@ -1036,7 +1025,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBSimples250 = store.garanties.create({
     unite: 'forfait €',
-    montant: '250€',
+    montant: '250',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 325€.",
     subtilite:
@@ -1045,7 +1034,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBComplexes300 = store.garanties.create({
     unite: 'forfait €',
-    montant: '300€',
+    montant: '300',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 400€.",
     subtilite:
@@ -1070,14 +1059,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Module ODA - Niveau 6 ---------------------------------------------------
   const garantieSoinsDentairesSs300BR = store.garanties.create({
     unite: '% BR',
-    montant: '300% BR',
+    montant: '300',
     conditions:
       "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
     subtilite: '',
   });
   const garantieProthesesOffreLibre300BR = store.garanties.create({
     unite: '% BR',
-    montant: '300% BR',
+    montant: '300',
     conditions:
       "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 350% BR. Plafond annuel de remboursement : 2 000€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
     subtilite:
@@ -1086,7 +1075,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBSimples300 = store.garanties.create({
     unite: 'forfait €',
-    montant: '300€',
+    montant: '300',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 375€.",
     subtilite:
@@ -1095,7 +1084,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieOptiqueClasseBComplexes350 = store.garanties.create({
     unite: 'forfait €',
-    montant: '350€',
+    montant: '350',
     conditions:
       "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 450€.",
     subtilite:
@@ -1120,7 +1109,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Renfort Confort - Niveau 1 ----------------------------------------------
   const garantieSuppChambreParticuliere10 = store.garanties.create({
     unite: '€/jour',
-    montant: '+10€/jour',
+    montant: '10',
     conditions:
       "Supplément qui s'ajoute au forfait chambre particulière du module Hospitalisation / Soins Courants du contrat principal. Le montant total de prise en charge est donc le forfait du module de base + ce supplément.",
     subtilite:
@@ -1129,7 +1118,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieMedicamentsHorsSs30 = store.garanties.create({
     unite: '€/an',
-    montant: '30€/an',
+    montant: '30',
     conditions:
       "Par année d'adhésion. Médicaments et vaccins prescrits non remboursés par la Sécurité sociale. Une ordonnance est requise ; l'automédication n'est pas couverte.",
     subtilite:
@@ -1137,7 +1126,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieMedecinesNaturelles80 = store.garanties.create({
     unite: '€/an',
-    montant: '80€/an (plafond 40€ par séance)',
+    montant: '80',
     conditions:
       "Par année d'adhésion. Maximum 40€ remboursés par séance. Praticiens couverts : ostéopathe, homéopathe, acupuncteur, naturopathe, étiopathe, diététicien, chiropracteur, micro-kinésithérapeute, podologue, réflexologue, pédicure, sophrologue, luminothérapeute, hypnothérapeute.",
     subtilite:
@@ -1146,7 +1135,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChirurgieRefractive125 = store.garanties.create({
     unite: '€/an',
-    montant: '125€/an',
+    montant: '125',
     conditions:
       "Par année d'adhésion. Chirurgie réfractive et traitement au laser.",
     subtilite:
@@ -1155,7 +1144,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieLentillesForfait75 = store.garanties.create({
     unite: '€/an',
-    montant: '75€/an',
+    montant: '75',
     conditions:
       "Par année d'adhésion. Couvre aussi bien les lentilles remboursées que les lentilles non remboursées par la Sécurité sociale. Complémentaire de la garantie « Lentilles remboursées par la SS » du module de base.",
     subtilite:
@@ -1179,7 +1168,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Renfort Confort - Niveau 2 ----------------------------------------------
   const garantieSuppChambreParticuliere20 = store.garanties.create({
     unite: '€/jour',
-    montant: '+20€/jour',
+    montant: '20',
     conditions:
       "Supplément qui s'ajoute au forfait chambre particulière du module Hospitalisation / Soins Courants du contrat principal. Le montant total de prise en charge est donc le forfait du module de base + ce supplément.",
     subtilite:
@@ -1188,7 +1177,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieMedicamentsHorsSs70 = store.garanties.create({
     unite: '€/an',
-    montant: '70€/an',
+    montant: '70',
     conditions:
       "Par année d'adhésion. Médicaments et vaccins prescrits non remboursés par la Sécurité sociale. Une ordonnance est requise ; l'automédication n'est pas couverte.",
     subtilite:
@@ -1196,7 +1185,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieMedecinesNaturelles180 = store.garanties.create({
     unite: '€/an',
-    montant: '180€/an (plafond 40€ par séance)',
+    montant: '180',
     conditions:
       "Par année d'adhésion. Maximum 40€ remboursés par séance. Praticiens couverts : ostéopathe, homéopathe, acupuncteur, naturopathe, étiopathe, diététicien, chiropracteur, micro-kinésithérapeute, podologue, réflexologue, pédicure, sophrologue, luminothérapeute, hypnothérapeute.",
     subtilite:
@@ -1205,7 +1194,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieChirurgieRefractive250 = store.garanties.create({
     unite: '€/an',
-    montant: '250€/an',
+    montant: '250',
     conditions:
       "Par année d'adhésion. Chirurgie réfractive et traitement au laser.",
     subtilite:
@@ -1214,7 +1203,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieLentillesForfait150 = store.garanties.create({
     unite: '€/an',
-    montant: '150€/an',
+    montant: '150',
     conditions:
       "Par année d'adhésion. Couvre aussi bien les lentilles remboursées que les lentilles non remboursées par la Sécurité sociale. Complémentaire de la garantie « Lentilles remboursées par la SS » du module de base.",
     subtilite:
@@ -1245,7 +1234,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Renfort Senior - Niveau 1 -----------------------------------------------
   const garantieCureThermaleFraisAnnexes125 = store.garanties.create({
     unite: '€/an',
-    montant: '125€/an',
+    montant: '125',
     conditions:
       "Par année d'adhésion. Forfait frais annexes d'une cure thermale remboursée par la Sécurité sociale (ce qui implique une prescription médicale et un accord préalable de la caisse). Concerne les frais annexes (hébergement, transport, repas), pas les soins thermaux eux-mêmes.",
     subtilite:
@@ -1254,7 +1243,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieDentairesHorsSsProtheses150 = store.garanties.create({
     unite: '€/an',
-    montant: '150€/an',
+    montant: '150',
     conditions:
       "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (150€/an global sur ces trois postes).",
     subtilite:
@@ -1263,7 +1252,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieDentairesHorsSsImplants150 = store.garanties.create({
     unite: '€/an',
-    montant: '150€/an',
+    montant: '150',
     conditions:
       "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (150€/an global sur ces trois postes).",
     subtilite:
@@ -1272,7 +1261,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieDentairesHorsSsParodonto150 = store.garanties.create({
     unite: '€/an',
-    montant: '150€/an',
+    montant: '150',
     conditions:
       "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (150€/an global sur ces trois postes).",
     subtilite:
@@ -1281,7 +1270,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieAuditifsClasseIiComplement225 = store.garanties.create({
     unite: '€/oreille',
-    montant: '225€/oreille',
+    montant: '225',
     conditions:
       "Par oreille appareillée. Forfait qui vient en complément du remboursement prévu par le module de base pour les équipements Classe II (100% BR).",
     subtilite:
@@ -1305,7 +1294,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   // --- Renfort Senior - Niveau 2 -----------------------------------------------
   const garantieCureThermaleFraisAnnexes250 = store.garanties.create({
     unite: '€/an',
-    montant: '250€/an',
+    montant: '250',
     conditions:
       "Par année d'adhésion. Forfait frais annexes d'une cure thermale remboursée par la Sécurité sociale (prescription médicale et accord préalable de la caisse requis). Concerne les frais annexes (hébergement, transport, repas), pas les soins thermaux eux-mêmes.",
     subtilite:
@@ -1314,7 +1303,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieDentairesHorsSsProtheses300 = store.garanties.create({
     unite: '€/an',
-    montant: '300€/an',
+    montant: '300',
     conditions:
       "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (300€/an global sur ces trois postes).",
     subtilite:
@@ -1323,7 +1312,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieDentairesHorsSsImplants300 = store.garanties.create({
     unite: '€/an',
-    montant: '300€/an',
+    montant: '300',
     conditions:
       "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (300€/an global sur ces trois postes).",
     subtilite:
@@ -1332,7 +1321,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieDentairesHorsSsParodonto300 = store.garanties.create({
     unite: '€/an',
-    montant: '300€/an',
+    montant: '300',
     conditions:
       "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (300€/an global sur ces trois postes).",
     subtilite:
@@ -1341,7 +1330,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
   const garantieAuditifsClasseIiComplement450 = store.garanties.create({
     unite: '€/oreille',
-    montant: '450€/oreille',
+    montant: '450',
     conditions:
       "Par oreille appareillée. Forfait qui vient en complément du remboursement prévu par le module de base pour les équipements Classe II (100% BR).",
     subtilite:

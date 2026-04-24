@@ -47,27 +47,27 @@ Le Pack Confort Seniors est un **pack optionnel** qui vient en complément de l'
 
 ### Professionnels de santé non pris en charge par la SS
 
-- Unité : forfait en euros par séance
-- Montant : PC1 : 30 € / séance (5 séances max) | PC2 : 40 € / séance (5 séances max) | PC3 : 50 € / séance (5 séances max)
+- Unité : forfait en euros par séance, dans la limite de 5 séances par an
+- Montant : PC1 : 30 | PC2 : 40 | PC3 : 50
 - Conditions : montant maximum de prestation par an et par bénéficiaire, s'entend par année civile (note 1 Seniors). Professionnels couverts : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe et sophrologue.
 - ⚠️ Les notes de bas de page du Pack Confort Seniors ne mentionnent pas explicitement que le plafond de 5 séances est commun à tous les praticiens. Cette règle figure dans la note (2) du Pack Confort Jeunes et Familles (même page du PDF). Par analogie de structure, il est très vraisemblable que les 5 séances soient partagées entre tous les praticiens listés, mais cela n'est pas confirmé textuellement dans les notes Seniors.
 
 ### Vaccins prescrits et non pris en charge par la SS
 
 - Unité : forfait en euros par an
-- Montant : PC1 : 40 € / an | PC2 : 60 € / an | PC3 : 80 € / an
+- Montant : PC1 : 40 | PC2 : 60 | PC3 : 80
 - Conditions : montant maximum de prestation par an et par bénéficiaire, s'entend par année civile (note 1). Les vaccins doivent être prescrits. Ils ne doivent pas être pris en charge par la Sécurité sociale.
 
 ### Cure thermale — Honoraires et frais pris en charge par la SS
 
 - Unité : % BR-SS (pourcentage de la base de remboursement, Sécurité sociale déduite)
-- Montant : PC1 : 100 % BR-SS | PC2 : 125 % BR-SS | PC3 : 150 % BR-SS
+- Montant : PC1 : 100 | PC2 : 125 | PC3 : 150
 - Conditions : ne concerne que les honoraires et frais pris en charge par la Sécurité sociale (note 2).
 - ⚠️ La garantie est explicitement restreinte aux honoraires et frais déjà pris en charge par la SS (note 2). Les frais non couverts par la SS (hébergement, transport, soins hors nomenclature) ne relèvent pas de cette garantie. Le document ne mentionne pas de plafond annuel en nombre de cures.
 
 ### Complément équipements post cancer
 
 - Unité : forfait en euros par an
-- Montant : PC1 : 250 € / an | PC2 : 500 € / an | PC3 : 1 000 € / an
+- Montant : PC1 : 250 | PC2 : 500 | PC3 : 1000
 - Conditions : montant maximum de prestation par an et par bénéficiaire, s'entend par année civile (note 1). Concerne les prestations post rayons/chimio pour améliorer le bien-être de l'assuré. Remboursement sur facture nominative (note 3). Périmètre défini par la note (3) : complément sur prothèse capillaire ou prothèse mammaire, lingerie post-mastectomie.
 - ⚠️ Le libellé général (« prestations pour améliorer le bien-être de l'assuré ») est plus large que le périmètre défini en note (3) qui se limite aux prothèses capillaires, prothèses mammaires et lingerie post-mastectomie. Il y a une ambiguïté entre l'intitulé et la note restrictive.

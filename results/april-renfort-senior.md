@@ -28,14 +28,14 @@ Offre: APRIL Flexi Santé - Renfort Senior (optionnel)
 
 ### Forfait frais annexes de cure thermale remboursée par la Sécurité sociale
 - Unité : €/an (forfait annuel)
-- Montant : Niveau 1 : 125 € | Niveau 2 : 250 €
+- Montant : Niveau 1 : 125 | Niveau 2 : 250
 - Conditions : par année d'adhésion. La cure thermale doit être remboursée par la Sécurité sociale (ce qui implique une prescription médicale et un accord préalable de la caisse). Le forfait concerne les frais annexes de la cure, pas les soins thermaux eux-mêmes.
 - ⚠️ Le document ne précise pas la liste exacte des frais annexes éligibles (hébergement, transport, repas...).
 - ⚠️ Le document ne précise pas si le forfait est par cure ou global pour l'année lorsque plusieurs cures sont prescrites dans la même année d'adhésion.
 
 ### Frais dentaires non remboursés par la Sécurité sociale
 - Unité : €/an (forfait annuel)
-- Montant : Niveau 1 : 150 € | Niveau 2 : 300 €
+- Montant : Niveau 1 : 150 | Niveau 2 : 300
 - Conditions : par année d'adhésion. Couvre les prothèses, l'implantologie et la parodontologie non pris en charge par la Sécurité sociale.
 - ⚠️ Le document ne précise pas si une prescription est nécessaire, ni si les actes doivent être réalisés par un type de praticien spécifique.
 - ⚠️ Le document ne donne pas de sous-plafonds par type d'acte (implantologie vs parodontologie vs prothèses) : le forfait semble global et fongible entre ces trois types.
@@ -44,7 +44,7 @@ Offre: APRIL Flexi Santé - Renfort Senior (optionnel)
 
 ### Forfait Équipements auditifs « Offre libre » Classe II
 - Unité : €/oreille
-- Montant : Niveau 1 : 225 € | Niveau 2 : 450 €
+- Montant : Niveau 1 : 225 | Niveau 2 : 450
 - Conditions : par oreille. Ce forfait vient en complément du remboursement prévu par le module de base pour les équipements Classe II (100 % BR). Le document mentionne une note de renvoi (7) associée à cette garantie.
 - ⚠️ La note de renvoi (7) référencée dans le tableau n'est pas intégralement visible dans le document fourni — les conditions ou précisions qu'elle contient ne peuvent pas être restituées.
 - ⚠️ Le document ne précise pas explicitement si ce forfait est annuel ou s'applique par période de renouvellement réglementaire des aides auditives.

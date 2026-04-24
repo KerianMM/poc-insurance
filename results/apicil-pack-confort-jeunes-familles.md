@@ -33,31 +33,31 @@ Offre: API Santé - Gamme Équilibre - Pack Confort Jeunes et Familles (en optio
 ## Partie 2 — Garanties
 
 ### Professionnels de santé non pris en charge par la SS
-- Unité : €/séance (forfait par séance) + plafond annuel en nombre de séances
-- Montant : PC1 : 30 €/séance | PC2 : 40 €/séance | PC3 : 50 €/séance — 5 séances max par an
+- Unité : €/séance
+- Montant : PC1 : 30 | PC2 : 40 | PC3 : 50
 - Conditions : limite de 5 séances par an et par bénéficiaire (année civile). Limite commune à l'ensemble des professionnels de santé du Pack Confort. Concerne les séances non prises en charge par la Sécurité sociale. Praticiens éligibles : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue.
 - ⚠️ Le quota de 5 séances est partagé entre tous les praticiens listés. Le document ne précise pas si un même praticien exerçant plusieurs disciplines (ex. ostéopathe-étiopathe) consomme une ou plusieurs séances par consultation.
 
 ### Vaccins et contraception prescrits non pris en charge par la SS
-- Unité : €/an (forfait annuel)
-- Montant : PC1 : 40 €/an | PC2 : 60 €/an | PC3 : 80 €/an
+- Unité : €/an
+- Montant : PC1 : 40 | PC2 : 60 | PC3 : 80
 - Conditions : montant maximum par an et par bénéficiaire (année civile). Les vaccins et la contraception doivent être prescrits.
 - ⚠️ Le document regroupe « vaccins et contraception prescrits » dans un même forfait sans préciser si le plafond est unique pour les deux natures d'actes ou s'il existe une ventilation interne.
 
 ### Allocation naissance ou adoption par enfant
-- Unité : €/enfant (forfait par événement)
-- Montant : PC1 : 100 €/enfant | PC2 : 200 €/enfant | PC3 : 400 €/enfant
+- Unité : €/enfant
+- Montant : PC1 : 100 | PC2 : 200 | PC3 : 400
 - Conditions : versée sur présentation de l'acte de naissance ou d'adoption.
 - ⚠️ Le document ne précise pas de limite au nombre d'allocations par an, ni de délai maximum pour présenter l'acte de naissance ou d'adoption.
 
 ### Fécondations In Vitro (FIV) non prises en charge par la SS
-- Unité : €/FIV (forfait par acte)
-- Montant : PC1 : 100 €/FIV | PC2 : 200 €/FIV | PC3 : 300 €/FIV
+- Unité : €/FIV
+- Montant : PC1 : 100 | PC2 : 200 | PC3 : 300
 - Conditions : limitées à 2 FIV par an et par bénéficiaire (année civile). Concerne exclusivement les FIV non prises en charge par la Sécurité sociale.
 - ⚠️ Le document ne précise pas ce qui qualifie une FIV comme « non prise en charge par la SS » : s'agit-il des tentatives au-delà du quota SS (4 tentatives remboursées), des FIV réalisées hors critères d'âge, ou d'un autre critère ?
 
 ### Complément équipements post cancer
-- Unité : €/an (forfait annuel)
-- Montant : PC1 : 250 €/an | PC2 : 500 €/an | PC3 : 1 000 €/an
+- Unité : €/an
+- Montant : PC1 : 250 | PC2 : 500 | PC3 : 1000
 - Conditions : post rayons/chimio, prestations pour améliorer le bien-être de l'assuré. Montant maximum par an et par bénéficiaire (année civile). Remboursement sur facture nominative. Postes couverts : complément sur prothèse capillaire ou prothèse mammaire, lingerie post-mastectomie.
 - ⚠️ Le terme « complément » suggère que ce forfait intervient en sus d'une autre garantie, mais le document ne précise pas l'articulation avec la garantie « petit appareillage » de la base Équilibre (qui couvre déjà les prothèses mammaires et la prothèse capillaire en % BR-SS). Il n'est pas clair si les deux se cumulent ou si le complément ne s'applique qu'après épuisement de la garantie de base.

@@ -28,9 +28,14 @@ export class RegleEvaluationOptique implements RegleEvaluation {
     if (besoin.contexte !== 'complexes') return base;
 
     const garanties = rassemblerGaranties(offre, 'OPTIQUE');
-    const aForfaitOuPourcentageEleve = garanties.some(
-      (g) => /forfait/i.test(g.unite) || /€/.test(g.montant) || /[2-9]\d{2,}\s*%/.test(g.montant),
-    );
+    const aForfaitOuPourcentageEleve = garanties.some((g) => {
+      if (/forfait/i.test(g.unite) || /€/.test(g.unite)) return true;
+      if (/%\s*BR/i.test(g.unite)) {
+        const valeur = Number.parseInt(g.montant, 10);
+        return Number.isFinite(valeur) && valeur >= 200;
+      }
+      return false;
+    });
     if (aForfaitOuPourcentageEleve) return base;
 
     return {
