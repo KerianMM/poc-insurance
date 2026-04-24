@@ -100,11 +100,14 @@ export class CatalogueComparateurStore implements CatalogueComparateur {
 
   private selectionnerTransition(candidates: readonly VoisinageOffre[]): VoisinageOffre {
     if (candidates.length === 1) return candidates[0]!;
-    // Ambiguïté APICIL MEDECINES_DOUCES+ : deux entrées avec `viaPackApicil`.
-    // Arbre de décision appliqué sur le profil courant.
+    // Ambiguïté APICIL MEDECINES_DOUCES+ : deux entrées avec `discriminant`
+    // valant 'JEUNES' ou 'SENIORS'. Arbre de décision appliqué sur le
+    // profil courant. Les valeurs possibles du discriminant sont la
+    // convention interne de l'adaptateur APICIL — le type `VoisinageOffre`
+    // reste gamme-neutre.
     const profil = this.deps.profilSupplier();
     const verdict = choisirPackApicil(profil);
-    const match = candidates.find((c) => c.viaPackApicil === verdict);
+    const match = candidates.find((c) => c.discriminant === verdict);
     if (match !== undefined) return match;
     // Filet de sécurité : si aucun candidat ne matche, prendre le premier.
     return candidates[0]!;
@@ -136,7 +139,6 @@ export class CatalogueComparateurStore implements CatalogueComparateur {
       id: offre.id,
       gamme,
       libelleGamme: meta.libelleGamme,
-      libelleConfiguration: '',
       postes: projeterPostes(offre),
       curseurs,
     };

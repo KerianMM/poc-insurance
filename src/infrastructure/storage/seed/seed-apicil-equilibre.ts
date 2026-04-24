@@ -2172,10 +2172,10 @@ export function seedApicilEquilibre(
           const idJeunes = offreIdParTuple.get(cleTupleAPICIL(cibleJeunes));
           const idSeniors = offreIdParTuple.get(cleTupleAPICIL(cibleSeniors));
           if (idJeunes !== undefined) {
-            transitions.push({ posteId: besoin, sens, offreCibleId: idJeunes, viaPackApicil: 'JEUNES' });
+            transitions.push({ posteId: besoin, sens, offreCibleId: idJeunes, discriminant: 'JEUNES' });
           }
           if (idSeniors !== undefined) {
-            transitions.push({ posteId: besoin, sens, offreCibleId: idSeniors, viaPackApicil: 'SENIORS' });
+            transitions.push({ posteId: besoin, sens, offreCibleId: idSeniors, discriminant: 'SENIORS' });
           }
           continue;
         }

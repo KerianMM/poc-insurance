@@ -1134,3 +1134,23 @@ L'utilisateur a constate que l'ecran comparateur rangeait certaines garanties da
 - Mutation testing Stryker sur `projection-postes.ts` : score passe de 48,98 % a 84,69 % apres ajout de 20 tests (bijection des 9 valeurs de traduireFamilleAffichage, mapping des 10 categories + cas inconnu). Les 15 survivants restants portent sur des litteraux d'affichage et une cle interne, classes hors contrat.
 
 **Statut** : Fait
+
+### Nettoyage dead code et fuite d'abstraction dans le comparateur
+
+**Demande**
+
+Apres revue des 6 points de dette du code comparateur, traiter en priorite le point 4 : supprimer le dead code et la fuite d'abstraction. Plan valide avant execution.
+
+**Reponse**
+
+- Suppression de `libelleConfiguration` sur `OffreComparee` dans `src/domain/comparateur/offre-comparee.ts` : champ mort, indicateur d'etat desormais derive cote UI via `ColonneComparaison.estModifiee` et la position. JSDoc ajoutee pour documenter cette derivation.
+- Retire `libelleConfiguration: ''` du retour de `projeter()` dans l'adaptateur.
+- Allege la fabrique de test `offre(...)` de son parametre `config: string` et mis a jour les 6 appels dans `comparaison-service.test.ts`.
+- Renomme `viaPackApicil?: 'JEUNES' | 'SENIORS'` en `discriminant?: string` dans `voisinages-gamme.ts` pour rester gamme-neutre. JSDoc documente la convention : chaque adaptateur de gamme connait les valeurs qu'il emet et consomme.
+- Adapte les emissions du seed APICIL pour `MEDECINES_DOUCES+` et la lecture dans `catalogue-comparateur-store.ts` (`.discriminant` au lieu de `.viaPackApicil`), avec commentaire sur la convention interne APICIL.
+- Choix retenu : `discriminant?: string` plutot qu'un tagged discriminant type (`{ kind: 'PACK_APICIL'; valeur: ... }`). Ratio cout/benefice juge meilleur avec un seul discriminant aujourd'hui ; durcissement typologique reporte a l'apparition d'un second discriminant.
+- Gates verts : typecheck strict OK, dep-cruiser OK (181 modules, 0 violation), tests 100/100 (domaine/infra/UI comparateur).
+- Arbre de decision Pack APICIL fonctionnellement identique : memes entrees, memes verdicts, memes transitions ; seul le nom du canal change.
+- Dette residuelle : points 1, 2, 3, 5, 6 de la revue a reprioritiser a la prochaine demande.
+
+**Statut** : Fait

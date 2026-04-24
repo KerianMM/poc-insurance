@@ -66,7 +66,6 @@ function curseurs(options: readonly OptionsCurseur[]): Curseurs {
 function offre(
   id: string,
   gamme: Gamme,
-  config: string,
   curseurs_: Curseurs,
   postes: readonly PosteGarantie[] = [poste('prothese', 'DENTAIRE')],
 ): OffreComparee {
@@ -74,7 +73,6 @@ function offre(
     id,
     gamme,
     libelleGamme: gamme === 'APRIL' ? 'APRIL Flexi Santé' : 'APICIL Équilibre',
-    libelleConfiguration: config,
     postes,
     curseurs: curseurs_,
   };
@@ -84,7 +82,6 @@ function offre(
 const APRIL_RECO = offre(
   'april-reco',
   'APRIL',
-  'ajustée',
   curseurs([
     { posteId: 'DENTAIRE' },
     { posteId: 'OPTIQUE' },
@@ -94,7 +91,6 @@ const APRIL_RECO = offre(
 const APRIL_BASE = offre(
   'april-base',
   'APRIL',
-  'base',
   curseurs([
     { posteId: 'DENTAIRE' },
     { posteId: 'OPTIQUE' },
@@ -104,7 +100,6 @@ const APRIL_BASE = offre(
 const APRIL_APRES_OPTIQUE_PLUS = offre(
   'april-apres-optique-plus',
   'APRIL',
-  'ajustée',
   curseurs([
     { posteId: 'DENTAIRE' },
     { posteId: 'OPTIQUE', niveauCourant: 1 },
@@ -115,7 +110,6 @@ const APRIL_APRES_OPTIQUE_PLUS = offre(
 const APICIL_BASE = offre(
   'apicil-base',
   'APICIL',
-  'base',
   curseurs([
     { posteId: 'DENTAIRE' },
     { posteId: 'OPTIQUE' },
@@ -125,7 +119,6 @@ const APICIL_BASE = offre(
 const APICIL_APRES_DENTAIRE_PLUS = offre(
   'apicil-apres-dentaire-plus',
   'APICIL',
-  'ajustée',
   curseurs([
     { posteId: 'DENTAIRE', niveauCourant: 1 },
     { posteId: 'OPTIQUE' },
@@ -180,7 +173,6 @@ describe('ouvrirComparaison — structure initiale', () => {
     const APICIL_RECO = offre(
       'apicil-reco',
       'APICIL',
-      'ajustée',
       curseurs([{ posteId: 'DENTAIRE' }]),
     );
     const catalogue = catalogueFake({

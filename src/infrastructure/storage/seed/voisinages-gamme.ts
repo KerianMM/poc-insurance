@@ -1,6 +1,6 @@
 /**
  * Shape primitive partagée entre les seeds de gammes et les adaptateurs
- * comparateur. Exprimée en types primitifs (string, unions littérales)
+ * comparateur. Exprimée en types primitifs (string, union littérale)
  * pour respecter l'isolation des contextes infra : les seeds vivent dans
  * `infrastructure/storage/seed/` et ne peuvent pas importer depuis
  * `infrastructure/comparateur/` ni depuis `domain/comparateur/`.
@@ -12,8 +12,7 @@ export interface VoisinageOffre {
   /**
    * Identifiant du curseur (besoin) concerné par la transition. Valeurs
    * partagées entre domaine et infra via convention (ex. `DENTAIRE`,
-   * `MEDECINES_DOUCES`). Voir `FamilleSoins` et la section Comparateur
-   * de FEATURE.md.
+   * `MEDECINES_DOUCES`). Voir la section Comparateur de FEATURE.md.
    */
   readonly posteId: string;
   /** Sens de l'ajustement que cette transition matérialise. */
@@ -21,15 +20,17 @@ export interface VoisinageOffre {
   /** Identifiant de l'offre vers laquelle mène la transition. */
   readonly offreCibleId: string;
   /**
-   * Présent uniquement sur les transitions qui activent un pack APICIL
-   * depuis un état sans pack actif (ex. `MEDECINES_DOUCES+` sur une
-   * offre à palier seul). Deux entrées coexistent alors pour la même
-   * clé `(posteId, sens)`, l'une avec `JEUNES` et l'autre avec
-   * `SENIORS`. L'adaptateur évalue son arbre de décision profil et
-   * sélectionne l'entrée correspondante. Absent = transition
-   * déterministe, une seule entrée pour cette clé.
+   * Discriminateur optionnel émis par le seed quand deux voisinages
+   * coexistent pour la même clé `(offre, posteId, sens)`. Chaque
+   * adaptateur de gamme connaît les valeurs possibles qu'il émet et
+   * consomme (ex. adaptateur APICIL : `'JEUNES'` / `'SENIORS'` pour
+   * résoudre `MEDECINES_DOUCES+` via un arbre de décision profil).
+   * Absent = transition déterministe, un seul voisinage à cette clé.
+   *
+   * Type string générique : le shape reste gamme-neutre côté seed, le
+   * sens est porté par l'adaptateur qui émet et lit.
    */
-  readonly viaPackApicil?: 'JEUNES' | 'SENIORS';
+  readonly discriminant?: string;
 }
 
 /**
