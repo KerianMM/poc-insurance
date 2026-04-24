@@ -434,9 +434,202 @@ La répartition produit directement les **coefficients de pondération** utilis�
    - Règles structurelles transverses : carences générales, bonus fidélité, modularité (peut-on ajouter/retirer des renforts), devis préalable, règles de renouvellement.
    - Répond à « cette offre est-elle exigeante à vivre ? ».
 
+### Comparateur
+
+**Rôle** : vue de vérification exploratoire accessible depuis l'écran matching. Elle permet à l'utilisateur de visualiser, garantie par garantie, comment les deux gammes du catalogue (APRIL Flexi Santé, APICIL Équilibre) se comportent par rapport à la recommandation, et d'ajuster la configuration de chaque gamme pour explorer d'autres niveaux de couverture. C'est le **niveau 3** annoncé par l'écran matching et par le drawer.
+
+**Ce que ce n'est pas** :
+
+- Pas un recalcul du matching. Le comparateur ignore le profil, les réponses au questionnaire et les priorités — il parle de gammes, pas de besoins exprimés.
+- Pas une sélection automatique d'une seconde offre. L'utilisateur compose chaque colonne lui-même via les curseurs.
+- Pas une présentation de plus de deux offres. Le catalogue a deux gammes, le comparateur affiche une offre par gamme.
+
+**Accès** : bouton `Comparer les deux offres en détail` sur l'écran matching. L'orchestrateur UI transmet au comparateur l'identifiant de l'offre recommandée et de sa gamme. Aucun autre état du matching n'est partagé. À chaque ouverture, le comparateur repart de zéro (pas d'état rémanent entre sessions). Le retour ramène à l'écran matching tel que quitté.
+
+**Structure — 2 colonnes, une par gamme**
+
+| Colonne | Gamme affichée              | État initial                          | Mutabilité                   |
+| ------- | --------------------------- | ------------------------------------- | ---------------------------- |
+| Gauche  | Gamme de la recommandation  | Configuration recommandée             | Oui, via curseurs natifs     |
+| Droite  | Autre gamme                 | Configuration de base de cette gamme  | Oui, via curseurs natifs     |
+
+L'ordre des colonnes est stable pour la session : la gamme de la recommandation est toujours à gauche, quelle qu'elle soit (APRIL ou APICIL). Cette convention ancre visuellement le repère « ma recommandation » face à « l'autre option ».
+
+**Curseurs — natifs à chaque gamme**
+
+Chaque gamme expose ses propres curseurs, reflétant sa structure commerciale. Il n'y a **pas de curseur partagé** entre les deux gammes : l'utilisateur ajuste une gamme à la fois, l'autre reste inchangée.
+
+- **Gamme modulable par poste** (type APRIL Flexi Santé) : un curseur par poste configurable (dentaire, optique, hospitalisation, médecines douces…). Chaque +/− ajoute ou retire un cran de renfort sur ce poste.
+- **Gamme à paliers + packs** (type APICIL Équilibre) : un sélecteur de niveau (E1 à E4) et des toggles par pack (Jeunes, Prévoyance, Sérénité…). Un pack peut impacter plusieurs postes simultanément selon son contenu.
+
+Un curseur déjà au maximum ou au minimum (plus de cran dans la direction choisie) est désactivé visuellement.
+
+**Reset par colonne**
+
+Chaque colonne dispose d'un bouton de reset dédié :
+
+- Colonne gauche — `Revenir à la recommandation` : rétablit la configuration initiale.
+- Colonne droite — `Revenir à la base` : rétablit la configuration de base de cette gamme.
+
+**Affichage des garanties**
+
+Le corps de l'écran affiche toutes les garanties des deux configurations courantes, **groupées par `Besoin`** (dentaire, optique, hospitalisation, médecines douces, audition, situations particulières…). L'ordre des sections est stable.
+
+Pour chaque garantie, l'UI pilote l'affichage via la typologie des contraintes déjà modélisée :
+
+- **Chiffre principal** (% BR, plafond, forfait) — toujours visible.
+- **Contraintes de catégorie `alerte`** (⚠) — toujours visibles. Ce sont elles qui signalent un reste à charge probable ou une base défavorable.
+- **Contraintes neutres** (`plafond`, `delai`, `formalite`, `eligibilite`) — pliées par défaut sous un chevron `⌄ Conditions` par garantie. Dépliables à la demande.
+
+Les alertes ne se plient jamais — elles constituent le signal qui attire la curiosité : leur présence (ou absence) asymétrique entre les deux gammes invite l'utilisateur à creuser. Les contraintes neutres restent disponibles mais n'écrasent pas la lecture.
+
+**Différenciation visuelle des gammes**
+
+Trois mécaniques superposées, aucune n'utilisant de card répétée dans le corps :
+
+- **Header sticky d'identification** en haut : pour chaque colonne, libellé de la gamme et configuration courante (ex. « APRIL Flexi Santé · Base + Renfort Dentaire » / « APICIL Équilibre · E1 »). Présent en permanence.
+- **Alignement stable** : gamme de la reco toujours à gauche, autre gamme toujours à droite, sur toute la page.
+- **Accent de couleur discret** par gamme (bordure latérale de 1 px ou soulignement du header) — permet d'identifier la gamme sur une ligne isolée sans re-lire de libellé.
+
+**Pilotage des curseurs — sticky bottom sheet (mobile-first)**
+
+Pattern assumé : contrôle et effet cohabitent à l'écran, zéro aller-retour.
+
+- Un **bandeau sticky** en bas présente en permanence deux pills, une par gamme, portant la config courante (`↕ Ajuster APRIL · Base + Renfort Dentaire` / `↕ Ajuster APICIL · E1`). Couleur d'accent par gamme.
+- **Tap sur une pill** : un **bottom sheet** remonte à environ 45–50 % de la hauteur, contenant les curseurs de la gamme choisie et son bouton de reset.
+- Pendant que le sheet est ouvert, l'utilisateur continue à scroller les garanties dans le viewport restant — les effets d'un ajustement sont visibles **en temps réel sans fermer le sheet**.
+- **Tap sur l'autre pill** : le sheet bascule côté autre gamme, l'état de scroll est préservé.
+- **Swipe down** sur le sheet ou tap hors de sa zone : repli vers le bandeau.
+
+Sur desktop (responsive à partir d'environ 2 colonnes), les curseurs sont visibles simultanément en tête de chaque colonne — la place est disponible, le sheet n'est pas nécessaire.
+
+**CTA Souscrire**
+
+Un bouton `Souscrire` est placé dans le header sticky de chaque colonne, au-dessus de la ligne de flottaison. Il est toujours accessible sans scroller. La zone basse reste réservée au bandeau d'ajustement.
+
+**Effets inter-besoins**
+
+Certains curseurs peuvent impacter plusieurs besoins simultanément (ex. un pack APICIL qui renforce à la fois dentaire et optique). Ces effets sont rendus visibles : toutes les sections impactées doivent refléter le changement à l'écran, sans masquage. La forme exacte du marqueur temporaire (surbrillance, animation discrète) reste à préciser à l'implémentation.
+
+**Cas limites**
+
+- **Configuration hors catalogue** : impossible par construction. Les curseurs ne matérialisent que des choix définis au catalogue (renforts, packs, niveaux) — toute combinaison correspond à une configuration souscriptible existante.
+- **Curseur saturé** : bouton ou toggle désactivé visuellement.
+- **Pas de recommandation à l'entrée** : hors scope du comparateur. Si le matching ne fournit pas d'offre, l'accès au comparateur est masqué côté écran matching.
+
+**Wireframe mobile — au repos**
+
+```
+┌──────────────────────────┐
+│  ←  Comparer             │
+├──────────────────────────┤
+│  APRIL Flexi │ APICIL    │   ← sticky top
+│  Base+Renfort│ E1        │     identification
+│  [Souscrire] │[Souscrire]│     + CTA par colonne
+│  ▁▁▁▁▁▁▁▁▁▁▁▁│▁▁▁▁▁▁▁▁▁▁ │     + accent couleur
+├──────────────────────────┤
+│                          │
+│  DENTAIRE                │
+│                          │
+│  Prothèses               │
+│  ┃ 300 % BR  │ 200 % BR  │
+│  ┃ 1 800 €   │ 1 000 € ⚠ │
+│  ┃           │ Plafond    │
+│  ┃           │ réduit 1ʳᵉ │
+│  ┃           │ année      │
+│  ⌄ Condit.   │ ⌄ Condit.  │
+│                          │
+│  Orthodontie             │
+│  ┃ 125 % BR  │ 100 % BR  │
+│  ┃ 500 €     │ 300 €      │
+│  ⌄ Condit.   │ ⌄ Condit.  │
+│                          │
+│  OPTIQUE                 │
+│  …                       │
+│                          │
+│  HOSPITALISATION         │
+│  …                       │
+│                          │
+├──────────────────────────┤
+│ [↕ APRIL    ][↕ APICIL  ]│   ← sticky bottom :
+│   Base+Renf.    E1       │     pills d'ajustement
+└──────────────────────────┘
+```
+
+**Wireframe mobile — bottom sheet ouvert sur APRIL**
+
+```
+┌──────────────────────────┐
+│  ←  Comparer             │
+├──────────────────────────┤
+│  APRIL Flexi │ APICIL    │
+│  Base+Renfort│ E1        │
+│  [Souscrire] │[Souscrire]│
+├──────────────────────────┤
+│                          │
+│  DENTAIRE                │
+│  Prothèses               │
+│  ┃ 300 % BR  │ 200 % BR  │
+│  ┃ 1 800 €   │ 1 000 € ⚠ │
+│  …                       │
+├══════════════════════════┤   ← sheet handle
+│  ▬▬▬▬                    │
+│                          │
+│  Ajuster APRIL           │
+│                          │
+│   Dentaire    [ − │ + ]  │
+│   Optique     [ − │ + ]  │
+│   Hospi       [ − │ + ]  │
+│   Médecines   [ − │ + ]  │
+│   Audition    [ − │ + ]  │
+│                          │
+│   ↺ Revenir à la         │
+│      recommandation      │
+│                          │
+├──────────────────────────┤
+│ [↕ APRIL    ][↕ APICIL  ]│
+└──────────────────────────┘
+```
+
+**Wireframe desktop (responsive ≥ 2 colonnes)**
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  ←  Retour à ma recommandation                                       │
+│                                                                      │
+│  Comparer les offres                                                 │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────┐  ┌────────────────────────────────┐
+│  APRIL Flexi Santé             │  │  APICIL Équilibre              │
+│  Base + Renfort Dentaire       │  │  Niveau E1                     │
+│  [  Souscrire  ]               │  │  [  Souscrire  ]               │
+│                                │  │                                │
+│  Dentaire       [ − │ + ]      │  │  Niveau [E1][E2][E3][E4]       │
+│  Optique        [ − │ + ]      │  │  Pack Jeunes         [ ○ ]     │
+│  Hospi          [ − │ + ]      │  │  Pack Prévoyance     [ ○ ]     │
+│  Médecines      [ − │ + ]      │  │  Pack Sérénité       [ ○ ]     │
+│  Audition       [ − │ + ]      │  │                                │
+│                                │  │                                │
+│  ↺ Revenir à la recommandation │  │  ↺ Revenir à la base           │
+├────────────────────────────────┤  ├────────────────────────────────┤
+│  DENTAIRE                      │  │  DENTAIRE                      │
+│  ●  Prothèses                  │  │  ●  Prothèses                  │
+│     300 % BR · 1 800 €/an      │  │     200 % BR · 1 000 €/an      │
+│     ⌄ Conditions               │  │     ⚠ Plafond réduit 1ère an.  │
+│                                │  │     ⌄ Conditions               │
+│  ●  Orthodontie                │  │  ●  Orthodontie                │
+│     125 % BR · 500 €           │  │     100 % BR · 300 €           │
+│     ⌄ Conditions               │  │     ⌄ Conditions               │
+│                                │  │                                │
+│  OPTIQUE                       │  │  OPTIQUE                       │
+│  …                             │  │  …                             │
+│                                │  │                                │
+│  HOSPITALISATION               │  │  HOSPITALISATION               │
+│  …                             │  │  …                             │
+└────────────────────────────────┘  └────────────────────────────────┘
+```
+
 ### Hors périmètre du POC actuel
 
-Les boutons restants du wireframe matérialisent l'intention mais n'ouvrent rien. À spécifier lors d'itérations ultérieures.
-
-- **Comparaison détaillée** (« Comparer les deux offres en détail ») — tableau comparatif exhaustif poste par poste, incluant les éléments neutres. Lieu de la vérification.
-- **Souscription** (« Souscrire ») — transmet la configuration retenue au parcours contractuel de l'assureur.
+- **Souscription** (« Souscrire ») — transmet la configuration retenue au parcours contractuel de l'assureur. Accessible depuis l'écran matching, le drawer « Ce qui compte pour vous » et le comparateur ; dans le POC, aucune action réelle n'est déclenchée.

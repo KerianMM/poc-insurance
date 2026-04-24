@@ -1057,3 +1057,22 @@ Ameliorer l'accessibilite du questionnaire (`src/ui/profil/`) sur trois points :
 - Resultat : 85/85 tests verts dans `src/ui/profil/`. 2 echecs hors perimetre preexistants signales (`drawer-offre.test.tsx`, `e2e/narratif-par-scenario.spec.ts`) mais non corriges.
 
 **Statut** : Fait
+
+### Conception du comparateur d'offres (suite de la feature matching)
+
+**Demande**
+
+Concevoir la vue permettant d'explorer et comparer l'offre recommandee avec d'autres, en faisant varier les niveaux de couverture.
+
+**Reponse**
+
+- Iterations successives sur le modele : rejet d'une premiere proposition en 3 colonnes avec curseurs partages et mecanique d'equivalence entre gammes.
+- Reframe utilisateur : nouveau domaine `comparateur` distinct de `matching`, ne consomme ni profil ni besoins exprimes, scoring plus fin par famille de soin.
+- Pivot vers une conception plus simple : curseurs **natifs par gamme** (modulaire par poste pour APRIL, paliers + packs pour APICIL) supprimant le besoin de mecanique d'equivalence.
+- Recadrage sur un episode de sycophantie : reaffirmation argumentee du choix d'equivalence "volume global" puis abandon de cette mecanique grace au recadrage suivant.
+- Simplification finale a 2 colonnes librement editables (recommandation a gauche, configuration de base a droite), avec reset par colonne.
+- Decisions UX/UI : header sticky avec accent couleur de gamme, contraintes neutres pliees par defaut derriere `Conditions` (alertes toujours visibles), pilotage mobile via sticky bottom sheet persistant a deux pills, CTA Souscrire dans le header sticky.
+- Livrable : mise a jour de `FEATURE.md` avec une section `### Comparateur` complete + trois wireframes (mobile repos, mobile bottom sheet ouvert, desktop). Nettoyage de la section "Hors perimetre du POC".
+- Decisions d'architecture actees pour la suite : nouveau contexte DDD `src/domain/comparateur/` etanche de `matching`, types redeclares, hydratation depuis `src/infrastructure/storage/`, point d'entree UI via l'orchestrateur `app.tsx`.
+
+**Statut** : Fait
