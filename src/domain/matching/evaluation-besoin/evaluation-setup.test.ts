@@ -74,8 +74,8 @@ describe('evaluation-setup', () => {
     const garantie: Garantie = {
       unite: 'forfait €',
       montant: '450€',
-      conditions: 'équipement optique Classe B',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoinId: 'OPTIQUE',
     };
     const composant: Composant = { nom: 'BASE', type: 'BASE', garanties: [garantie] };

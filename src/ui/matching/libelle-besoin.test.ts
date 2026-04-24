@@ -6,7 +6,6 @@ function friction(overrides: Partial<Friction> = {}): Friction {
   return {
     besoinId: 'OPTIQUE_ENFANT',
     etat: 'MAL_COUVERT',
-    subtilite: '',
     detail: '',
     veto: false,
     ...overrides,
@@ -53,19 +52,5 @@ describe('formaterFriction', () => {
     expect(
       formaterFriction(friction({ detail: 'plafond 100€/an' })),
     ).toBe('Optique enfant — couverture insuffisante : plafond 100€/an');
-  });
-
-  it('ajoute la subtilité entre parenthèses si non vide', () => {
-    expect(
-      formaterFriction(friction({ subtilite: 'carence 3 mois' })),
-    ).toBe('Optique enfant — couverture insuffisante (carence 3 mois)');
-  });
-
-  it('combine détail et subtilité', () => {
-    expect(
-      formaterFriction(
-        friction({ detail: 'plafond 100€/an', subtilite: 'carence 3 mois' }),
-      ),
-    ).toBe('Optique enfant — couverture insuffisante : plafond 100€/an (carence 3 mois)');
   });
 });

@@ -20,16 +20,16 @@ function offreAvec(...garanties: Garantie[]): Offre {
 const G_POURCENT_BR: Garantie = {
   unite: '% BR',
   montant: '100% BR',
-  conditions: '',
-  subtilite: 'Base de remboursement très faible sur Classe B',
+  perimetre: '',
+  contraintes: [],
   besoinId: 'OPTIQUE',
 };
 
 const G_FORFAIT_EURO: Garantie = {
   unite: 'forfait €',
   montant: '200',
-  conditions: '',
-  subtilite: '',
+  perimetre: '',
+  contraintes: [],
   besoinId: 'OPTIQUE',
 };
 
@@ -79,8 +79,8 @@ describe('RegleEvaluationOptique', () => {
     const garantie = {
       unite: 'forfait dentaire',
       montant: '100',
-      conditions: '',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoinId: 'OPTIQUE' as const,
     };
     expect(
@@ -92,8 +92,8 @@ describe('RegleEvaluationOptique', () => {
     const garantie = {
       unite: '€/an',
       montant: '500',
-      conditions: '',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoinId: 'OPTIQUE' as const,
     };
     expect(
@@ -105,8 +105,8 @@ describe('RegleEvaluationOptique', () => {
     const garantie = {
       unite: '% BR',
       montant: '300',
-      conditions: '',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoinId: 'OPTIQUE' as const,
     };
     expect(
@@ -118,8 +118,8 @@ describe('RegleEvaluationOptique', () => {
     const garantie = {
       unite: '% BR',
       montant: '125',
-      conditions: '',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoinId: 'OPTIQUE' as const,
     };
     expect(

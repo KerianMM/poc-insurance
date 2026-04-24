@@ -20,7 +20,7 @@ function regleStub(
 }
 
 function evalFige(besoinId: BesoinId): EvaluationBesoin {
-  return { besoinId, etat: 'ADEQUAT', detail: 'fige', subtilite: '', veto: false };
+  return { besoinId, etat: 'ADEQUAT', detail: 'fige', veto: false };
 }
 
 describe('EvaluationBesoinsService — construction', () => {

@@ -10,10 +10,10 @@ import type { Offre } from './offre';
  *  - `angle` : 1 phrase de positionnement pour ce profil, choisie parmi
  *    les angles pré-écrits de la gamme selon l'axe PRIORITES dominant.
  *  - `pointsForts` : 2 à 3 éléments qui différencient l'offre, extraits
- *    des garanties/subtilités les plus avantageuses face à l'autre offre.
- *    Vide pour les scénarios 1-offre où il n'y a pas de comparaison.
- *  - `friction` : 1 limite critique structurée (besoinId + état + subtilité +
- *    détail + veto). `null` si aucune limite à signaler.
+ *    des garanties les plus avantageuses face à l'autre offre. Vide pour
+ *    les scénarios 1-offre où il n'y a pas de comparaison.
+ *  - `friction` : 1 limite critique structurée (besoinId + état + détail
+ *    + veto). `null` si aucune limite à signaler.
  */
 export interface OffreRecommandee {
   offre: Offre;

@@ -76,94 +76,103 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantiePsychologuesSs100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Dispositif MonParcoursPsy, 8 séances/an max, bénéficiaire de plus de 3 ans.",
-    subtilite: '',
+    perimetre: "Séances de psychologue remboursées par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Dispositif MonParcoursPsy — bénéficiaire de plus de 3 ans" },
+      { categorie: 'plafond', libelle: "8 séances par an maximum" },
+    ],
   });
   const garantieVignetteBlanche100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Vignette blanche (SS 65%). Couvre le ticket modérateur.",
-    subtilite: '',
+    perimetre: "Médicaments à vignette blanche (remboursement Sécurité sociale 65 %)",
+    contraintes: [],
   });
   const garantieVignetteBleue100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Vignette bleue (SS 30%).",
-    subtilite: '',
+    perimetre: "Médicaments à vignette bleue (remboursement Sécurité sociale 30 %)",
+    contraintes: [],
   });
   const garantieVignetteOrange100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Vignette orange (SS 15%).",
-    subtilite: '',
+    perimetre: "Médicaments à vignette orange (remboursement Sécurité sociale 15 %)",
+    contraintes: [],
   });
   const garantieGrandAppareillageSs100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Grand appareillage pris en charge par la SS (fauteuil roulant, lit médicalisé…).",
-    subtilite: '',
+    perimetre: "Grand appareillage pris en charge par la Sécurité sociale (fauteuil roulant, lit médicalisé…)",
+    contraintes: [],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
   const garantieForfaitJournalier100 = store.garanties.create({
     unite: "% FR",
     montant: "100",
-    conditions: "Participation forfaitaire aux frais d'hébergement (forfait journalier hospitalier), montant réglementé.",
-    subtilite: '',
+    perimetre: "Forfait journalier hospitalier (participation aux frais d'hébergement, montant réglementé)",
+    contraintes: [],
   });
   const garantieSejourConventionne100 = store.garanties.create({
     unite: "% FR - SS",
     montant: "100",
-    conditions: "Frais de séjour en établissement conventionné — prise en charge intégrale du reste à charge.",
-    subtilite: '',
+    perimetre: "Frais de séjour en établissement conventionné",
+    contraintes: [],
   });
   const garantieSejourNonConventionne100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Frais de séjour en établissement non conventionné — remboursement sur base de la BR.",
-    subtilite: "Changement d'unité par rapport au conventionné (FR→BR) : couverture significativement moindre si frais réels supérieurs à la BR.",
+    perimetre: "Frais de séjour en établissement non conventionné",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Remboursement calculé sur la base de remboursement et non sur les frais réels : en établissement non conventionné, reste à charge significatif si les frais réels dépassent la base" },
+    ],
   });
   const garantieActesLourds100 = store.garanties.create({
     unite: "% FR",
     montant: "100",
-    conditions: "Participation forfaitaire aux actes lourds (18€ réglementaire).",
-    subtilite: '',
+    perimetre: "Participation forfaitaire aux actes lourds (montant réglementé, 18 €)",
+    contraintes: [],
   });
   const garantieForfaitUrgences100 = store.garanties.create({
     unite: "% FR",
     montant: "100",
-    conditions: "Participation forfait patient urgences, montant réglementé.",
-    subtilite: '',
+    perimetre: "Forfait patient urgences (montant réglementé)",
+    contraintes: [],
   });
   const garantieOptique100SanteClasseAZRAC = store.garanties.create({
     unite: "frais réels",
     montant: "intégral",
-    conditions: "Équipements optiques 100% Santé Classe A (verres + monture).",
-    subtilite: '',
+    perimetre: "Équipement optique 100 % Santé Classe A (verres + monture)",
+    contraintes: [],
   });
   const garantieDentaire100SanteZRAC = store.garanties.create({
     unite: "frais réels",
     montant: "intégral",
-    conditions: "Dispositif 100% Santé — soins et prothèses dentaires Classe A.",
-    subtilite: '',
+    perimetre: "Soins et prothèses dentaires 100 % Santé Classe A",
+    contraintes: [],
   });
   const garantieAuditifs100SanteClasseIZRAC = store.garanties.create({
     unite: "frais réels",
     montant: "intégral",
-    conditions: "Équipements auditifs 100% Santé Classe I.",
-    subtilite: '',
+    perimetre: "Équipements auditifs 100 % Santé Classe I",
+    contraintes: [],
   });
   const garantieAuditifsClasseIiAppareil100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Équipements auditifs Classe II — appareil. Devis obligatoire. Remboursement total (SS + complémentaire) plafonné à 1 700€/oreille (appareil + forfait supplémentaire inclus).",
-    subtilite: "Le plafond de 1 700€/oreille s'applique à la somme SS + 100% BR-SS + forfait ; selon le prix de l'appareil, le forfait peut ne pas s'ajouter intégralement.",
+    perimetre: "Équipement auditif Classe II — appareil",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+      { categorie: 'plafond', libelle: "Remboursement total plafonné à 1 700 € par oreille (Sécurité sociale + mutuelle + forfait supplémentaire inclus)" },
+      { categorie: 'alerte', libelle: "Selon le prix de l'appareil, le forfait supplémentaire peut ne pas s'ajouter intégralement — reste à charge possible" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
   const garantiePiles100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Piles acoustiques, entretien et réparation pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Piles acoustiques, entretien et réparation (pris en charge par la Sécurité sociale)",
+    contraintes: [],
   });
 
   // ==============================================================================
@@ -174,121 +183,138 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieBiologie100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Analyses et examens de biologie médicale pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Analyses et examens de biologie médicale pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   // partagée : E1, E2
   const garantieConsultationsNonConventionne100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Praticiens non conventionnés — remboursement sur base du tarif d'autorité de la SS.",
-    subtilite: "Couverture réelle très faible malgré un pourcentage apparemment correct : le tarif d'autorité est de quelques euros.",
+    perimetre: "Consultations auprès de praticiens non conventionnés",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale (quelques euros) — couverture réelle très faible malgré le pourcentage affiché" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   // partagée : E1, E2
   const garantieParamedicaux100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Infirmiers, orthophonistes, orthoptistes, kinés, pédicures-podologues, ergothérapeutes, psychomotriciens pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Honoraires paramédicaux pris en charge par la Sécurité sociale (infirmiers, orthophonistes, orthoptistes, kinésithérapeutes, pédicures-podologues, ergothérapeutes, psychomotriciens)",
+    contraintes: [],
   });
   // partagée : E1, E2
   const garantieTransport100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Frais de transport pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Frais de transport pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   // partagée : E1, E2
   const garantieLentillesSs100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Lentilles prises en charge par la SS.",
-    subtilite: '',
+    perimetre: "Lentilles de contact prises en charge par la Sécurité sociale",
+    contraintes: [],
     besoin: catalogue.get('LENTILLES'),
   });
   // partagée : E1, E2
   const garantieSoinsDentairesPaniers100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Soins dentaires paniers modéré et libre. Panier modéré limité aux HLF réglementaires.",
-    subtilite: '',
+    perimetre: "Soins dentaires (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
+    ],
   });
   // partagée : E2, E3
   const garantieMaisonAccueil20 = store.garanties.create({
     unite: "€/jour",
     montant: "20",
-    conditions: "Maisons d'accueil hospitalières (Fédération des maisons d'accueil hospitalières, maison de répit de Lyon). Limité à 15 jours par séjour.",
-    subtilite: '',
+    perimetre: "Maisons d'accueil hospitalières pour accompagnants",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Liste fermée : Fédération des maisons d'accueil hospitalières, maison de répit de Lyon" },
+      { categorie: 'plafond', libelle: "15 jours par séjour" },
+    ],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   // partagée : E4, E5, E6
   const garantieBiologie150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Analyses et examens de biologie médicale pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Analyses et examens de biologie médicale pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   // partagée : E4, E5, E6
   const garantieConsultationsNonOptam200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Médecins conventionnés non signataires OPTAM (consultations, visites, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, actes techniques et imagerie auprès de médecins conventionnés non signataires OPTAM",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   // partagée : E4, E5, E6
   const garantieConsultationsNonConventionne150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Praticiens non conventionnés — remboursement sur base du tarif d'autorité de la SS.",
-    subtilite: "Base de calcul (tarif d'autorité) très inférieure aux frais réels.",
+    perimetre: "Consultations auprès de praticiens non conventionnés",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale (quelques euros) — couverture réelle très inférieure aux frais réels malgré le pourcentage affiché" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   // partagée : E4, E5, E6
   const garantieParamedicaux150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Infirmiers, orthophonistes, orthoptistes, kinés, pédicures-podologues, ergothérapeutes, psychomotriciens pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Honoraires paramédicaux pris en charge par la Sécurité sociale (infirmiers, orthophonistes, orthoptistes, kinésithérapeutes, pédicures-podologues, ergothérapeutes, psychomotriciens)",
+    contraintes: [],
   });
   // partagée : E4, E5, E6
   const garantieTransport150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Frais de transport pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Frais de transport pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   // partagée : E4, E5, E6
   const garantieHospiNonOptam200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation) non OPTAM.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation auprès de médecins non signataires OPTAM",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   // partagée : E4, E5, E6
   const garantieHospiNonConventionne200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Hospitalisation auprès de praticiens non conventionnés, remboursement sur base du tarif d'autorité.",
-    subtilite: "Base de calcul (tarif d'autorité) très inférieure aux frais réels.",
+    perimetre: "Hospitalisation auprès de praticiens non conventionnés",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale — couverture réelle très inférieure aux frais réels" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   // partagée : E4, E5, E6
   const garantieMaisonAccueil30 = store.garanties.create({
     unite: "€/jour",
     montant: "30",
-    conditions: "Maisons d'accueil hospitalières (Fédération des maisons d'accueil hospitalières, maison de répit de Lyon). Limité à 15 jours par séjour.",
-    subtilite: '',
+    perimetre: "Maisons d'accueil hospitalières pour accompagnants",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Liste fermée : Fédération des maisons d'accueil hospitalières, maison de répit de Lyon" },
+      { categorie: 'plafond', libelle: "15 jours par séjour" },
+    ],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   // partagée : E5, E6
   const garantieProthesesHorsSs300 = store.garanties.create({
     unite: "forfait €/an",
     montant: "300",
-    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile). Soumis au plafond annuel dentaire commun aux actes prothétiques (voir garanties Prothèses fixes du niveau).",
-    subtilite: '',
+    perimetre: "Prothèses dentaires non prises en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Plafond 300 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'plafond', libelle: "Soumis au plafond annuel dentaire commun aux actes prothétiques (voir garanties Prothèses fixes du niveau)" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
 
@@ -301,91 +327,109 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieConsultationsOptam100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Médecins conventionnés signataires OPTAM/OPTAM-CO (consultations, visites, téléconsultations, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, téléconsultations, actes techniques et imagerie auprès de médecins conventionnés signataires OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieConsultationsNonOptam100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Médecins conventionnés non signataires OPTAM (consultations, visites, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, actes techniques et imagerie auprès de médecins conventionnés non signataires OPTAM",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantiePetitAppareillage100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Orthopédie, prothèses mammaires, prothèse capillaire pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieHospiOptam100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation, y compris maternité) OPTAM/OPTAM-CO — chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO — chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHospiNonOptam100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation) non OPTAM.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation auprès de médecins non signataires OPTAM",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHospiNonConventionne100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Hospitalisation auprès de praticiens non conventionnés, remboursement sur base du tarif d'autorité.",
-    subtilite: "Mêmes montants que non OPTAM mais base de calcul bien inférieure en pratique.",
+    perimetre: "Hospitalisation auprès de praticiens non conventionnés",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale — base de calcul bien inférieure aux frais réels en pratique" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieOptiqueSimples100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Équipement optique Classe B — verres simple foyer (unifocaux). Renouvellement tous les 2 ans (1 an si <16 ans). Devis obligatoire.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres simple foyer (unifocaux)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueComplexes100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux). Mêmes conditions de renouvellement et de devis.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueTresComplexes100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction).",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieInlaysOnlays100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Inlays-onlays paniers modéré et libre.",
-    subtilite: '',
+    perimetre: "Inlays-onlays (paniers modéré et libre)",
+    contraintes: [],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit.",
-    subtilite: '',
+    perimetre: "Prothèses fixes et inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 € — sans devis, remboursement réduit" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise.",
-    subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
+    perimetre: "Prothèses fixes et inlay-core sur dents non visibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Facture détaillant les numéros de dents requise" },
+      { categorie: 'alerte', libelle: "Montants remboursés inférieurs à ceux des prothèses sur dents visibles" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOrthodontie100 = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Orthodontie prise en charge par la SS. Devis obligatoire >1 000€.",
-    subtilite: '',
+    perimetre: "Orthodontie prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 €" },
+    ],
     besoin: catalogue.get('ORTHODONTIE'),
   });
   composants['E1'] = store.composants.create({
@@ -434,119 +478,148 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieConsultationsOptam150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Médecins conventionnés signataires OPTAM/OPTAM-CO (consultations, visites, téléconsultations, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, téléconsultations, actes techniques et imagerie auprès de médecins conventionnés signataires OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieConsultationsNonOptam130 = store.garanties.create({
     unite: "% BR - SS",
     montant: "130",
-    conditions: "Médecins conventionnés non signataires OPTAM (consultations, visites, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, actes techniques et imagerie auprès de médecins conventionnés non signataires OPTAM",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieGrandAppareillageForfait100 = store.garanties.create({
     unite: "€/an",
     montant: "100",
-    conditions: "Forfait annuel complémentaire pour grand appareillage, par bénéficiaire (année civile).",
-    subtilite: '',
+    perimetre: "Forfait annuel complémentaire pour grand appareillage",
+    contraintes: [
+      { categorie: 'plafond', libelle: "100 € par an et par bénéficiaire (année civile)" },
+    ],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
   const garantiePetitAppareillage150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Orthopédie, prothèses mammaires, prothèse capillaire pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieHospiOptam150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation, y compris maternité) OPTAM/OPTAM-CO — chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHospiNonOptam130 = store.garanties.create({
     unite: "% BR - SS",
     montant: "130",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation) non OPTAM.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation auprès de médecins non signataires OPTAM",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHospiNonConventionne130 = store.garanties.create({
     unite: "% BR - SS",
     montant: "130",
-    conditions: "Hospitalisation auprès de praticiens non conventionnés, remboursement sur base du tarif d'autorité.",
-    subtilite: "Mêmes montants que non OPTAM mais base de calcul bien inférieure en pratique.",
+    perimetre: "Hospitalisation auprès de praticiens non conventionnés",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale — base de calcul bien inférieure aux frais réels en pratique" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreStandard30 = store.garanties.create({
     unite: "€/jour",
     montant: "30",
-    conditions: "Chambre particulière hors ambulatoire, y compris maternité. Limité à 30 jours/an en psychiatrie, 180 jours/an pour les autres séjours (année civile).",
-    subtilite: "Double plafond : durée + montant.",
+    perimetre: "Chambre particulière hors ambulatoire (y compris maternité)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "180 jours par an pour les séjours hors psychiatrie (année civile)" },
+      { categorie: 'plafond', libelle: "30 jours par an en psychiatrie" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieChambreAmbu20 = store.garanties.create({
     unite: "€/jour",
     montant: "20",
-    conditions: "Chambre particulière en hospitalisation ambulatoire. Limité à 15 jours/an par bénéficiaire (année civile).",
-    subtilite: "Forfait et plafond de durée inférieurs à la chambre particulière standard.",
+    perimetre: "Chambre particulière en hospitalisation ambulatoire",
+    contraintes: [
+      { categorie: 'plafond', libelle: "15 jours par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Forfait et plafond de durée inférieurs à ceux de la chambre particulière standard" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieOptiqueSimples100 = store.garanties.create({
     unite: "forfait €",
     montant: "100",
-    conditions: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture. Les forfaits intègrent le remboursement SS. Renouvellement tous les 2 ans (1 an si <16 ans). Devis obligatoire.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture, remboursement Sécurité sociale inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueComplexes200 = store.garanties.create({
     unite: "forfait €",
     montant: "200",
-    conditions: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux). Mêmes conditions de renouvellement et de devis.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueTresComplexes250 = store.garanties.create({
     unite: "forfait €",
     montant: "250",
-    conditions: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction).",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieInlaysOnlays120 = store.garanties.create({
     unite: "% BR - SS",
     montant: "120",
-    conditions: "Inlays-onlays paniers modéré et libre.",
-    subtilite: '',
+    perimetre: "Inlays-onlays (paniers modéré et libre)",
+    contraintes: [],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit.",
-    subtilite: '',
+    perimetre: "Prothèses fixes et inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 € — sans devis, remboursement réduit" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles120 = store.garanties.create({
     unite: "% BR - SS",
     montant: "120",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise.",
-    subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
+    perimetre: "Prothèses fixes et inlay-core sur dents non visibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Facture détaillant les numéros de dents requise" },
+      { categorie: 'alerte', libelle: "Montants remboursés inférieurs à ceux des prothèses sur dents visibles" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOrthodontie150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Orthodontie prise en charge par la SS. Devis obligatoire >1 000€.",
-    subtilite: '',
+    perimetre: "Orthodontie prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 €" },
+    ],
     besoin: catalogue.get('ORTHODONTIE'),
   });
   const garantieAuditifsClasseIiForfait100 = store.garanties.create({
     unite: "€/oreille",
     montant: "100",
-    conditions: "Équipements auditifs Classe II — forfait supplémentaire, complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille. Reste dans la limite du plafond global de 1 700€/oreille.",
-    subtilite: '',
+    perimetre: "Équipements auditifs Classe II — forfait supplémentaire (complément au 100 % BR-SS)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 4 ans minimum par oreille" },
+      { categorie: 'plafond', libelle: "Reste dans la limite du plafond global de 1 700 € par oreille" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
   composants['E2'] = store.composants.create({
@@ -600,178 +673,228 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieBiologie130 = store.garanties.create({
     unite: "% BR - SS",
     montant: "130",
-    conditions: "Analyses et examens de biologie médicale pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Analyses et examens de biologie médicale pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieConsultationsOptam200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Médecins conventionnés signataires OPTAM/OPTAM-CO (consultations, visites, téléconsultations, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, téléconsultations, actes techniques et imagerie auprès de médecins conventionnés signataires OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieConsultationsNonOptam180 = store.garanties.create({
     unite: "% BR - SS",
     montant: "180",
-    conditions: "Médecins conventionnés non signataires OPTAM (consultations, visites, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, actes techniques et imagerie auprès de médecins conventionnés non signataires OPTAM",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieConsultationsNonConventionne130 = store.garanties.create({
     unite: "% BR - SS",
     montant: "130",
-    conditions: "Praticiens non conventionnés — remboursement sur base du tarif d'autorité de la SS.",
-    subtilite: "Couverture réelle très faible malgré un pourcentage apparemment correct : le tarif d'autorité est de quelques euros.",
+    perimetre: "Consultations auprès de praticiens non conventionnés",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale (quelques euros) — couverture réelle très inférieure aux frais réels malgré le pourcentage affiché" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieParamedicaux130 = store.garanties.create({
     unite: "% BR - SS",
     montant: "130",
-    conditions: "Infirmiers, orthophonistes, orthoptistes, kinés, pédicures-podologues, ergothérapeutes, psychomotriciens pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Honoraires paramédicaux pris en charge par la Sécurité sociale (infirmiers, orthophonistes, orthoptistes, kinésithérapeutes, pédicures-podologues, ergothérapeutes, psychomotriciens)",
+    contraintes: [],
   });
   const garantieTransport130 = store.garanties.create({
     unite: "% BR - SS",
     montant: "130",
-    conditions: "Frais de transport pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Frais de transport pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieGrandAppareillageForfait300 = store.garanties.create({
     unite: "€/an",
     montant: "300",
-    conditions: "Forfait annuel complémentaire pour grand appareillage, par bénéficiaire (année civile).",
-    subtilite: '',
+    perimetre: "Forfait annuel complémentaire pour grand appareillage",
+    contraintes: [
+      { categorie: 'plafond', libelle: "300 € par an et par bénéficiaire (année civile)" },
+    ],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
   const garantiePetitAppareillage200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Orthopédie, prothèses mammaires, prothèse capillaire pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieHospiOptam200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation, y compris maternité) OPTAM/OPTAM-CO — chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHospiNonOptam180 = store.garanties.create({
     unite: "% BR - SS",
     montant: "180",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation) non OPTAM.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation auprès de médecins non signataires OPTAM",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHospiNonConventionne180 = store.garanties.create({
     unite: "% BR - SS",
     montant: "180",
-    conditions: "Hospitalisation auprès de praticiens non conventionnés, remboursement sur base du tarif d'autorité.",
-    subtilite: "Mêmes montants que non OPTAM mais base de calcul bien inférieure en pratique.",
+    perimetre: "Hospitalisation auprès de praticiens non conventionnés",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale — base de calcul bien inférieure aux frais réels en pratique" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreStandard50 = store.garanties.create({
     unite: "€/jour",
     montant: "50",
-    conditions: "Chambre particulière hors ambulatoire, y compris maternité. Limité à 30 jours/an en psychiatrie, 180 jours/an pour les autres séjours (année civile).",
-    subtilite: "Double plafond : durée + montant.",
+    perimetre: "Chambre particulière hors ambulatoire (y compris maternité)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "180 jours par an pour les séjours hors psychiatrie (année civile)" },
+      { categorie: 'plafond', libelle: "30 jours par an en psychiatrie" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieChambreAmbu30 = store.garanties.create({
     unite: "€/jour",
     montant: "30",
-    conditions: "Chambre particulière en hospitalisation ambulatoire. Limité à 15 jours/an par bénéficiaire (année civile).",
-    subtilite: "Forfait et plafond de durée inférieurs à la chambre particulière standard.",
+    perimetre: "Chambre particulière en hospitalisation ambulatoire",
+    contraintes: [
+      { categorie: 'plafond', libelle: "15 jours par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Forfait et plafond de durée inférieurs à ceux de la chambre particulière standard" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieNuitee20 = store.garanties.create({
     unite: "€/jour",
     montant: "20",
-    conditions: "Nuitée d'accompagnement (lit + repas du soir). Réservé aux enfants de moins de 16 ans et adultes de plus de 70 ans. Limité à 15 jours par hospitalisation.",
-    subtilite: "Condition d'âge restrictive.",
+    perimetre: "Nuitée d'accompagnement (lit + repas du soir)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Réservé aux enfants de moins de 16 ans et aux adultes de plus de 70 ans" },
+      { categorie: 'plafond', libelle: "15 jours par hospitalisation" },
+    ],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieOptiqueSimples200 = store.garanties.create({
     unite: "forfait €",
     montant: "200",
-    conditions: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture. Les forfaits intègrent le remboursement SS. Renouvellement tous les 2 ans (1 an si <16 ans). Devis obligatoire.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture, remboursement Sécurité sociale inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueComplexes300 = store.garanties.create({
     unite: "forfait €",
     montant: "300",
-    conditions: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux). Mêmes conditions de renouvellement et de devis.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueTresComplexes350 = store.garanties.create({
     unite: "forfait €",
     montant: "350",
-    conditions: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction).",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieLentillesSs125 = store.garanties.create({
     unite: "forfait €/an",
     montant: "125",
-    conditions: "Lentilles prises en charge ou non par la SS, par an et par bénéficiaire (année civile). Le forfait inclut le ticket modérateur. Au-delà, remboursement au ticket modérateur uniquement pour les lentilles SS.",
-    subtilite: '',
+    perimetre: "Lentilles de contact prises en charge ou non par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "125 € par an et par bénéficiaire (année civile), ticket modérateur inclus" },
+      { categorie: 'alerte', libelle: "Au-delà du forfait, remboursement au ticket modérateur uniquement pour les lentilles prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('LENTILLES'),
   });
   const garantieSoinsDentairesPaniers120 = store.garanties.create({
     unite: "% BR - SS",
     montant: "120",
-    conditions: "Soins dentaires paniers modéré et libre. Panier modéré limité aux HLF réglementaires.",
-    subtilite: '',
+    perimetre: "Soins dentaires (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
+    ],
   });
   const garantieInlaysOnlays150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Inlays-onlays paniers modéré et libre. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 500€ / à partir de la 2e 800€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: '',
+    perimetre: "Inlays-onlays (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Plafond annuel dentaire commun aux actes prothétiques : 500 € la 1ère année, 800 € à partir de la 2e" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, remboursement au ticket modérateur pour les prothèses prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 500€ / à partir de la 2e 800€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Carence déguisée : plafond 1ère année (500€) inférieur aux années suivantes (800€).",
+    perimetre: "Prothèses fixes et inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 € — sans devis, remboursement réduit" },
+      { categorie: 'delai', libelle: "Plafond réduit la 1ère année d'adhésion : 500 € contre 800 € à partir de la 2e année (carence déguisée)" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, remboursement au ticket modérateur pour les prothèses prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 500€ / à partir de la 2e 800€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
+    perimetre: "Prothèses fixes et inlay-core sur dents non visibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Facture détaillant les numéros de dents requise" },
+      { categorie: 'delai', libelle: "Plafond réduit la 1ère année d'adhésion : 500 € contre 800 € à partir de la 2e année" },
+      { categorie: 'alerte', libelle: "Montants remboursés inférieurs à ceux des prothèses sur dents visibles" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesHorsSs100 = store.garanties.create({
     unite: "forfait €/an",
     montant: "100",
-    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 500€ / à partir de la 2e 800€.",
-    subtilite: '',
+    perimetre: "Prothèses dentaires non prises en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "100 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'delai', libelle: "Plafond annuel dentaire commun aux actes prothétiques réduit la 1ère année : 500 € contre 800 € à partir de la 2e" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOrthodontie200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Orthodontie prise en charge par la SS. Devis obligatoire >1 000€.",
-    subtilite: '',
+    perimetre: "Orthodontie prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 €" },
+    ],
     besoin: catalogue.get('ORTHODONTIE'),
   });
   const garantieParodontologie100 = store.garanties.create({
     unite: "forfait €/an",
     montant: "100",
-    conditions: "Parodontologie non prise en charge par la SS. Par an et par bénéficiaire (année civile).",
-    subtilite: '',
+    perimetre: "Parodontologie non prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "100 € par an et par bénéficiaire (année civile)" },
+    ],
     besoin: catalogue.get('PARODONTOLOGIE'),
   });
   const garantieAuditifsClasseIiForfait200 = store.garanties.create({
     unite: "€/oreille",
     montant: "200",
-    conditions: "Équipements auditifs Classe II — forfait supplémentaire, complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille. Reste dans la limite du plafond global de 1 700€/oreille.",
-    subtilite: '',
+    perimetre: "Équipements auditifs Classe II — forfait supplémentaire (complément au 100 % BR-SS)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 4 ans minimum par oreille" },
+      { categorie: 'plafond', libelle: "Reste dans la limite du plafond global de 1 700 € par oreille" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
   composants['E3'] = store.composants.create({
@@ -828,146 +951,200 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieConsultationsOptam220 = store.garanties.create({
     unite: "% BR - SS",
     montant: "220",
-    conditions: "Médecins conventionnés signataires OPTAM/OPTAM-CO (consultations, visites, téléconsultations, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, téléconsultations, actes techniques et imagerie auprès de médecins conventionnés signataires OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieGrandAppareillageForfait500 = store.garanties.create({
     unite: "€/an",
     montant: "500",
-    conditions: "Forfait annuel complémentaire pour grand appareillage, par bénéficiaire (année civile).",
-    subtilite: '',
+    perimetre: "Forfait annuel complémentaire pour grand appareillage",
+    contraintes: [
+      { categorie: 'plafond', libelle: "500 € par an et par bénéficiaire (année civile)" },
+    ],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
   const garantiePetitAppareillage220 = store.garanties.create({
     unite: "% BR - SS",
     montant: "220",
-    conditions: "Orthopédie, prothèses mammaires, prothèse capillaire pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieHospiOptam250 = store.garanties.create({
     unite: "% BR - SS",
     montant: "250",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation, y compris maternité) OPTAM/OPTAM-CO — chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreStandard60 = store.garanties.create({
     unite: "€/jour",
     montant: "60",
-    conditions: "Chambre particulière hors ambulatoire, y compris maternité. Limité à 30 jours/an en psychiatrie, 180 jours/an pour les autres séjours (année civile).",
-    subtilite: "Double plafond : durée + montant.",
+    perimetre: "Chambre particulière hors ambulatoire (y compris maternité)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "180 jours par an pour les séjours hors psychiatrie (année civile)" },
+      { categorie: 'plafond', libelle: "30 jours par an en psychiatrie" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieChambreAmbu40 = store.garanties.create({
     unite: "€/jour",
     montant: "40",
-    conditions: "Chambre particulière en hospitalisation ambulatoire. Limité à 15 jours/an par bénéficiaire (année civile).",
-    subtilite: "Forfait et plafond de durée inférieurs à la chambre particulière standard.",
+    perimetre: "Chambre particulière en hospitalisation ambulatoire",
+    contraintes: [
+      { categorie: 'plafond', libelle: "15 jours par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Forfait et plafond de durée inférieurs à ceux de la chambre particulière standard" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieNuitee30 = store.garanties.create({
     unite: "€/jour",
     montant: "30",
-    conditions: "Nuitée d'accompagnement (lit + repas du soir). Réservé aux enfants de moins de 16 ans et adultes de plus de 70 ans. Limité à 15 jours par hospitalisation.",
-    subtilite: "Condition d'âge restrictive.",
+    perimetre: "Nuitée d'accompagnement (lit + repas du soir)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Réservé aux enfants de moins de 16 ans et aux adultes de plus de 70 ans" },
+      { categorie: 'plafond', libelle: "15 jours par hospitalisation" },
+    ],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieOptiqueSimples250 = store.garanties.create({
     unite: "forfait €",
     montant: "250",
-    conditions: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture. Les forfaits intègrent le remboursement SS. Renouvellement tous les 2 ans (1 an si <16 ans). Devis obligatoire.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture, remboursement Sécurité sociale inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueComplexes400 = store.garanties.create({
     unite: "forfait €",
     montant: "400",
-    conditions: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux). Mêmes conditions de renouvellement et de devis.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueTresComplexes450 = store.garanties.create({
     unite: "forfait €",
     montant: "450",
-    conditions: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction).",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieLentillesSs175 = store.garanties.create({
     unite: "forfait €/an",
     montant: "175",
-    conditions: "Lentilles prises en charge ou non par la SS, par an et par bénéficiaire (année civile). Le forfait inclut le ticket modérateur. Au-delà, remboursement au ticket modérateur uniquement pour les lentilles SS.",
-    subtilite: '',
+    perimetre: "Lentilles de contact prises en charge ou non par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "175 € par an et par bénéficiaire (année civile), ticket modérateur inclus" },
+      { categorie: 'alerte', libelle: "Au-delà du forfait, remboursement au ticket modérateur uniquement pour les lentilles prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('LENTILLES'),
   });
   const garantieChirurgieRefractive300 = store.garanties.create({
     unite: "€/œil/an",
     montant: "300",
-    conditions: "Chirurgie réfractive par an et par bénéficiaire (année civile). Devis obligatoire.",
-    subtilite: "Coût réel d'une chirurgie réfractive : 1 000 à 3 000€ par œil.",
+    perimetre: "Chirurgie réfractive des yeux",
+    contraintes: [
+      { categorie: 'plafond', libelle: "300 € par œil par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+      { categorie: 'alerte', libelle: "Coût réel d'une chirurgie réfractive : 1 000 à 3 000 € par œil — reste à charge significatif" },
+    ],
     besoin: catalogue.get('CHIRURGIE_REFRACTIVE'),
   });
   const garantieSoinsDentairesPaniers150 = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Soins dentaires paniers modéré et libre. Panier modéré limité aux HLF réglementaires.",
-    subtilite: '',
+    perimetre: "Soins dentaires (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
+    ],
   });
   const garantieInlaysOnlays200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Inlays-onlays paniers modéré et libre. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: '',
+    perimetre: "Inlays-onlays (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Plafond annuel dentaire commun aux actes prothétiques : 700 € la 1ère année, 1 000 € à partir de la 2e" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, remboursement au ticket modérateur pour les prothèses prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles250 = store.garanties.create({
     unite: "% BR - SS",
     montant: "250",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Carence déguisée : plafond 1ère année (700€) inférieur aux années suivantes (1 000€).",
+    perimetre: "Prothèses fixes et inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 € — sans devis, remboursement réduit" },
+      { categorie: 'delai', libelle: "Plafond réduit la 1ère année d'adhésion : 700 € contre 1 000 € à partir de la 2e année (carence déguisée)" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, remboursement au ticket modérateur pour les prothèses prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
+    perimetre: "Prothèses fixes et inlay-core sur dents non visibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Facture détaillant les numéros de dents requise" },
+      { categorie: 'delai', libelle: "Plafond réduit la 1ère année d'adhésion : 700 € contre 1 000 € à partir de la 2e année" },
+      { categorie: 'alerte', libelle: "Montants remboursés inférieurs à ceux des prothèses sur dents visibles" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesHorsSs200 = store.garanties.create({
     unite: "forfait €/an",
     montant: "200",
-    conditions: "Prothèses non prises en charge par la SS. Par an et par bénéficiaire (année civile). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€.",
-    subtilite: '',
+    perimetre: "Prothèses dentaires non prises en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "200 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'delai', libelle: "Plafond annuel dentaire commun aux actes prothétiques réduit la 1ère année : 700 € contre 1 000 € à partir de la 2e" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOrthodontie300 = store.garanties.create({
     unite: "% BR - SS",
     montant: "300",
-    conditions: "Orthodontie prise en charge par la SS. Devis obligatoire >1 000€.",
-    subtilite: '',
+    perimetre: "Orthodontie prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 €" },
+    ],
     besoin: catalogue.get('ORTHODONTIE'),
   });
   const garantieParodontologie150 = store.garanties.create({
     unite: "forfait €/an",
     montant: "150",
-    conditions: "Parodontologie non prise en charge par la SS. Par an et par bénéficiaire (année civile).",
-    subtilite: '',
+    perimetre: "Parodontologie non prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "150 € par an et par bénéficiaire (année civile)" },
+    ],
     besoin: catalogue.get('PARODONTOLOGIE'),
   });
   const garantieImplantologie250 = store.garanties.create({
     unite: "€/implant",
     montant: "250",
-    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 700€ / à partir de la 2e 1 000€.",
-    subtilite: "Coût réel d'un implant : 1 000 à 2 500€.",
+    perimetre: "Forfait Implantologie (couvre l'implant, pas la couronne)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Limité à 2 implants par an et par bénéficiaire (année civile)" },
+      { categorie: 'plafond', libelle: "Plafond annuel dentaire commun aux actes prothétiques : 700 € la 1ère année, 1 000 € à partir de la 2e" },
+      { categorie: 'alerte', libelle: "Coût réel d'un implant : 1 000 à 2 500 € — reste à charge significatif" },
+    ],
     besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
   const garantieAuditifsClasseIiForfait300 = store.garanties.create({
     unite: "€/oreille",
     montant: "300",
-    conditions: "Équipements auditifs Classe II — forfait supplémentaire, complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille. Reste dans la limite du plafond global de 1 700€/oreille.",
-    subtilite: '',
+    perimetre: "Équipements auditifs Classe II — forfait supplémentaire (complément au 100 % BR-SS)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 4 ans minimum par oreille" },
+      { categorie: 'plafond', libelle: "Reste dans la limite du plafond global de 1 700 € par oreille" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
   composants['E4'] = store.composants.create({
@@ -1026,139 +1203,190 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieConsultationsOptam250 = store.garanties.create({
     unite: "% BR - SS",
     montant: "250",
-    conditions: "Médecins conventionnés signataires OPTAM/OPTAM-CO (consultations, visites, téléconsultations, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, téléconsultations, actes techniques et imagerie auprès de médecins conventionnés signataires OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieGrandAppareillageForfait1000 = store.garanties.create({
     unite: "€/an",
     montant: "1000",
-    conditions: "Forfait annuel complémentaire pour grand appareillage, par bénéficiaire (année civile).",
-    subtilite: '',
+    perimetre: "Forfait annuel complémentaire pour grand appareillage",
+    contraintes: [
+      { categorie: 'plafond', libelle: "1 000 € par an et par bénéficiaire (année civile)" },
+    ],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
   const garantiePetitAppareillage300 = store.garanties.create({
     unite: "% BR - SS",
     montant: "300",
-    conditions: "Orthopédie, prothèses mammaires, prothèse capillaire pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieHospiOptam300 = store.garanties.create({
     unite: "% BR - SS",
     montant: "300",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation, y compris maternité) OPTAM/OPTAM-CO — chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreStandard80 = store.garanties.create({
     unite: "€/jour",
     montant: "80",
-    conditions: "Chambre particulière hors ambulatoire, y compris maternité. Limité à 30 jours/an en psychiatrie, 180 jours/an pour les autres séjours (année civile).",
-    subtilite: "Double plafond : durée + montant.",
+    perimetre: "Chambre particulière hors ambulatoire (y compris maternité)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "180 jours par an pour les séjours hors psychiatrie (année civile)" },
+      { categorie: 'plafond', libelle: "30 jours par an en psychiatrie" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieChambreAmbu60 = store.garanties.create({
     unite: "€/jour",
     montant: "60",
-    conditions: "Chambre particulière en hospitalisation ambulatoire. Limité à 15 jours/an par bénéficiaire (année civile).",
-    subtilite: "Forfait et plafond de durée inférieurs à la chambre particulière standard.",
+    perimetre: "Chambre particulière en hospitalisation ambulatoire",
+    contraintes: [
+      { categorie: 'plafond', libelle: "15 jours par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Forfait et plafond de durée inférieurs à ceux de la chambre particulière standard" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieNuitee40 = store.garanties.create({
     unite: "€/jour",
     montant: "40",
-    conditions: "Nuitée d'accompagnement (lit + repas du soir). Réservé aux enfants de moins de 16 ans et adultes de plus de 70 ans. Limité à 15 jours par hospitalisation.",
-    subtilite: "Condition d'âge restrictive.",
+    perimetre: "Nuitée d'accompagnement (lit + repas du soir)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Réservé aux enfants de moins de 16 ans et aux adultes de plus de 70 ans" },
+      { categorie: 'plafond', libelle: "15 jours par hospitalisation" },
+    ],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieOptiqueSimples300 = store.garanties.create({
     unite: "forfait €",
     montant: "300",
-    conditions: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture. Les forfaits intègrent le remboursement SS. Renouvellement tous les 2 ans (1 an si <16 ans). Devis obligatoire.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture, remboursement Sécurité sociale inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueComplexes500 = store.garanties.create({
     unite: "forfait €",
     montant: "500",
-    conditions: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux). Mêmes conditions de renouvellement et de devis.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueTresComplexes550 = store.garanties.create({
     unite: "forfait €",
     montant: "550",
-    conditions: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction).",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieLentillesSs185 = store.garanties.create({
     unite: "forfait €/an",
     montant: "185",
-    conditions: "Lentilles prises en charge ou non par la SS, par an et par bénéficiaire (année civile). Le forfait inclut le ticket modérateur. Au-delà, remboursement au ticket modérateur uniquement pour les lentilles SS.",
-    subtilite: '',
+    perimetre: "Lentilles de contact prises en charge ou non par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "185 € par an et par bénéficiaire (année civile), ticket modérateur inclus" },
+      { categorie: 'alerte', libelle: "Au-delà du forfait, remboursement au ticket modérateur uniquement pour les lentilles prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('LENTILLES'),
   });
   const garantieChirurgieRefractive400 = store.garanties.create({
     unite: "€/œil/an",
     montant: "400",
-    conditions: "Chirurgie réfractive par an et par bénéficiaire (année civile). Devis obligatoire.",
-    subtilite: "Coût réel de 1 000-3 000€/œil.",
+    perimetre: "Chirurgie réfractive des yeux",
+    contraintes: [
+      { categorie: 'plafond', libelle: "400 € par œil par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+      { categorie: 'alerte', libelle: "Coût réel d'une chirurgie réfractive : 1 000 à 3 000 € par œil — reste à charge significatif" },
+    ],
     besoin: catalogue.get('CHIRURGIE_REFRACTIVE'),
   });
   const garantieSoinsDentairesPaniers180 = store.garanties.create({
     unite: "% BR - SS",
     montant: "180",
-    conditions: "Soins dentaires paniers modéré et libre. Panier modéré limité aux HLF réglementaires.",
-    subtilite: '',
+    perimetre: "Soins dentaires (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
+    ],
   });
   const garantieInlaysOnlays250 = store.garanties.create({
     unite: "% BR - SS",
     montant: "250",
-    conditions: "Inlays-onlays paniers modéré et libre. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 800€ / à partir de la 2e 1 200€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: '',
+    perimetre: "Inlays-onlays (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Plafond annuel dentaire commun aux actes prothétiques : 800 € la 1ère année, 1 200 € à partir de la 2e" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, remboursement au ticket modérateur pour les prothèses prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles350 = store.garanties.create({
     unite: "% BR - SS",
     montant: "350",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 800€ / à partir de la 2e 1 200€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Carence déguisée : plafond 1ère année (800€) inférieur aux années suivantes (1 200€).",
+    perimetre: "Prothèses fixes et inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 € — sans devis, remboursement réduit" },
+      { categorie: 'delai', libelle: "Plafond réduit la 1ère année d'adhésion : 800 € contre 1 200 € à partir de la 2e année (carence déguisée)" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, remboursement au ticket modérateur pour les prothèses prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles300 = store.garanties.create({
     unite: "% BR - SS",
     montant: "300",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 800€ / à partir de la 2e 1 200€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
+    perimetre: "Prothèses fixes et inlay-core sur dents non visibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Facture détaillant les numéros de dents requise" },
+      { categorie: 'delai', libelle: "Plafond réduit la 1ère année d'adhésion : 800 € contre 1 200 € à partir de la 2e année" },
+      { categorie: 'alerte', libelle: "Montants remboursés inférieurs à ceux des prothèses sur dents visibles" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOrthodontie400 = store.garanties.create({
     unite: "% BR - SS",
     montant: "400",
-    conditions: "Orthodontie prise en charge par la SS. Devis obligatoire >1 000€.",
-    subtilite: '',
+    perimetre: "Orthodontie prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 €" },
+    ],
     besoin: catalogue.get('ORTHODONTIE'),
   });
   const garantieParodontologie200 = store.garanties.create({
     unite: "forfait €/an",
     montant: "200",
-    conditions: "Parodontologie non prise en charge par la SS. Par an et par bénéficiaire (année civile).",
-    subtilite: '',
+    perimetre: "Parodontologie non prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "200 € par an et par bénéficiaire (année civile)" },
+    ],
     besoin: catalogue.get('PARODONTOLOGIE'),
   });
   const garantieImplantologie500 = store.garanties.create({
     unite: "€/implant",
     montant: "500",
-    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 800€ / à partir de la 2e 1 200€.",
-    subtilite: "Coût réel : 1 000-2 500€ par implant.",
+    perimetre: "Forfait Implantologie (couvre l'implant, pas la couronne)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Limité à 2 implants par an et par bénéficiaire (année civile)" },
+      { categorie: 'plafond', libelle: "Plafond annuel dentaire commun aux actes prothétiques : 800 € la 1ère année, 1 200 € à partir de la 2e" },
+      { categorie: 'alerte', libelle: "Coût réel d'un implant : 1 000 à 2 500 € — reste à charge significatif" },
+    ],
     besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
   const garantieAuditifsClasseIiForfait400 = store.garanties.create({
     unite: "€/oreille",
     montant: "400",
-    conditions: "Équipements auditifs Classe II — forfait supplémentaire, complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille. Reste dans la limite du plafond global de 1 700€/oreille.",
-    subtilite: '',
+    perimetre: "Équipements auditifs Classe II — forfait supplémentaire (complément au 100 % BR-SS)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 4 ans minimum par oreille" },
+      { categorie: 'plafond', libelle: "Reste dans la limite du plafond global de 1 700 € par oreille" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
   composants['E5'] = store.composants.create({
@@ -1217,139 +1445,190 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieConsultationsOptam300 = store.garanties.create({
     unite: "% BR - SS",
     montant: "300",
-    conditions: "Médecins conventionnés signataires OPTAM/OPTAM-CO (consultations, visites, téléconsultations, actes techniques, imagerie).",
-    subtilite: '',
+    perimetre: "Consultations, visites, téléconsultations, actes techniques et imagerie auprès de médecins conventionnés signataires OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieGrandAppareillageForfait2000 = store.garanties.create({
     unite: "€/an",
     montant: "2000",
-    conditions: "Forfait annuel complémentaire pour grand appareillage, par bénéficiaire (année civile).",
-    subtilite: "Forfait maximum de la gamme.",
+    perimetre: "Forfait annuel complémentaire pour grand appareillage",
+    contraintes: [
+      { categorie: 'plafond', libelle: "2 000 € par an et par bénéficiaire (année civile) — forfait maximum de la gamme" },
+    ],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
   const garantiePetitAppareillage400 = store.garanties.create({
     unite: "% BR - SS",
     montant: "400",
-    conditions: "Orthopédie, prothèses mammaires, prothèse capillaire pris en charge par la SS.",
-    subtilite: '',
+    perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieHospiOptam400 = store.garanties.create({
     unite: "% BR - SS",
     montant: "400",
-    conditions: "Honoraires chirurgicaux et médicaux (hospitalisation, y compris maternité) OPTAM/OPTAM-CO — chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie.",
-    subtilite: '',
+    perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
+    contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreStandard100 = store.garanties.create({
     unite: "€/jour",
     montant: "100",
-    conditions: "Chambre particulière hors ambulatoire, y compris maternité. Limité à 30 jours/an en psychiatrie, 180 jours/an pour les autres séjours (année civile).",
-    subtilite: "Double plafond : durée + montant.",
+    perimetre: "Chambre particulière hors ambulatoire (y compris maternité)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "180 jours par an pour les séjours hors psychiatrie (année civile)" },
+      { categorie: 'plafond', libelle: "30 jours par an en psychiatrie" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieChambreAmbu80 = store.garanties.create({
     unite: "€/jour",
     montant: "80",
-    conditions: "Chambre particulière en hospitalisation ambulatoire. Limité à 15 jours/an par bénéficiaire (année civile).",
-    subtilite: "Forfait et plafond de durée inférieurs à la chambre particulière standard.",
+    perimetre: "Chambre particulière en hospitalisation ambulatoire",
+    contraintes: [
+      { categorie: 'plafond', libelle: "15 jours par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Forfait et plafond de durée inférieurs à ceux de la chambre particulière standard" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieNuitee50 = store.garanties.create({
     unite: "€/jour",
     montant: "50",
-    conditions: "Nuitée d'accompagnement (lit + repas du soir). Réservé aux enfants de moins de 16 ans et adultes de plus de 70 ans. Limité à 15 jours par hospitalisation.",
-    subtilite: "Condition d'âge restrictive.",
+    perimetre: "Nuitée d'accompagnement (lit + repas du soir)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Réservé aux enfants de moins de 16 ans et aux adultes de plus de 70 ans" },
+      { categorie: 'plafond', libelle: "15 jours par hospitalisation" },
+    ],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieOptiqueSimples420 = store.garanties.create({
     unite: "forfait €",
     montant: "420",
-    conditions: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture. Les forfaits intègrent le remboursement SS. Renouvellement tous les 2 ans (1 an si <16 ans). Devis obligatoire.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres simple foyer (unifocaux). Forfait pour 2 verres + 1 monture, remboursement Sécurité sociale inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueComplexes650 = store.garanties.create({
     unite: "forfait €",
     montant: "650",
-    conditions: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux). Mêmes conditions de renouvellement et de devis.",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres complexes (unifocaux forte correction, progressifs, multifocaux)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueTresComplexes700 = store.garanties.create({
     unite: "forfait €",
     montant: "700",
-    conditions: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction).",
-    subtilite: '',
+    perimetre: "Équipement optique Classe B — verres très complexes (multifocaux et progressifs à forte correction)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans (tous les ans pour les moins de 16 ans)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieLentillesSs300 = store.garanties.create({
     unite: "forfait €/an",
     montant: "300",
-    conditions: "Lentilles prises en charge ou non par la SS, par an et par bénéficiaire (année civile). Le forfait inclut le ticket modérateur. Au-delà, remboursement au ticket modérateur uniquement pour les lentilles SS.",
-    subtilite: '',
+    perimetre: "Lentilles de contact prises en charge ou non par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "300 € par an et par bénéficiaire (année civile), ticket modérateur inclus" },
+      { categorie: 'alerte', libelle: "Au-delà du forfait, remboursement au ticket modérateur uniquement pour les lentilles prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('LENTILLES'),
   });
   const garantieChirurgieRefractive500 = store.garanties.create({
     unite: "€/œil/an",
     montant: "500",
-    conditions: "Chirurgie réfractive par an et par bénéficiaire (année civile). Devis obligatoire.",
-    subtilite: "Coût réel d'une chirurgie réfractive : 1 000 à 3 000€ par œil.",
+    perimetre: "Chirurgie réfractive des yeux",
+    contraintes: [
+      { categorie: 'plafond', libelle: "500 € par œil par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire" },
+      { categorie: 'alerte', libelle: "Coût réel d'une chirurgie réfractive : 1 000 à 3 000 € par œil — reste à charge significatif" },
+    ],
     besoin: catalogue.get('CHIRURGIE_REFRACTIVE'),
   });
   const garantieSoinsDentairesPaniers200 = store.garanties.create({
     unite: "% BR - SS",
     montant: "200",
-    conditions: "Soins dentaires paniers modéré et libre. Panier modéré limité aux HLF réglementaires.",
-    subtilite: '',
+    perimetre: "Soins dentaires (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
+    ],
   });
   const garantieInlaysOnlays300 = store.garanties.create({
     unite: "% BR - SS",
     montant: "300",
-    conditions: "Inlays-onlays paniers modéré et libre. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 1 000€ / à partir de la 2e 1 500€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: '',
+    perimetre: "Inlays-onlays (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Plafond annuel dentaire commun aux actes prothétiques : 1 000 € la 1ère année, 1 500 € à partir de la 2e" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, remboursement au ticket modérateur pour les prothèses prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesVisibles500 = store.garanties.create({
     unite: "% BR - SS",
     montant: "500",
-    conditions: "Prothèses fixes, inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre). Pris en charge par la SS. Devis obligatoire >1 000€, sinon remboursement réduit. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 1 000€ / à partir de la 2e 1 500€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Carence déguisée : plafond 1ère année (1 000€) inférieur aux années suivantes (1 500€).",
+    perimetre: "Prothèses fixes et inlay-core sur dents visibles + appareils dentaires amovibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 € — sans devis, remboursement réduit" },
+      { categorie: 'delai', libelle: "Plafond réduit la 1ère année d'adhésion : 1 000 € contre 1 500 € à partir de la 2e année (carence déguisée)" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, remboursement au ticket modérateur pour les prothèses prises en charge par la Sécurité sociale" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieProthesesFixesNonVisibles450 = store.garanties.create({
     unite: "% BR - SS",
     montant: "450",
-    conditions: "Prothèses fixes, inlay-core sur dents non visibles (paniers modéré et libre). Facture détaillant les numéros de dents requise. Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 1 000€ / à partir de la 2e 1 500€. Au-delà, remboursement au ticket modérateur pour les prothèses SS.",
-    subtilite: "Montants inférieurs aux prothèses sur dents visibles.",
+    perimetre: "Prothèses fixes et inlay-core sur dents non visibles (paniers modéré et libre)",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Facture détaillant les numéros de dents requise" },
+      { categorie: 'delai', libelle: "Plafond réduit la 1ère année d'adhésion : 1 000 € contre 1 500 € à partir de la 2e année" },
+      { categorie: 'alerte', libelle: "Montants remboursés inférieurs à ceux des prothèses sur dents visibles" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOrthodontie500 = store.garanties.create({
     unite: "% BR - SS",
     montant: "500",
-    conditions: "Orthodontie prise en charge par la SS. Devis obligatoire >1 000€.",
-    subtilite: '',
+    perimetre: "Orthodontie prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Devis préalable obligatoire au-delà de 1 000 €" },
+    ],
     besoin: catalogue.get('ORTHODONTIE'),
   });
   const garantieParodontologie350 = store.garanties.create({
     unite: "forfait €/an",
     montant: "350",
-    conditions: "Parodontologie non prise en charge par la SS. Par an et par bénéficiaire (année civile).",
-    subtilite: '',
+    perimetre: "Parodontologie non prise en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "350 € par an et par bénéficiaire (année civile)" },
+    ],
     besoin: catalogue.get('PARODONTOLOGIE'),
   });
   const garantieImplantologie700 = store.garanties.create({
     unite: "€/implant",
     montant: "700",
-    conditions: "Forfait Implantologie — limité à 2 implants par an et par bénéficiaire (année civile). Couvre uniquement l'implant (pas la couronne). Soumis au plafond annuel dentaire commun aux actes prothétiques : 1ère année 1 000€ / à partir de la 2e 1 500€.",
-    subtilite: "Coût réel d'un implant : 1 000 à 2 500€.",
+    perimetre: "Forfait Implantologie (couvre l'implant, pas la couronne)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Limité à 2 implants par an et par bénéficiaire (année civile)" },
+      { categorie: 'plafond', libelle: "Plafond annuel dentaire commun aux actes prothétiques : 1 000 € la 1ère année, 1 500 € à partir de la 2e" },
+      { categorie: 'alerte', libelle: "Coût réel d'un implant : 1 000 à 2 500 € — reste à charge significatif" },
+    ],
     besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
   const garantieAuditifsClasseIiForfait500 = store.garanties.create({
     unite: "€/oreille",
     montant: "500",
-    conditions: "Équipements auditifs Classe II — forfait supplémentaire, complément au 100% BR-SS. Renouvellement tous les 4 ans minimum par oreille. Reste dans la limite du plafond global de 1 700€/oreille.",
-    subtilite: '',
+    perimetre: "Équipements auditifs Classe II — forfait supplémentaire (complément au 100 % BR-SS)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 4 ans minimum par oreille" },
+      { categorie: 'plafond', libelle: "Reste dans la limite du plafond global de 1 700 € par oreille" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
   composants['E6'] = store.composants.create({
@@ -1408,36 +1687,50 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieMedecinesDouces30 = store.garanties.create({
     unite: "€/séance",
     montant: "30",
-    conditions: "Professionnels de santé non pris en charge par la SS. Limite de 5 séances par an et par bénéficiaire (année civile), commune à l'ensemble des praticiens listés (ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue).",
-    subtilite: "Plafond de 5 séances/an partagé entre tous les praticiens listés — 3 séances d'ostéopathe + 2 de psychologue épuisent le quota.",
+    perimetre: "Professionnels de santé non pris en charge par la Sécurité sociale (médecines douces : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien / nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "5 séances par an et par bénéficiaire (année civile), plafond commun à tous les praticiens listés — 3 séances d'ostéopathe + 2 de psychologue épuisent le quota" },
+    ],
     besoin: catalogue.get('MEDECINES_DOUCES'),
   });
   const garantieVaccinsContraception40 = store.garanties.create({
     unite: "€/an",
     montant: "40",
-    conditions: "Vaccins et contraception prescrits non pris en charge par la SS. Forfait annuel par bénéficiaire (année civile).",
-    subtilite: "Forfait commun aux vaccins hors SS et à la contraception hors SS (ventilation interne non précisée).",
+    perimetre: "Vaccins et contraception prescrits non pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "40 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Forfait commun aux vaccins hors Sécurité sociale et à la contraception hors Sécurité sociale — ventilation interne non précisée" },
+    ],
     besoin: catalogue.get('CONTRACEPTION_HORS_SS'),
   });
   const garantieAllocationNaissance100 = store.garanties.create({
     unite: "€/enfant",
     montant: "100",
-    conditions: "Allocation naissance ou adoption, versée sur présentation de l'acte de naissance ou d'adoption.",
-    subtilite: '',
+    perimetre: "Allocation naissance ou adoption",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Versée sur présentation de l'acte de naissance ou d'adoption" },
+    ],
     besoin: catalogue.get('ALLOCATION_NAISSANCE'),
   });
   const garantieFIV100 = store.garanties.create({
     unite: "€/FIV",
     montant: "100",
-    conditions: "Fécondations in vitro (FIV) non prises en charge par la SS. Limité à 2 FIV par an et par bénéficiaire (année civile).",
-    subtilite: "Critère « non prises en charge par la SS » non explicité (tentatives au-delà du quota SS ou hors critères d'âge).",
+    perimetre: "Fécondations in vitro (FIV) non prises en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "2 FIV par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Critère « non prises en charge par la Sécurité sociale » non explicité — probablement tentatives au-delà du quota SS ou hors critères d'âge" },
+    ],
     besoin: catalogue.get('FIV'),
   });
   const garantiePostCancer250 = store.garanties.create({
     unite: "€/an",
     montant: "250",
-    conditions: "Complément équipements post cancer — post rayons/chimio. Remboursement sur facture nominative. Postes couverts : complément sur prothèse capillaire, prothèse mammaire, lingerie post-mastectomie. Par an et par bénéficiaire (année civile).",
-    subtilite: "Articulation avec le petit appareillage de la base Équilibre (prothèses mammaires / capillaire en % BR-SS) non précisée — cumul ou complément après épuisement.",
+    perimetre: "Complément équipements post cancer (post rayons / chimio) : prothèse capillaire, prothèse mammaire, lingerie post-mastectomie",
+    contraintes: [
+      { categorie: 'plafond', libelle: "250 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Remboursement sur facture nominative" },
+      { categorie: 'alerte', libelle: "Articulation avec le petit appareillage de la base Équilibre non précisée — cumul ou complément après épuisement à vérifier" },
+    ],
     besoin: catalogue.get('POST_CANCER'),
   });
   composants['PackJeunesPC1'] = store.composants.create({
@@ -1457,36 +1750,50 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieMedecinesDouces40 = store.garanties.create({
     unite: "€/séance",
     montant: "40",
-    conditions: "Professionnels de santé non pris en charge par la SS. Limite de 5 séances par an et par bénéficiaire (année civile), commune à l'ensemble des praticiens listés (ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue).",
-    subtilite: "Plafond de 5 séances/an partagé entre tous les praticiens listés.",
+    perimetre: "Professionnels de santé non pris en charge par la Sécurité sociale (médecines douces : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien / nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "5 séances par an et par bénéficiaire (année civile), plafond commun à tous les praticiens listés" },
+    ],
     besoin: catalogue.get('MEDECINES_DOUCES'),
   });
   const garantieVaccinsContraception60 = store.garanties.create({
     unite: "€/an",
     montant: "60",
-    conditions: "Vaccins et contraception prescrits non pris en charge par la SS. Forfait annuel par bénéficiaire (année civile).",
-    subtilite: "Forfait commun aux vaccins hors SS et à la contraception hors SS (ventilation interne non précisée).",
+    perimetre: "Vaccins et contraception prescrits non pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "60 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Forfait commun aux vaccins hors Sécurité sociale et à la contraception hors Sécurité sociale — ventilation interne non précisée" },
+    ],
     besoin: catalogue.get('CONTRACEPTION_HORS_SS'),
   });
   const garantieAllocationNaissance200 = store.garanties.create({
     unite: "€/enfant",
     montant: "200",
-    conditions: "Allocation naissance ou adoption, versée sur présentation de l'acte de naissance ou d'adoption.",
-    subtilite: '',
+    perimetre: "Allocation naissance ou adoption",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Versée sur présentation de l'acte de naissance ou d'adoption" },
+    ],
     besoin: catalogue.get('ALLOCATION_NAISSANCE'),
   });
   const garantieFIV200 = store.garanties.create({
     unite: "€/FIV",
     montant: "200",
-    conditions: "Fécondations in vitro (FIV) non prises en charge par la SS. Limité à 2 FIV par an et par bénéficiaire (année civile).",
-    subtilite: "Critère « non prises en charge par la SS » non explicité.",
+    perimetre: "Fécondations in vitro (FIV) non prises en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "2 FIV par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Critère « non prises en charge par la Sécurité sociale » non explicité" },
+    ],
     besoin: catalogue.get('FIV'),
   });
   const garantiePostCancer500 = store.garanties.create({
     unite: "€/an",
     montant: "500",
-    conditions: "Complément équipements post cancer — post rayons/chimio. Remboursement sur facture nominative. Postes couverts : complément sur prothèse capillaire, prothèse mammaire, lingerie post-mastectomie. Par an et par bénéficiaire (année civile).",
-    subtilite: "Articulation avec le petit appareillage de la base Équilibre non précisée (cumul ou complément après épuisement).",
+    perimetre: "Complément équipements post cancer (post rayons / chimio) : prothèse capillaire, prothèse mammaire, lingerie post-mastectomie",
+    contraintes: [
+      { categorie: 'plafond', libelle: "500 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Remboursement sur facture nominative" },
+      { categorie: 'alerte', libelle: "Articulation avec le petit appareillage de la base Équilibre non précisée — cumul ou complément après épuisement à vérifier" },
+    ],
     besoin: catalogue.get('POST_CANCER'),
   });
   composants['PackJeunesPC2'] = store.composants.create({
@@ -1506,36 +1813,50 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieMedecinesDouces50 = store.garanties.create({
     unite: "€/séance",
     montant: "50",
-    conditions: "Professionnels de santé non pris en charge par la SS. Limite de 5 séances par an et par bénéficiaire (année civile), commune à l'ensemble des praticiens listés (ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue).",
-    subtilite: "Plafond de 5 séances/an partagé entre tous les praticiens listés.",
+    perimetre: "Professionnels de santé non pris en charge par la Sécurité sociale (médecines douces : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien / nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "5 séances par an et par bénéficiaire (année civile), plafond commun à tous les praticiens listés" },
+    ],
     besoin: catalogue.get('MEDECINES_DOUCES'),
   });
   const garantieVaccinsContraception80 = store.garanties.create({
     unite: "€/an",
     montant: "80",
-    conditions: "Vaccins et contraception prescrits non pris en charge par la SS. Forfait annuel par bénéficiaire (année civile).",
-    subtilite: "Forfait commun aux vaccins hors SS et à la contraception hors SS (ventilation interne non précisée).",
+    perimetre: "Vaccins et contraception prescrits non pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "80 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Forfait commun aux vaccins hors Sécurité sociale et à la contraception hors Sécurité sociale — ventilation interne non précisée" },
+    ],
     besoin: catalogue.get('CONTRACEPTION_HORS_SS'),
   });
   const garantieAllocationNaissance400 = store.garanties.create({
     unite: "€/enfant",
     montant: "400",
-    conditions: "Allocation naissance ou adoption, versée sur présentation de l'acte de naissance ou d'adoption.",
-    subtilite: '',
+    perimetre: "Allocation naissance ou adoption",
+    contraintes: [
+      { categorie: 'formalite', libelle: "Versée sur présentation de l'acte de naissance ou d'adoption" },
+    ],
     besoin: catalogue.get('ALLOCATION_NAISSANCE'),
   });
   const garantieFIV300 = store.garanties.create({
     unite: "€/FIV",
     montant: "300",
-    conditions: "Fécondations in vitro (FIV) non prises en charge par la SS. Limité à 2 FIV par an et par bénéficiaire (année civile).",
-    subtilite: "Critère « non prises en charge par la SS » non explicité.",
+    perimetre: "Fécondations in vitro (FIV) non prises en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "2 FIV par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Critère « non prises en charge par la Sécurité sociale » non explicité" },
+    ],
     besoin: catalogue.get('FIV'),
   });
   const garantiePostCancer1000 = store.garanties.create({
     unite: "€/an",
     montant: "1000",
-    conditions: "Complément équipements post cancer — post rayons/chimio. Remboursement sur facture nominative. Postes couverts : complément sur prothèse capillaire, prothèse mammaire, lingerie post-mastectomie. Par an et par bénéficiaire (année civile).",
-    subtilite: "Articulation avec le petit appareillage de la base Équilibre non précisée.",
+    perimetre: "Complément équipements post cancer (post rayons / chimio) : prothèse capillaire, prothèse mammaire, lingerie post-mastectomie",
+    contraintes: [
+      { categorie: 'plafond', libelle: "1 000 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Remboursement sur facture nominative" },
+      { categorie: 'alerte', libelle: "Articulation avec le petit appareillage de la base Équilibre non précisée" },
+    ],
     besoin: catalogue.get('POST_CANCER'),
   });
   composants['PackJeunesPC3'] = store.composants.create({
@@ -1555,28 +1876,39 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieMedecinesDoucesSeniors30 = store.garanties.create({
     unite: "€/séance",
     montant: "30",
-    conditions: "Professionnels de santé non pris en charge par la SS. 5 séances max par an. Praticiens couverts : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue.",
-    subtilite: "Plafond de 5 séances/an vraisemblablement commun à tous les praticiens listés (règle explicitement énoncée dans la note (2) du Pack Jeunes, non reprise dans les notes Seniors).",
+    perimetre: "Professionnels de santé non pris en charge par la Sécurité sociale (médecines douces : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien / nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "5 séances par an maximum, plafond vraisemblablement commun à tous les praticiens listés" },
+    ],
     besoin: catalogue.get('MEDECINES_DOUCES'),
   });
   const garantieVaccinsHorsSs40 = store.garanties.create({
     unite: "€/an",
     montant: "40",
-    conditions: "Vaccins prescrits non pris en charge par la SS. Forfait annuel par bénéficiaire (année civile).",
-    subtilite: "Contrairement au Pack Jeunes, la contraception hors SS n'est PAS couverte.",
+    perimetre: "Vaccins prescrits non pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "40 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Contrairement au Pack Jeunes, la contraception hors Sécurité sociale n'est pas couverte par ce forfait" },
+    ],
   });
   const garantieCureThermale100BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "100",
-    conditions: "Cure thermale — honoraires et frais pris en charge par la Sécurité sociale uniquement (note 2).",
-    subtilite: "Périmètre restreint : hébergement, transport, soins hors nomenclature non couverts. Pas de plafond annuel en nombre de cures mentionné.",
+    perimetre: "Cure thermale — honoraires et frais pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Périmètre restreint : hébergement, transport et soins hors nomenclature ne sont pas couverts" },
+    ],
     besoin: catalogue.get('CURE_THERMALE'),
   });
   const garantiePostCancerSeniors250 = store.garanties.create({
     unite: "€/an",
     montant: "250",
-    conditions: "Complément équipements post cancer — post rayons/chimio. Remboursement sur facture nominative (note 3). Postes couverts : complément sur prothèse capillaire, prothèse mammaire, lingerie post-mastectomie.",
-    subtilite: "Le libellé général (« prestations bien-être ») est plus large que le périmètre restrictif défini par la note (3).",
+    perimetre: "Complément équipements post cancer (post rayons / chimio) : prothèse capillaire, prothèse mammaire, lingerie post-mastectomie",
+    contraintes: [
+      { categorie: 'plafond', libelle: "250 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Remboursement sur facture nominative" },
+      { categorie: 'alerte', libelle: "Le libellé général « prestations bien-être » est plus large que le périmètre restrictif réellement couvert" },
+    ],
     besoin: catalogue.get('POST_CANCER'),
   });
   composants['PackSeniorsPC1'] = store.composants.create({
@@ -1595,28 +1927,39 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieMedecinesDoucesSeniors40 = store.garanties.create({
     unite: "€/séance",
     montant: "40",
-    conditions: "Professionnels de santé non pris en charge par la SS. 5 séances max par an. Praticiens couverts : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue.",
-    subtilite: "Plafond de 5 séances/an vraisemblablement commun à tous les praticiens listés.",
+    perimetre: "Professionnels de santé non pris en charge par la Sécurité sociale (médecines douces : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien / nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "5 séances par an maximum, plafond vraisemblablement commun à tous les praticiens listés" },
+    ],
     besoin: catalogue.get('MEDECINES_DOUCES'),
   });
   const garantieVaccinsHorsSs60 = store.garanties.create({
     unite: "€/an",
     montant: "60",
-    conditions: "Vaccins prescrits non pris en charge par la SS. Forfait annuel par bénéficiaire (année civile).",
-    subtilite: "Contraception hors SS non couverte dans ce pack.",
+    perimetre: "Vaccins prescrits non pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "60 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Contraception hors Sécurité sociale non couverte dans ce pack" },
+    ],
   });
   const garantieCureThermale125BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "125",
-    conditions: "Cure thermale — honoraires et frais pris en charge par la Sécurité sociale uniquement (note 2).",
-    subtilite: "Périmètre restreint : hébergement, transport, soins hors nomenclature non couverts.",
+    perimetre: "Cure thermale — honoraires et frais pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Périmètre restreint : hébergement, transport et soins hors nomenclature ne sont pas couverts" },
+    ],
     besoin: catalogue.get('CURE_THERMALE'),
   });
   const garantiePostCancerSeniors500 = store.garanties.create({
     unite: "€/an",
     montant: "500",
-    conditions: "Complément équipements post cancer — post rayons/chimio. Remboursement sur facture nominative (note 3). Postes couverts : complément sur prothèse capillaire, prothèse mammaire, lingerie post-mastectomie.",
-    subtilite: "Libellé général plus large que le périmètre défini par la note (3).",
+    perimetre: "Complément équipements post cancer (post rayons / chimio) : prothèse capillaire, prothèse mammaire, lingerie post-mastectomie",
+    contraintes: [
+      { categorie: 'plafond', libelle: "500 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Remboursement sur facture nominative" },
+      { categorie: 'alerte', libelle: "Le libellé général est plus large que le périmètre restrictif réellement couvert" },
+    ],
     besoin: catalogue.get('POST_CANCER'),
   });
   composants['PackSeniorsPC2'] = store.composants.create({
@@ -1635,28 +1978,39 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
   const garantieMedecinesDoucesSeniors50 = store.garanties.create({
     unite: "€/séance",
     montant: "50",
-    conditions: "Professionnels de santé non pris en charge par la SS. 5 séances max par an. Praticiens couverts : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien/nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue.",
-    subtilite: "Plafond de 5 séances/an vraisemblablement commun à tous les praticiens listés.",
+    perimetre: "Professionnels de santé non pris en charge par la Sécurité sociale (médecines douces : ostéopathe, acupuncteur, pédicure-podologue, étiopathe, chiropracteur, diététicien / nutritionniste, psychomotricien, psychologue, naturopathe, hypnothérapeute, homéopathe, sophrologue)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "5 séances par an maximum, plafond vraisemblablement commun à tous les praticiens listés" },
+    ],
     besoin: catalogue.get('MEDECINES_DOUCES'),
   });
   const garantieVaccinsHorsSs80 = store.garanties.create({
     unite: "€/an",
     montant: "80",
-    conditions: "Vaccins prescrits non pris en charge par la SS. Forfait annuel par bénéficiaire (année civile).",
-    subtilite: "Contraception hors SS non couverte dans ce pack.",
+    perimetre: "Vaccins prescrits non pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "80 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'alerte', libelle: "Contraception hors Sécurité sociale non couverte dans ce pack" },
+    ],
   });
   const garantieCureThermale150BR = store.garanties.create({
     unite: "% BR - SS",
     montant: "150",
-    conditions: "Cure thermale — honoraires et frais pris en charge par la Sécurité sociale uniquement (note 2).",
-    subtilite: "Périmètre restreint : hébergement, transport, soins hors nomenclature non couverts.",
+    perimetre: "Cure thermale — honoraires et frais pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Périmètre restreint : hébergement, transport et soins hors nomenclature ne sont pas couverts" },
+    ],
     besoin: catalogue.get('CURE_THERMALE'),
   });
   const garantiePostCancerSeniors1000 = store.garanties.create({
     unite: "€/an",
     montant: "1000",
-    conditions: "Complément équipements post cancer — post rayons/chimio. Remboursement sur facture nominative (note 3). Postes couverts : complément sur prothèse capillaire, prothèse mammaire, lingerie post-mastectomie.",
-    subtilite: "Libellé général plus large que le périmètre défini par la note (3).",
+    perimetre: "Complément équipements post cancer (post rayons / chimio) : prothèse capillaire, prothèse mammaire, lingerie post-mastectomie",
+    contraintes: [
+      { categorie: 'plafond', libelle: "1 000 € par an et par bénéficiaire (année civile)" },
+      { categorie: 'formalite', libelle: "Remboursement sur facture nominative" },
+      { categorie: 'alerte', libelle: "Le libellé général est plus large que le périmètre restrictif réellement couvert" },
+    ],
     besoin: catalogue.get('POST_CANCER'),
   });
   composants['PackSeniorsPC3'] = store.composants.create({

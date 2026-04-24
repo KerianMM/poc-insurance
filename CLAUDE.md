@@ -4,10 +4,11 @@ Instructions d'orchestration pour Claude sur ce projet. Ce fichier fige les règ
 
 ## Références du projet
 
-- [CONCEPTION.md](./CONCEPTION.md) — modèle de données, contrat de stockage, invariants métier
-- [FEATURE.md](./FEATURE.md) — parcours utilisateur, moteur de matching, écran de décision
+- [FEATURE.md](./FEATURE.md) — parcours utilisateur, moteur de matching, écran de décision, drawer de détail
 
-Toute implémentation doit être traçable à ces documents. En cas de divergence apparente entre le code et ces références, **demander confirmation avant d'agir**.
+Le modèle de données et les décisions structurantes sont documentés par les types TypeScript et leurs JSDoc dans `src/domain/matching/` et `src/infrastructure/storage/`. Le code est la source de vérité.
+
+Toute implémentation produit doit être traçable à FEATURE.md. En cas de divergence apparente entre le code et cette référence, **demander confirmation avant d'agir**.
 
 ## Posture de collaboration
 
@@ -15,14 +16,14 @@ Toute implémentation doit être traçable à ces documents. En cas de divergenc
 
 Ce n'est qu'une fois l'attendu confirmé que démarre le flux **Contrats → Tests → Implémentations**. Sauter cette étape de planification conduit à produire du code qui satisfait une interprétation et non le besoin réel.
 
-**Signaler les ambiguïtés** des documents de référence (CONCEPTION.md, FEATURE.md) dès qu'elles apparaissent, plutôt que de trancher seul.
+**Signaler les ambiguïtés** de FEATURE.md ou des JSDoc du modèle dès qu'elles apparaissent, plutôt que de trancher seul.
 
 ## Principes d'implémentation
 
 - **KISS** — la solution la plus simple qui satisfait le contrat. Pas d'abstraction anticipée, pas de généricité spéculative.
 - **SOLID** — en particulier : une responsabilité par classe, dépendances vers des abstractions (contrats), substitution de Liskov respectée pour les variantes (ex : `Composant` BASE/RENFORT).
 - **Architecture hexagonale** — séparation stricte domaine / ports / adaptateurs. Le domaine ne connaît ni la base de données, ni le framework web, ni le format des PDFs.
-- **DDD** — le vocabulaire du code reflète celui de CONCEPTION.md. Pas de renommage "technique" qui dilue le langage métier. Toute interaction avec le modèle passe par le **Root Aggregate** du contexte concerné ; pas d'accès direct aux entités internes.
+- **DDD** — le vocabulaire du code reflète le langage métier. Pas de renommage "technique" qui dilue le langage métier. Toute interaction avec le modèle passe par le **Root Aggregate** du contexte concerné ; pas d'accès direct aux entités internes.
 - **TDD** — un test rouge avant chaque ligne d'implémentation. Les tests expriment le comportement attendu, pas la mécanique interne.
 - **Code auto-documenté** — pas de JSDoc ni de commentaires narratifs. Le nommage, le typage et la structure portent l'intention. Un commentaire ne se justifie que pour ce qui n'est pas exprimable en code (invariant subtil, contournement daté).
 

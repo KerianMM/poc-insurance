@@ -15,7 +15,7 @@ import type { RegleEvaluation } from './regle-evaluation';
  * inadaptée → PARTIELLEMENT_COUVERT + veto. Le baseline générique capte
  * déjà ce cas quand TOUTES les garanties mentionnent "carence" ; cette
  * règle renforce en considérant aussi le plafond bas 1ère année si
- * présent dans la subtilité.
+ * présent dans une contrainte de catégorie `delai`.
  */
 export class RegleEvaluationProtheseDentaire implements RegleEvaluation {
   readonly besoinId = 'PROTHESE_DENTAIRE' as const;
@@ -28,7 +28,11 @@ export class RegleEvaluationProtheseDentaire implements RegleEvaluation {
 
     const garanties = rassemblerGaranties(offre, 'PROTHESE_DENTAIRE');
     const plafondReduit1ereAnnee = garanties.some((g) =>
-      /(1ère\s*année|première\s*année|1re\s*année)/i.test(g.subtilite),
+      (g.contraintes ?? []).some(
+        (c) =>
+          c.categorie === 'delai' &&
+          /(1ère\s*année|première\s*année|1re\s*année)/i.test(c.libelle),
+      ),
     );
     if (plafondReduit1ereAnnee) {
       return {

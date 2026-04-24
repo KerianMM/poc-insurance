@@ -1,6 +1,7 @@
 import type { AxePreference } from './axe-preference';
 import type { BesoinId } from './besoin';
 import type { CaracteristiqueStructurelle } from './caracteristique-structurelle';
+import type { Contrainte } from './contrainte';
 
 /**
  * Types domain minimaux pour l'évaluation. Miroir simplifié des entités
@@ -12,8 +13,17 @@ import type { CaracteristiqueStructurelle } from './caracteristique-structurelle
 export interface Garantie {
   unite: string;
   montant: string;
-  conditions: string;
-  subtilite: string;
+  /**
+   * Description du périmètre de la garantie (type d'acte, régime praticien,
+   * classe d'équipement…). Chaîne vide acceptée pour une garantie sans
+   * périmètre distinctif.
+   */
+  perimetre: string;
+  /**
+   * Contraintes typées de la garantie (plafond, délai, formalité,
+   * éligibilité, alerte). Tableau vide si la garantie n'a aucune contrainte.
+   */
+  contraintes: readonly Contrainte[];
   /** Absent = garantie socle non rattachée à un besoin du questionnaire. */
   besoinId?: BesoinId;
 }
@@ -27,12 +37,12 @@ export interface Composant {
 /**
  * Offre du contexte matching. `caracteristiques` consolide au niveau Offre
  * les traits structurels portés côté infra à la fois par l'Offre et par
- * ses Composants (cf. CONCEPTION.md). Le matching n'a pas besoin de
- * distinguer leur provenance pour scorer.
+ * ses Composants — le matching n'a pas besoin de distinguer leur
+ * provenance pour scorer.
  *
- * `id` porte la clé stable de l'Offre (CONCEPTION.md §30) — utilisée par
- * les adaptateurs infra pour relier une Offre domaine à sa version
- * storage sans re-lookup par `(nom, assureur)`.
+ * `id` porte la clé stable de l'Offre, utilisée par les adaptateurs infra
+ * pour relier une Offre domaine à sa version storage sans re-lookup par
+ * `(nom, assureur)`.
  */
 export interface Offre {
   id: string;

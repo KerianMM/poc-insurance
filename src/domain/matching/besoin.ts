@@ -1,7 +1,8 @@
 /**
  * Identifiants du catalogue des Besoins. Chaque valeur correspond à un
- * poste de couverture évaluable par le matching (cf. CONCEPTION.md §
- * "Catalogue des besoins").
+ * poste de couverture évaluable par le matching. Voir
+ * `src/infrastructure/storage/catalogue-besoins.ts` pour le catalogue
+ * complet (y compris FIV, présent côté storage mais pas exprimable).
  */
 export type BesoinId =
   | 'OPTIQUE'

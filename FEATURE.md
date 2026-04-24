@@ -364,7 +364,8 @@ La répartition produit directement les **coefficients de pondération** utilis�
 │    (100% Santé, soins courants,     │  │    (100% Santé, soins courants,     │
 │     hospitalisation standard…)      │  │     hospitalisation standard…)      │
 │                                     │  │                                     │
-│  [  Souscrire  ]   [  Voir détail ] │  │  [  Souscrire  ]   [  Voir détail ] │
+│  [  Souscrire  ]                    │  │  [  Souscrire  ]                    │
+│  [  Voir ce qui compte pour vous  ] │  │  [  Voir ce qui compte pour vous  ] │
 └─────────────────────────────────────┘  └─────────────────────────────────────┘
 
 
@@ -377,10 +378,65 @@ La répartition produit directement les **coefficients de pondération** utilis�
 - Aucun besoin exprimé au-delà du socle : écran minimal, deux offres au socle.
 - Profil atypique que les offres du corpus couvrent mal : écran honnête ("voici ce qui s'en rapproche le plus").
 
+### Drawer « Ce qui compte pour vous »
+
+**Rôle** : approfondir une offre recommandée **à travers les besoins exprimés par le profil**. Ce n'est pas un détail de l'offre au sens technique — c'est une projection de l'offre sous l'angle des besoins. L'utilisateur reste dans son contexte de décision.
+
+**Ce que ce n'est pas** :
+- Pas une page dédiée — un drawer latéral, le matching reste visible en arrière-plan (backdrop estompé). Le retour est instantané.
+- Pas un comparateur — une seule offre à la fois. La comparaison exhaustive reste l'affaire du niveau 3.
+- Pas un catalogue — seuls les besoins exprimés au questionnaire apparaissent. Ce qui n'a pas été demandé n'apparaît pas.
+- Pas un moyen de changer d'offre ni de retoucher le matching.
+
+**Forme** :
+- Drawer latéral, ~60-70 % de largeur.
+- Fermeture : croix, clic hors drawer, touche Escape.
+- Bouton Souscrire toujours accessible depuis le drawer (pas besoin de refermer pour agir).
+
+**Structure — en-tête + 3 sections**
+
+1. **En-tête**
+   - Nom de l'offre + assureur
+   - Rappel de l'**angle** (phrase vue sur la carte matching)
+   - **Configuration retenue** : composants souscrits (ex : « Équilibre E3 + Pack Jeunes PC2 ») — rend la composition concrète du contrat.
+
+2. **Ce qui compte pour vous** *(cœur du drawer, deux blocs)*
+
+   **À examiner (N)** — besoins qui méritent un regard. Un besoin bascule ici si **au moins une** de ces conditions est remplie :
+   - au moins une garantie porte une contrainte de catégorie `alerte` (signal de reste à charge probable ou de base de calcul défavorable)
+   - `veto` à true (besoin éventuel non couvert à court terme)
+   - aucune garantie identifiée pour ce besoin exprimé (MAL_COUVERT)
+
+   Affichés en grand, contraintes visibles. Le bloc est **toujours affiché** même quand vide, avec un message explicite : « Aucun point à examiner sur cette offre pour votre profil. » Le compteur `(N)` est conservé — factuel, scannable.
+
+   **Autres besoins couverts (N)** — tout le reste. Une ligne par besoin (libellé · montant synthétique). Bouton expand si l'utilisateur veut voir le détail. Le bloc est masqué quand vide.
+
+   **Cas du profil sans besoin exprimé** — les deux blocs sont absents. Un message invite à consulter le socle : « Vous n'avez exprimé aucun besoin particulier. Voir la couverture socle ci-dessous. »
+
+   **Format d'une entrée de « Points d'attention »** :
+   ```
+   ●  Prothèses dentaires dans l'année
+      250 % BR - SS · Prothèses fixes sur dents visibles
+      ◦  Devis préalable obligatoire au-delà de 1 000 €
+      ◦  Plafond réduit la 1ère année : 700 € contre 1 000 € ensuite
+      ⚠  Au-delà du plafond, remboursement au ticket modérateur
+   ```
+   - Puce `●` pour le besoin, `◦` pour chaque contrainte neutre (plafond, délai, formalité, éligibilité), `⚠` pour les contraintes de catégorie `alerte` (les seules qui portent un jugement).
+   - Typographie : les contraintes sont plus petites, couleur atténuée, indentées.
+   - Formulation factuelle, pas éditoriale. Toujours visibles — jamais repliées.
+   - **Pas de marqueur d'adéquation plaqué sur le besoin** (Adéquat/Insuffisant…). L'incertitude sur la chiffrabilité du besoin rend tout verdict hasardeux. Le signal passe par la présence d'alertes et par le tri entre les deux blocs.
+
+3. **Ce qui est inclus par défaut**
+   - Le socle **détaillé** (pas condensé comme au matching).
+   - Hospitalisation standard, soins courants, 100 % Santé, consultations au tarif conventionné… Regroupé par grands postes, sans détailler chaque montant.
+
+4. **Conditions qui s'appliquent à tout le contrat**
+   - Règles structurelles transverses : carences générales, bonus fidélité, modularité (peut-on ajouter/retirer des renforts), devis préalable, règles de renouvellement.
+   - Répond à « cette offre est-elle exigeante à vivre ? ».
+
 ### Hors périmètre du POC actuel
 
-Les boutons du wireframe matérialisent l'intention mais n'ouvrent rien. À spécifier lors d'itérations ultérieures.
+Les boutons restants du wireframe matérialisent l'intention mais n'ouvrent rien. À spécifier lors d'itérations ultérieures.
 
-- **Détail par offre** (« Voir détail ») — vue enrichie d'une offre unique : tous les postes touchés par le profil, limites structurelles, conditions. Lieu des limites secondaires non affichées à l'écran de matching.
 - **Comparaison détaillée** (« Comparer les deux offres en détail ») — tableau comparatif exhaustif poste par poste, incluant les éléments neutres. Lieu de la vérification.
 - **Souscription** (« Souscrire ») — transmet la configuration retenue au parcours contractuel de l'assureur.

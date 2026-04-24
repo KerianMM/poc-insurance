@@ -52,7 +52,7 @@ function evaluation(
   etat: EtatCouverture,
   veto: boolean = false,
 ): EvaluationBesoin {
-  return { besoinId, etat, detail: '', subtilite: '', veto };
+  return { besoinId, etat, detail: '', veto };
 }
 
 function offreRecommandee(

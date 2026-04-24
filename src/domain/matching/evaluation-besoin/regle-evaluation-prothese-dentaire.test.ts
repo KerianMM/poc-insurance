@@ -20,16 +20,16 @@ function offreAvec(...garanties: Garantie[]): Offre {
 const G_STANDARD: Garantie = {
   unite: '% BR',
   montant: '400% BR',
-  conditions: '',
-  subtilite: '',
+  perimetre: '',
+  contraintes: [],
   besoinId: 'PROTHESE_DENTAIRE',
 };
 
 const G_PLAFOND_1ERE_ANNEE: Garantie = {
   unite: '€/an',
   montant: '1000€/an',
-  conditions: '',
-  subtilite: 'Plafond réduit à 700€ la 1ère année',
+  perimetre: '',
+  contraintes: [{ categorie: 'delai', libelle: 'Plafond réduit à 700€ la 1ère année' }],
   besoinId: 'PROTHESE_DENTAIRE',
 };
 
@@ -54,7 +54,7 @@ describe('RegleEvaluationProtheseDentaire', () => {
     expect(r.veto).toBe(false);
   });
 
-  it('PARTIELLEMENT_COUVERT + veto quand besoin eventuel et subtilité mentionne la 1ère année', () => {
+  it('PARTIELLEMENT_COUVERT + veto quand besoin eventuel et contrainte délai mentionne la 1ère année', () => {
     const r = new RegleEvaluationProtheseDentaire().evaluer(
       besoin(true),
       offreAvec(G_PLAFOND_1ERE_ANNEE),
@@ -81,12 +81,14 @@ describe('RegleEvaluationProtheseDentaire', () => {
     expect(r.veto).toBe(true);
   });
 
-  it('reconnaît la variante "première année" dans la subtilité', () => {
+  it('reconnaît la variante "première année" dans une contrainte délai', () => {
     const garantie = {
       unite: '€/an',
       montant: '1000€',
-      conditions: '',
-      subtilite: 'Plafond réduit en première année',
+      perimetre: '',
+      contraintes: [
+        { categorie: 'delai' as const, libelle: 'Plafond réduit en première année' },
+      ],
       besoinId: 'PROTHESE_DENTAIRE' as const,
     };
     const r = new RegleEvaluationProtheseDentaire().evaluer(besoin(true), offreAvec(garantie));

@@ -10,8 +10,8 @@ describe('mapperGarantie', () => {
     const garantieInfra = store.garanties.create({
       unite: '€',
       montant: '100€',
-      conditions: '',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoin: catalogue.get('OPTIQUE'),
     });
     expect(mapperGarantie(garantieInfra, catalogue).besoinId).toBe('OPTIQUE');
@@ -23,8 +23,8 @@ describe('mapperGarantie', () => {
     const garantieInfra = store.garanties.create({
       unite: '€',
       montant: '100€',
-      conditions: '',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoin: catalogue.get('FIV'),
     });
     expect(mapperGarantie(garantieInfra, catalogue).besoinId).toBeUndefined();
@@ -36,28 +36,34 @@ describe('mapperGarantie', () => {
     const garantieInfra = store.garanties.create({
       unite: '%',
       montant: '100% BR',
-      conditions: 'pharmacie',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
     });
     expect(mapperGarantie(garantieInfra, catalogue).besoinId).toBeUndefined();
   });
 
-  it('préserve unite, montant, conditions et subtilite', () => {
+  it('préserve unite, montant, perimetre et contraintes', () => {
     const store = createStore();
     const catalogue = seedBesoinCatalogue(store);
     const garantieInfra = store.garanties.create({
       unite: 'forfait €',
-      montant: '450€',
-      conditions: 'classe B',
-      subtilite: 'progression sur 2 ans',
-      besoin: catalogue.get('OPTIQUE'),
+      montant: '1500€',
+      perimetre: 'Prothèses fixes (dents visibles)',
+      contraintes: [
+        { categorie: 'plafond', libelle: '1 500 € par an' },
+        { categorie: 'delai', libelle: 'Plafond réduit à 700 € la 1ère année' },
+      ],
+      besoin: catalogue.get('PROTHESE_DENTAIRE'),
     });
     expect(mapperGarantie(garantieInfra, catalogue)).toEqual({
       unite: 'forfait €',
-      montant: '450€',
-      conditions: 'classe B',
-      subtilite: 'progression sur 2 ans',
-      besoinId: 'OPTIQUE',
+      montant: '1500€',
+      perimetre: 'Prothèses fixes (dents visibles)',
+      contraintes: [
+        { categorie: 'plafond', libelle: '1 500 € par an' },
+        { categorie: 'delai', libelle: 'Plafond réduit à 700 € la 1ère année' },
+      ],
+      besoinId: 'PROTHESE_DENTAIRE',
     });
   });
 });
@@ -69,8 +75,8 @@ describe('mapperOffre', () => {
     const g = store.garanties.create({
       unite: '€',
       montant: '100€',
-      conditions: '',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoin: catalogue.get('MEDECINES_DOUCES'),
     });
     const c = store.composants.create({
@@ -97,8 +103,8 @@ describe('mapperOffre', () => {
             {
               unite: '€',
               montant: '100€',
-              conditions: '',
-              subtilite: '',
+              perimetre: '',
+              contraintes: [],
               besoinId: 'MEDECINES_DOUCES',
             },
           ],

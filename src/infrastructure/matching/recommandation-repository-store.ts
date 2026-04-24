@@ -94,7 +94,6 @@ export class RecommandationRepositoryStore implements RecommandationRepository {
         besoinId: BESOIN_ID_VERS_CLE[e.besoinId],
         etat: e.etat,
         detail: e.detail,
-        subtilite: e.subtilite,
         veto: e.veto,
       }),
     );
@@ -152,7 +151,6 @@ function projeterEvaluationVersDomaine(
     besoinId,
     etat: e.etat,
     detail: e.detail,
-    subtilite: e.subtilite,
     veto: e.veto,
   };
 }
@@ -168,7 +166,6 @@ function projeterFrictionVersDomaine(f: FrictionInfra | null): FrictionDomain | 
   return {
     besoinId,
     etat: f.etat,
-    subtilite: f.subtilite,
     detail: f.detail,
     veto: f.veto,
   };
@@ -179,7 +176,6 @@ function projeterFrictionVersInfra(f: FrictionDomain | null): FrictionInfra | nu
   return {
     besoinId: BESOIN_ID_VERS_CLE[f.besoinId],
     etat: f.etat,
-    subtilite: f.subtilite,
     detail: f.detail,
     veto: f.veto,
   };

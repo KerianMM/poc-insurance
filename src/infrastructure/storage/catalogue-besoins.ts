@@ -7,6 +7,17 @@ import type { Store } from './store';
  * pour rattacher les `Garantie` mais n'est pas exprimé par le
  * questionnaire — il est valorisé comme "plus" à la présentation d'offre.
  * Indépendante de `Besoin.id` (généré par la Collection).
+ *
+ * Chaque besoin correspond à un poste de couverture évaluable. Règle de
+ * seed : au moins une `Garantie` par `(Composant, Besoin)` concerné.
+ * Plusieurs garanties peuvent coexister sur un même croisement quand le
+ * poste se décline par sous-cas (DPTAM / non OPTAM / non conventionné,
+ * 1ère année / années suivantes…). L'absence de Garantie sur un
+ * croisement signifie que le composant ne couvre pas ce besoin.
+ *
+ * L'intensité et l'urgence (court-terme / long-terme) ne sont pas
+ * portées par le catalogue mais par `BesoinExprime.contexte` et
+ * `BesoinExprime.eventuel` côté domaine Matching.
  */
 export type CleBesoin =
   | 'OPTIQUE'

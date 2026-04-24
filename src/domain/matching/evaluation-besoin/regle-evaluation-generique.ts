@@ -8,7 +8,8 @@ import type { RegleEvaluation } from './regle-evaluation';
  * Règle d'évaluation générique — baseline appliquée à tout besoin sans
  * logique spécifique. Utilise trois signaux dans les Garantie :
  *  - présence / absence de garantie pour le besoin
- *  - `carence` dans la subtilité (déclencheur de veto si besoin eventuel)
+ *  - contrainte de catégorie `delai` mentionnant une carence (déclencheur
+ *    de veto si besoin eventuel)
  *
  * Les seuils fins (ADEQUAT vs SUR_COUVERT, parsing de montants) ne sont
  * pas calibrés dans ce baseline : ils relèvent d'évaluateurs dédiés
@@ -31,7 +32,6 @@ export class RegleEvaluationGenerique implements RegleEvaluation {
         besoinId: this.besoinId,
         etat: 'MAL_COUVERT',
         detail: 'Aucune garantie identifiée pour ce besoin',
-        subtilite: '',
         veto: besoin.eventuel,
       };
     }
@@ -39,15 +39,17 @@ export class RegleEvaluationGenerique implements RegleEvaluation {
     const detail = garanties
       .map((g) => (g.unite.length > 0 ? `${g.montant} (${g.unite})` : g.montant))
       .join(' + ');
-    const subtilite = garanties.map((g) => g.subtilite).find((s) => s.length > 0) ?? '';
-    const carenceApplicable = garanties.every((g) => /carence/i.test(g.subtilite));
+    const carenceApplicable = garanties.every((g) =>
+      (g.contraintes ?? []).some(
+        (c) => c.categorie === 'delai' && /carence/i.test(c.libelle),
+      ),
+    );
 
     if (besoin.eventuel && carenceApplicable) {
       return {
         besoinId: this.besoinId,
         etat: 'PARTIELLEMENT_COUVERT',
         detail,
-        subtilite,
         veto: true,
       };
     }
@@ -56,7 +58,6 @@ export class RegleEvaluationGenerique implements RegleEvaluation {
       besoinId: this.besoinId,
       etat: 'ADEQUAT',
       detail,
-      subtilite,
       veto: false,
     };
   }

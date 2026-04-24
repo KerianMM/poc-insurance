@@ -61,6 +61,16 @@ Une `Offre` represente une configuration souscriptible (ex: "APICIL Equilibre E3
 - `valeur` non vide.
 - Pas de doublon `(cle, rattachement)` : deux caracteristiques avec meme `cle` rattachees a la meme `Offre` (ou au meme `Composant`) sont un echec. Signaler.
 
+### Perimetre et contraintes
+
+Verifier pour chaque `Garantie` :
+
+- **`perimetre`** : requis. Doit etre une `string` (eventuellement vide). Pas de validation semantique automatique.
+- **`contraintes`** : requis. Doit etre un tableau (eventuellement vide) :
+  - Chaque element doit avoir une `categorie` ∈ `{'plafond', 'delai', 'formalite', 'eligibilite', 'alerte'}`. Faute de frappe detectee → **corrigible** si sans ambiguite (ex : `'plafon'` → `'plafond'`). Sinon signaler.
+  - Chaque element doit avoir un `libelle` **non vide** (chaine blanche interdite). Libelle vide → **echec non corrigible**, signaler.
+  - Aucun couple `(categorie, libelle)` identique ne doit apparaitre deux fois dans la meme `contraintes` — doublon → **corrigible** en supprimant les redondances.
+
 ### Coherence unite / montant des Garantie
 
 Pour chaque `Garantie`, verifier que le `montant` est parseable selon l'`unite`. Regles de reference :
@@ -95,12 +105,23 @@ Aucune occurrence de `id:` dans les appels `store.X.create({...})` — `Collecti
 
 ## Procedure
 
-1. Lire les fichiers de types (`offre.ts`, `enums.ts`, `store.ts`, eventuellement `catalogue-besoins.ts`)
+1. Lire les fichiers de types (`offre.ts` — y compris les types `Contrainte` et `CategorieContrainte` —, `enums.ts`, `store.ts`, eventuellement `catalogue-besoins.ts`)
 2. Lire le fichier de seed a valider
-3. Parcourir les 5 familles d'invariants ci-dessus dans l'ordre
+3. Parcourir les familles d'invariants ci-dessus dans l'ordre, incluant :
+   - rattachement catalogue
+   - non-couverture vs rattachement
+   - structure Offre
+   - coherence Composant
+   - CaracteristiqueStructurelle
+   - perimetre et contraintes
+   - coherence subtilite ↔ contraintes (transition)
+   - unite / montant
+   - absence d'id hardcode
+   - imports
 4. Appliquer les corrections mecaniques via Edit au fur et a mesure
 5. Repondre en texte avec :
    - Verdict global : `PASS` / `PASS avec corrections` / `FAIL`
    - Liste des corrections appliquees (ligne approximative + nature)
    - Liste des echecs non corriges (avec explication)
+   - Liste des warnings (transition contraintes/subtilite)
    - Eventuelles ambiguites de jugement

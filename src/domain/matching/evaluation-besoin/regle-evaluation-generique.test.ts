@@ -30,7 +30,6 @@ describe('RegleEvaluationGenerique — absence de garantie', () => {
       besoinId: 'MEDECINES_DOUCES',
       etat: 'MAL_COUVERT',
       detail: 'Aucune garantie identifiée pour ce besoin',
-      subtilite: '',
       veto: false,
     });
   });
@@ -53,8 +52,8 @@ describe('RegleEvaluationGenerique — absence de garantie', () => {
     const offre = offreAvecGaranties({
       unite: '€/an',
       montant: '200€',
-      conditions: '',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoinId: 'LENTILLES',
     });
     expect(regle.evaluer(besoin(false), offre).etat).toBe('MAL_COUVERT');
@@ -67,8 +66,8 @@ describe('RegleEvaluationGenerique — présence de garantie', () => {
     const offre = offreAvecGaranties({
       unite: '€/an',
       montant: '200€',
-      conditions: '14 praticiens éligibles',
-      subtilite: '',
+      perimetre: '',
+      contraintes: [],
       besoinId: 'MEDECINES_DOUCES',
     });
     const r = regle.evaluer(besoin(false), offre);
@@ -89,41 +88,21 @@ describe('RegleEvaluationGenerique — présence de garantie', () => {
       {
         unite: '€',
         montant: '500€',
-        conditions: 'honoraires chirurgicaux',
-        subtilite: '',
+        perimetre: '',
+        contraintes: [],
         besoinId: 'MATERNITE',
       },
       {
         unite: '€',
         montant: '200€',
-        conditions: 'chambre',
-        subtilite: '',
+        perimetre: '',
+        contraintes: [],
         besoinId: 'MATERNITE',
       },
     );
     expect(regle.evaluer(besoinMat, offre).detail).toBe('500€ (€) + 200€ (€)');
   });
 
-  it('propage la première subtilité non-vide', () => {
-    const regle = new RegleEvaluationGenerique('MEDECINES_DOUCES');
-    const offre = offreAvecGaranties(
-      {
-        unite: '€',
-        montant: '100€',
-        conditions: '',
-        subtilite: '',
-        besoinId: 'MEDECINES_DOUCES',
-      },
-      {
-        unite: '€',
-        montant: '200€',
-        conditions: '',
-        subtilite: 'Par séance, limité à 5/an',
-        besoinId: 'MEDECINES_DOUCES',
-      },
-    );
-    expect(regle.evaluer(besoin(false), offre).subtilite).toBe('Par séance, limité à 5/an');
-  });
 });
 
 describe('RegleEvaluationGenerique — veto via carence', () => {
@@ -138,8 +117,8 @@ describe('RegleEvaluationGenerique — veto via carence', () => {
     const offre = offreAvecGaranties({
       unite: '% BR',
       montant: '300%',
-      conditions: '',
-      subtilite: 'Carence de 12 mois en 1ère année',
+      perimetre: '',
+      contraintes: [{ categorie: 'delai', libelle: 'Carence de 12 mois en 1ère année' }],
       besoinId: 'PROTHESE_DENTAIRE',
     });
     const r = regle.evaluer(besoinEv, offre);
@@ -158,8 +137,8 @@ describe('RegleEvaluationGenerique — veto via carence', () => {
     const offre = offreAvecGaranties({
       unite: '% BR',
       montant: '300%',
-      conditions: '',
-      subtilite: 'Carence de 12 mois',
+      perimetre: '',
+      contraintes: [{ categorie: 'delai', libelle: 'Carence de 12 mois' }],
       besoinId: 'PROTHESE_DENTAIRE',
     });
     expect(regle.evaluer(besoinNonEv, offre).etat).toBe('ADEQUAT');
@@ -177,15 +156,15 @@ describe('RegleEvaluationGenerique — veto via carence', () => {
       {
         unite: '% BR',
         montant: '300%',
-        conditions: '',
-        subtilite: 'Carence de 12 mois',
+        perimetre: '',
+        contraintes: [{ categorie: 'delai', libelle: 'Carence de 12 mois' }],
         besoinId: 'PROTHESE_DENTAIRE',
       },
       {
         unite: '% BR',
         montant: '400%',
-        conditions: '',
-        subtilite: '',
+        perimetre: '',
+        contraintes: [],
         besoinId: 'PROTHESE_DENTAIRE',
       },
     );
@@ -193,37 +172,25 @@ describe('RegleEvaluationGenerique — veto via carence', () => {
   });
 });
 
-describe('RegleEvaluationGenerique — format du detail et subtilite', () => {
+describe('RegleEvaluationGenerique — format du detail', () => {
   it("concatène sans parenthèses d'unité quand une garantie a une unité vide", () => {
     const regle = new RegleEvaluationGenerique('MEDECINES_DOUCES');
     const offre = offreAvecGaranties(
       {
         unite: '€/an',
         montant: '150€',
-        conditions: '',
-        subtilite: '',
+        perimetre: '',
+        contraintes: [],
         besoinId: 'MEDECINES_DOUCES',
       },
       {
         unite: '',
         montant: '50€/séance',
-        conditions: '',
-        subtilite: '',
+        perimetre: '',
+        contraintes: [],
         besoinId: 'MEDECINES_DOUCES',
       },
     );
     expect(regle.evaluer(besoin(false), offre).detail).toBe('150€ (€/an) + 50€/séance');
-  });
-
-  it("retourne une subtilité vide quand aucune garantie n'a de subtilité", () => {
-    const regle = new RegleEvaluationGenerique('MEDECINES_DOUCES');
-    const offre = offreAvecGaranties({
-      unite: '€',
-      montant: '100€',
-      conditions: '',
-      subtilite: '',
-      besoinId: 'MEDECINES_DOUCES',
-    });
-    expect(regle.evaluer(besoin(false), offre).subtilite).toBe('');
   });
 });

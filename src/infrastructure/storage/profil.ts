@@ -7,16 +7,20 @@ export interface Reponse {
   valeurs: string[];
 }
 
+/**
+ * Les trois champs `ponderation*` sont dénormalisés depuis la Reponse à
+ * PRIORITES pour accès direct sans rejouer le parsing. Le métier les
+ * synchronise à la création du profil.
+ *
+ * Cardinalité avec Recommandation : 0..1 — un profil produit au plus une
+ * recommandation. Un nouveau matching écrase la précédente.
+ */
 export interface Profil {
   id: string;
   dateCreation: Date;
-  /** Dénormalisé depuis la Reponse PRIORITES pour accès direct. */
   ponderationImmediatete: number;
-  /** Dénormalisé depuis la Reponse PRIORITES pour accès direct. */
   ponderationLisibilite: number;
-  /** Dénormalisé depuis la Reponse PRIORITES pour accès direct. */
   ponderationEvolutivite: number;
   reponses: Reponse[];
-  /** Au plus une recommandation ; un nouveau matching écrase la précédente. */
   recommandation?: Recommandation;
 }

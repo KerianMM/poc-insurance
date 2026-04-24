@@ -21,7 +21,7 @@ const MAX_POINTS_FORTS = 3;
  * Produit :
  *  - angle : choisi dans Offre.anglesParAxe selon l'axe le plus pondéré
  *  - pointsForts : 2-3 besoins où CETTE offre est meilleure que l'AUTRE
- *    (état supérieur ou subtilité plus avantageuse)
+ *    (état supérieur ou contraintes plus avantageuses)
  *  - friction : limite la plus impactante pour le profil (pire état non-veto)
  */
 export class RegleNarratifNominal implements RegleNarratif {

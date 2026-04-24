@@ -26,8 +26,8 @@ function offreMEDInfra(store: Store, nom: string): OffreInfra {
   const garantie = store.garanties.create({
     unite: '€/an',
     montant: '200€/an',
-    conditions: '',
-    subtilite: '',
+    perimetre: '',
+    contraintes: [],
     besoin: besoinMED,
   });
   const composant = store.composants.create({
@@ -53,7 +53,7 @@ function evaluation(
   etat: EvaluationBesoin['etat'],
   veto: boolean = false,
 ): EvaluationBesoin {
-  return { besoinId, etat, detail: 'd', subtilite: 's', veto };
+  return { besoinId, etat, detail: 'd', veto };
 }
 
 describe('RecommandationRepositoryStore.chargerPourProfil', () => {

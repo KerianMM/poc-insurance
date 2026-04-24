@@ -58,7 +58,6 @@ export function toFriction(ev: EvaluationBesoin): Friction {
   return {
     besoinId: ev.besoinId,
     etat: ev.etat,
-    subtilite: ev.subtilite,
     detail: ev.detail,
     veto: ev.veto,
   };

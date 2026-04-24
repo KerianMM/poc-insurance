@@ -70,84 +70,86 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieFraisSejourHospi = store.garanties.create({
     unite: 'frais réels',
     montant: 'intégral',
-    conditions:
-      "Secteur conventionné. Couvre les frais d'hébergement et de traitement pendant le séjour en médecine, chirurgie, HAD et maternité.",
-    subtilite:
-      "Couvre l'hospitalisation pour maternité (séjour en établissement conventionné). Les forfaits naissance, allocations et garanties maternité hors hospitalisation ne sont pas inclus dans cette garantie.",
+    perimetre: "Frais de séjour en secteur conventionné (hébergement et traitement) en médecine, chirurgie, hospitalisation à domicile et maternité",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Couvre l'hospitalisation pour maternité mais pas les forfaits naissance, allocations ni les garanties maternité hors hospitalisation" },
+    ],
     besoin: catalogue.get('MATERNITE'),
   });
   const garantieForfaitJournalierHospi = store.garanties.create({
     unite: 'frais réels',
     montant: 'intégral',
-    conditions: "Pris en charge pendant toute la durée du séjour hospitalier.",
-    subtilite:
-      "Le forfait journalier hospitalier est un montant réglementé (20€/jour en hôpital, 15€/jour en psychiatrie). « Frais réels » signifie ici prise en charge intégrale de ce montant fixe, pas un remboursement variable.",
+    perimetre: "Forfait journalier hospitalier (participation aux frais d'hébergement)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Montant réglementé fixe (20 €/jour en hôpital, 15 €/jour en psychiatrie) — prise en charge intégrale de ce montant, pas un remboursement variable" },
+    ],
   });
   const garantieFraisSejourSmr = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions: "Soins médicaux et réadaptation, psychiatrie. Secteur conventionné.",
-    subtilite: '',
+    perimetre: "Frais de séjour en soins médicaux et réadaptation (SMR) et psychiatrie, secteur conventionné",
+    contraintes: [],
   });
   const garantieForfaitJournalierSmr = store.garanties.create({
     unite: 'frais réels',
     montant: 'intégral',
-    conditions: "Forfait journalier en séjour SMR ou psychiatrie.",
-    subtilite:
-      "Même logique que le forfait journalier hospitalier standard : montant réglementé pris en charge intégralement.",
+    perimetre: "Forfait journalier en séjour SMR ou psychiatrie",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Montant réglementé fixe pris en charge intégralement (même logique que le forfait journalier hospitalier standard)" },
+    ],
   });
   const garantieHonorairesSmr = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Honoraires et frais médicaux en SMR et psychiatrie. Secteur conventionné.",
-    subtilite: '',
+    perimetre: "Honoraires et frais médicaux en soins médicaux et réadaptation (SMR) et psychiatrie, secteur conventionné",
+    contraintes: [],
   });
   const garantieForfaitPatientUrgences = store.garanties.create({
     unite: 'frais réels',
     montant: 'intégral',
-    conditions: "Forfait Patient Urgences et actes lourds.",
-    subtilite:
-      "Le forfait patient urgences est un montant réglementé (19,61€ en 2024). « Frais réels » signifie prise en charge intégrale de ce montant fixe.",
+    perimetre: "Forfait Patient Urgences et actes lourds",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Montant réglementé fixe (19,61 € en 2024) pris en charge intégralement" },
+    ],
   });
   const garantieTransport = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions: "Transport sanitaire pris en charge par la Sécurité sociale.",
-    subtilite: '',
+    perimetre: "Transport sanitaire pris en charge par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieMedicamentsSs = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Médicaments remboursés par la Sécurité sociale. Couvre le ticket modérateur.",
-    subtilite:
-      "Les médicaments non remboursés par la Sécurité sociale ne sont pas pris en charge par cette garantie.",
+    perimetre: "Médicaments remboursés par la Sécurité sociale (couvre le ticket modérateur)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Les médicaments non remboursés par la Sécurité sociale ne sont pas pris en charge" },
+    ],
   });
   const garantiePsychologuesSs = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Séances avec un psychologue conventionné remboursées par la Sécurité sociale.",
-    subtilite:
-      "Les limites du dispositif MonParcoursPsy (nombre de séances par an, conditions d'accès) s'appliquent côté Sécurité sociale.",
+    perimetre: "Séances avec un psychologue conventionné remboursées par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Dispositif MonParcoursPsy — limites en nombre de séances par an et conditions d'accès appliquées côté Sécurité sociale" },
+    ],
   });
   const garantieCureThermaleSs = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Cure thermale : uniquement les soins pris en charge par la Sécurité sociale.",
-    subtilite:
-      "Les frais annexes d'une cure thermale (hébergement, transport) ne sont pas couverts par cette garantie.",
+    perimetre: "Cure thermale — uniquement les soins pris en charge par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Les frais annexes d'une cure thermale (hébergement, transport) ne sont pas couverts" },
+    ],
     besoin: catalogue.get('CURE_THERMALE'),
   });
   const garantieDepensesEtrangerSs = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Dépenses médicales engagées à l'étranger remboursées par la Sécurité sociale française.",
-    subtilite:
-      "Couverture uniquement si la Sécurité sociale française rembourse. Pas de couverture hors cadre SS.",
+    perimetre: "Dépenses médicales engagées à l'étranger remboursées par la Sécurité sociale française",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Pas de couverture hors du cadre de remboursement de la Sécurité sociale française" },
+    ],
   });
 
   const garantiesHscPartagees: Composant['garanties'] = [
@@ -171,57 +173,54 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSoinsProtheses100Sante = store.garanties.create({
     unite: 'frais réels',
     montant: 'intégral',
-    conditions:
-      "Soins et prothèses du dispositif 100% Santé, tarifs plafonnés par la réglementation.",
-    subtilite:
-      "« Frais réels » signifie ici zéro reste à charge conformément au dispositif 100% Santé réglementaire.",
+    perimetre: "Soins et prothèses dentaires du dispositif 100 % Santé (tarifs plafonnés par la réglementation)",
+    contraintes: [],
   });
   const garantieOrthodontieSs = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Orthodontie remboursée par la Sécurité sociale. L'orthodontie SS est réservée aux enfants de moins de 16 ans (sauf cas exceptionnels).",
-    subtilite:
-      "L'orthodontie adulte (plus de 16 ans) n'est généralement pas remboursée par la Sécurité sociale et n'entre donc pas dans cette garantie.",
+    perimetre: "Orthodontie remboursée par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'eligibilite', libelle: "Réservé aux enfants de moins de 16 ans (sauf cas exceptionnels)" },
+      { categorie: 'alerte', libelle: "L'orthodontie adulte (plus de 16 ans) n'est généralement pas remboursée par la Sécurité sociale et n'entre donc pas dans cette garantie" },
+    ],
     besoin: catalogue.get('ORTHODONTIE'),
   });
   const garantieOptique100SanteClasseA = store.garanties.create({
     unite: 'frais réels',
     montant: 'intégral',
-    conditions:
-      "Équipement optique 100% Santé Classe A : 1 monture + 2 verres, avec prestation d'appairage et d'adaptation de la correction visuelle.",
-    subtilite:
-      "« Frais réels » signifie ici zéro reste à charge conformément au dispositif 100% Santé réglementaire.",
+    perimetre: "Équipement optique 100 % Santé Classe A (1 monture + 2 verres, avec prestation d'appairage et d'adaptation de la correction visuelle)",
+    contraintes: [],
   });
   const garantieLentillesSs = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions: "Lentilles de contact remboursées par la Sécurité sociale.",
-    subtilite:
-      "Les lentilles non remboursées par la Sécurité sociale (majorité des cas adultes) ne sont pas prises en charge par cette garantie.",
+    perimetre: "Lentilles de contact remboursées par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Les lentilles non remboursées par la Sécurité sociale (majorité des cas adultes) ne sont pas prises en charge" },
+    ],
     besoin: catalogue.get('LENTILLES'),
   });
   const garantieAuditifs100SanteClasseI = store.garanties.create({
     unite: 'frais réels',
     montant: 'intégral',
-    conditions: "Équipements auditifs du dispositif 100% Santé Classe I.",
-    subtilite:
-      "« Frais réels » signifie ici zéro reste à charge conformément au dispositif 100% Santé réglementaire.",
+    perimetre: "Équipements auditifs 100 % Santé Classe I",
+    contraintes: [],
   });
   const garantieAuditifsClasseIi = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Équipements auditifs Offre libre Classe II, par oreille. 100% BR est le minimum réglementaire pour un contrat responsable.",
-    subtilite:
-      "Le coût réel d'une aide auditive Classe II varie de 1 500 à 2 000€ par oreille. À 100% BR, le reste à charge peut être très élevé.",
+    perimetre: "Équipements auditifs Offre libre Classe II, par oreille",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Coût réel d'une aide auditive Classe II : 1 500 à 2 000 € par oreille — à 100 % BR, le reste à charge peut être très élevé" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
   const garantieAccessoiresAuditifs = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions: "Accessoires et consommables auditifs.",
-    subtilite: '',
+    perimetre: "Accessoires et consommables auditifs",
+    contraintes: [],
   });
 
   const garantiesOdaPartagees: Composant['garanties'] = [
@@ -242,20 +241,19 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieMaterielMedical100BR = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
-    subtilite:
-      "Couvre le grand appareillage (fauteuil roulant, lit médicalisé, etc.) au même titre que les prothèses orthopédiques et le petit appareillage.",
+    perimetre: "Prothèses orthopédiques, petit et gros appareillage (hors prothèse auditive et accessoire optique, traités dans le module Optique / Dentaire / Audiologie)",
+    contraintes: [],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
   // N5 et N6 HSC : honoraires hospitalisation non DPTAM au plafond contractuel (200% BR, pas de bonus)
   const garantieHonorairesHospiNonDptam200BR = store.garanties.create({
     unite: '% BR',
     montant: '200',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements. Pas de bonus fidélité sur ce poste.",
-    subtilite:
-      "200% BR représente le plafond contractuel applicable aux médecins non DPTAM. Au-delà, le reste à charge est intégral pour l'assuré.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins non signataires du DPTAM (non engagés dans la limitation des dépassements)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "200 % BR représente le plafond contractuel applicable aux médecins non DPTAM — pas de bonus fidélité sur ce poste" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, le reste à charge est intégral pour l'assuré" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
 
@@ -263,10 +261,10 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieAdaptationOptique50FraisReels = store.garanties.create({
     unite: '% frais réels',
     montant: '50',
-    conditions:
-      "Prestations d'adaptation de la correction visuelle pour 1 équipement complet Classe B.",
-    subtilite:
-      "Unité en pourcentage des frais réels (et non de la base de remboursement).",
+    perimetre: "Prestations d'adaptation de la correction visuelle pour 1 équipement complet Classe B",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Unité en pourcentage des frais réels (et non de la base de remboursement)" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
 
@@ -279,45 +277,44 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieHonorairesHospiDptam100BR = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM (Dispositif de Pratique Tarifaire Maîtrisée), qui s'engagent à limiter leurs dépassements d'honoraires.",
-    subtilite:
-      "Couverture au niveau de la base de remboursement. Les dépassements d'honoraires facturés par le médecin DPTAM ne sont pas pris en charge par cette garantie.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins signataires du DPTAM (Dispositif de Pratique Tarifaire Maîtrisée)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Couverture limitée à la base de remboursement — les dépassements d'honoraires facturés par le médecin DPTAM ne sont pas pris en charge" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesHospiNonDptam100BR = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements.",
-    subtilite:
-      "Couverture au niveau de la base de remboursement. Pour un médecin non DPTAM, les dépassements d'honoraires peuvent être importants et ne sont pas couverts par cette garantie.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins non signataires du DPTAM (non engagés dans la limitation des dépassements)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Couverture limitée à la base de remboursement — pour un médecin non DPTAM, les dépassements d'honoraires peuvent être importants et ne sont pas couverts" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesSoinsCourantsDptam100BRSansBonus = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM.",
-    subtilite:
-      "Couverture au niveau de la base de remboursement. Les dépassements d'honoraires des médecins DPTAM ne sont pas pris en charge par cette garantie.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (soins externes et à domicile inclus) auprès de médecins DPTAM",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Couverture limitée à la base de remboursement — les dépassements d'honoraires des médecins DPTAM ne sont pas pris en charge" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesSoinsCourantsNonDptam100BRSansBonus = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM.",
-    subtilite:
-      "Couverture au niveau de la base de remboursement. Pour les médecins non DPTAM, les dépassements d'honoraires peuvent être significatifs et ne sont pas couverts.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale auprès de médecins non DPTAM",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Couverture limitée à la base de remboursement — pour les médecins non DPTAM, les dépassements d'honoraires peuvent être significatifs et ne sont pas couverts" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieParamedicauxLabo100BRSansBonus = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile).",
-    subtilite: '',
+    perimetre: "Honoraires paramédicaux, analyses et examens de laboratoire (soins externes et à domicile inclus)",
+    contraintes: [],
   });
 
   composants['HSC_N1'] = store.composants.create({
@@ -339,71 +336,74 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieHonorairesHospiDptam125BR = store.garanties.create({
     unite: '% BR',
     montant: '125',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 150% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 2 ans d'adhésion, sans démarche de votre part. Il représente une prise en charge supplémentaire de 25% BR sur les dépassements d'honoraires.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins signataires du DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 150 % BR, sans démarche" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesHospiNonDptam105BR = store.garanties.create({
     unite: '% BR',
     montant: '105',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements. Pas de bonus fidélité sur ce poste.",
-    subtilite:
-      "Pour un médecin non DPTAM, les dépassements d'honoraires peuvent être importants : 105% BR est marginalement au-dessus du remboursement de la Sécurité sociale seule.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins non signataires du DPTAM",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Pas de bonus fidélité sur ce poste — 105 % BR est marginalement au-dessus du remboursement de la Sécurité sociale seule, dépassements potentiellement importants à votre charge" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreParticuliereHospi30 = store.garanties.create({
     unite: '€/jour',
     montant: '30',
-    conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
-    subtilite:
-      "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement. Un reste à charge reste probable.",
+    perimetre: "Chambre particulière en hospitalisation (médecine, chirurgie ou maternité)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Coût réel d'une chambre particulière : 50 à 200 €/jour selon l'établissement — reste à charge probable" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieFraisAccompagnant10 = store.garanties.create({
     unite: '€/jour',
     montant: '10',
-    conditions:
-      "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
-    subtilite: '',
+    perimetre: "Frais de lit et repas d'un accompagnant pendant une hospitalisation",
+    contraintes: [],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieChambreParticuliereSmr30 = store.garanties.create({
     unite: '€/jour',
     montant: '30',
-    conditions:
-      "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
-    subtilite:
-      "Au-delà de 30 jours de séjour, plus aucune prise en charge de la chambre particulière. L'hospitalisation psychiatrique est exclue.",
+    perimetre: "Chambre particulière en soins médicaux et réadaptation (hors hospitalisation psychiatrique)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "30 jours par séjour — au-delà, plus aucune prise en charge de la chambre particulière" },
+      { categorie: 'eligibilite', libelle: "Hospitalisation psychiatrique exclue" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieHonorairesSoinsCourantsDptam100BRAvecBonus = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 125% BR. Bonus fidélité après 2 ans : 150% BR.",
-    subtilite:
-      "À l'entrée du contrat, ce poste est pris en charge au niveau de la base de remboursement — équivalent au remboursement de la Sécurité sociale seule sur les dépassements. Le bonus fidélité fait progresser automatiquement la prise en charge après 1 an puis 2 ans d'adhésion.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (soins externes et à domicile inclus) auprès de médecins DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité progressif : 125 % BR après 1 an d'adhésion, 150 % BR après 2 ans (automatique)" },
+      { categorie: 'alerte', libelle: "À l'entrée du contrat, couverture limitée à la base de remboursement — équivalent au remboursement Sécurité sociale seule sur les dépassements" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesSoinsCourantsNonDptam100BRAvecBonus = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Bonus fidélité après 1 an d'adhésion : 105% BR.",
-    subtilite:
-      "À l'entrée, couverture au niveau de la base de remboursement. Pour un médecin non DPTAM, les dépassements restent largement à votre charge, même après le bonus fidélité.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale auprès de médecins non DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité après 1 an d'adhésion : 105 % BR" },
+      { categorie: 'alerte', libelle: "Pour un médecin non DPTAM, les dépassements restent largement à votre charge même après le bonus fidélité" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieParamedicauxLabo100BRAvecBonus = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 125% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 1 an d'adhésion, sans démarche de votre part.",
+    perimetre: "Honoraires paramédicaux, analyses et examens de laboratoire (soins externes et à domicile inclus)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 125 % BR, sans démarche" },
+    ],
   });
 
   composants['HSC_N2'] = store.composants.create({
@@ -428,79 +428,79 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieHonorairesHospiDptam150BR = store.garanties.create({
     unite: '% BR',
     montant: '150',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 175% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 2 ans d'adhésion, sans démarche de votre part. Il représente une prise en charge supplémentaire de 25% BR sur les dépassements d'honoraires.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins signataires du DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 175 % BR (soit +25 % BR de prise en charge supplémentaire sur les dépassements)" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesHospiNonDptam125BR = store.garanties.create({
     unite: '% BR',
     montant: '125',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements. Pas de bonus fidélité sur ce poste.",
-    subtilite:
-      "Pour un médecin non DPTAM, les dépassements peuvent être significatifs ; 125% BR ne couvre qu'une partie du surcoût facturé au-delà de la base de remboursement.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins non signataires du DPTAM",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Pas de bonus fidélité sur ce poste — 125 % BR ne couvre qu'une partie du surcoût facturé au-delà de la base de remboursement" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreParticuliereHospi45 = store.garanties.create({
     unite: '€/jour',
     montant: '45',
-    conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
-    subtilite:
-      "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement. Un reste à charge reste probable.",
+    perimetre: "Chambre particulière en hospitalisation (médecine, chirurgie ou maternité)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Coût réel d'une chambre particulière : 50 à 200 €/jour selon l'établissement — reste à charge probable" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieFraisAccompagnant15 = store.garanties.create({
     unite: '€/jour',
     montant: '15',
-    conditions:
-      "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
-    subtilite: '',
+    perimetre: "Frais de lit et repas d'un accompagnant pendant une hospitalisation",
+    contraintes: [],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieChambreParticuliereSmr45 = store.garanties.create({
     unite: '€/jour',
     montant: '45',
-    conditions:
-      "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
-    subtilite:
-      "Au-delà de 30 jours de séjour, plus aucune prise en charge de la chambre particulière. L'hospitalisation psychiatrique est exclue.",
+    perimetre: "Chambre particulière en soins médicaux et réadaptation (hors hospitalisation psychiatrique)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "30 jours par séjour — au-delà, plus aucune prise en charge de la chambre particulière" },
+      { categorie: 'eligibilite', libelle: "Hospitalisation psychiatrique exclue" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieHonorairesSoinsCourantsDptam125BR = store.garanties.create({
     unite: '% BR',
     montant: '125',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 150% BR. Bonus fidélité après 2 ans : 175% BR.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 1 an puis 2 ans d'adhésion, sans démarche de votre part.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (soins externes et à domicile inclus) auprès de médecins DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité progressif : 150 % BR après 1 an d'adhésion, 175 % BR après 2 ans (automatique)" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesSoinsCourantsNonDptam105BR = store.garanties.create({
     unite: '% BR',
     montant: '105',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Bonus fidélité après 1 an d'adhésion : 125% BR.",
-    subtilite:
-      "Pour un médecin non DPTAM, les dépassements restent largement à votre charge, même après le bonus fidélité.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale auprès de médecins non DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité après 1 an d'adhésion : 125 % BR" },
+      { categorie: 'alerte', libelle: "Pour un médecin non DPTAM, les dépassements restent largement à votre charge même après le bonus fidélité" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieParamedicauxLabo125BR = store.garanties.create({
     unite: '% BR',
     montant: '125',
-    conditions:
-      "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 150% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 1 an d'adhésion, sans démarche de votre part.",
+    perimetre: "Honoraires paramédicaux, analyses et examens de laboratoire (soins externes et à domicile inclus)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 150 % BR, sans démarche" },
+    ],
   });
   const garantieMaterielMedical125BR = store.garanties.create({
     unite: '% BR',
     montant: '125',
-    conditions:
-      "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
-    subtilite:
-      "Couvre le grand appareillage (fauteuil roulant, lit médicalisé, etc.) au même titre que les prothèses orthopédiques et le petit appareillage.",
+    perimetre: "Prothèses orthopédiques, petit et gros appareillage (hors prothèse auditive et accessoire optique, traités dans le module Optique / Dentaire / Audiologie)",
+    contraintes: [],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
 
@@ -526,79 +526,79 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieHonorairesHospiDptam200BR = store.garanties.create({
     unite: '% BR',
     montant: '200',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 225% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 2 ans d'adhésion, sans démarche de votre part. Il représente une prise en charge supplémentaire de 25% BR sur les dépassements d'honoraires.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins signataires du DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 225 % BR (soit +25 % BR sur les dépassements)" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesHospiNonDptam150BR = store.garanties.create({
     unite: '% BR',
     montant: '150',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins non DPTAM, non engagés dans la limitation des dépassements. Pas de bonus fidélité sur ce poste.",
-    subtilite:
-      "Pour un médecin non DPTAM, les dépassements peuvent être largement supérieurs à la base de remboursement : 150% BR peut rester insuffisant face aux frais réels.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins non signataires du DPTAM",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Pas de bonus fidélité sur ce poste — 150 % BR peut rester insuffisant face aux frais réels pour un médecin non DPTAM" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreParticuliereHospi60 = store.garanties.create({
     unite: '€/jour',
     montant: '60',
-    conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
-    subtilite:
-      "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement ; un reste à charge peut subsister pour les établissements haut de gamme.",
+    perimetre: "Chambre particulière en hospitalisation (médecine, chirurgie ou maternité)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Coût réel d'une chambre particulière : 50 à 200 €/jour selon l'établissement — reste à charge possible pour les établissements haut de gamme" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieFraisAccompagnant20 = store.garanties.create({
     unite: '€/jour',
     montant: '20',
-    conditions:
-      "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
-    subtilite: '',
+    perimetre: "Frais de lit et repas d'un accompagnant pendant une hospitalisation",
+    contraintes: [],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieChambreParticuliereSmr60 = store.garanties.create({
     unite: '€/jour',
     montant: '60',
-    conditions:
-      "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
-    subtilite:
-      "Au-delà de 30 jours de séjour, plus aucune prise en charge de la chambre particulière. L'hospitalisation psychiatrique est exclue.",
+    perimetre: "Chambre particulière en soins médicaux et réadaptation (hors hospitalisation psychiatrique)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "30 jours par séjour — au-delà, plus aucune prise en charge de la chambre particulière" },
+      { categorie: 'eligibilite', libelle: "Hospitalisation psychiatrique exclue" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieHonorairesSoinsCourantsDptam150BR = store.garanties.create({
     unite: '% BR',
     montant: '150',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 175% BR. Bonus fidélité après 2 ans : 200% BR.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 1 an puis 2 ans d'adhésion, sans démarche de votre part.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (soins externes et à domicile inclus) auprès de médecins DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité progressif : 175 % BR après 1 an d'adhésion, 200 % BR après 2 ans (automatique)" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesSoinsCourantsNonDptam125BR = store.garanties.create({
     unite: '% BR',
     montant: '125',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Bonus fidélité après 1 an d'adhésion : 150% BR.",
-    subtilite:
-      "Pour un médecin non DPTAM, les dépassements peuvent largement dépasser la base de remboursement ; un reste à charge demeure probable.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale auprès de médecins non DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité après 1 an d'adhésion : 150 % BR" },
+      { categorie: 'alerte', libelle: "Pour un médecin non DPTAM, les dépassements peuvent largement dépasser la base de remboursement — reste à charge probable" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieParamedicauxLabo150BR = store.garanties.create({
     unite: '% BR',
     montant: '150',
-    conditions:
-      "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 175% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 1 an d'adhésion, sans démarche de votre part.",
+    perimetre: "Honoraires paramédicaux, analyses et examens de laboratoire (soins externes et à domicile inclus)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 175 % BR, sans démarche" },
+    ],
   });
   const garantieMaterielMedical150BR = store.garanties.create({
     unite: '% BR',
     montant: '150',
-    conditions:
-      "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
-    subtilite:
-      "Couvre le grand appareillage (fauteuil roulant, lit médicalisé, etc.) au même titre que les prothèses orthopédiques et le petit appareillage.",
+    perimetre: "Prothèses orthopédiques, petit et gros appareillage (hors prothèse auditive et accessoire optique)",
+    contraintes: [],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
 
@@ -624,70 +624,70 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieHonorairesHospiDptam250BR = store.garanties.create({
     unite: '% BR',
     montant: '250',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 275% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 2 ans d'adhésion, sans démarche de votre part. Il représente une prise en charge supplémentaire de 25% BR sur les dépassements d'honoraires.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins signataires du DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 275 % BR (soit +25 % BR sur les dépassements)" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreParticuliereHospi70 = store.garanties.create({
     unite: '€/jour',
     montant: '70',
-    conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
-    subtilite:
-      "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement ; un reste à charge peut subsister pour les établissements haut de gamme.",
+    perimetre: "Chambre particulière en hospitalisation (médecine, chirurgie ou maternité)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Coût réel d'une chambre particulière : 50 à 200 €/jour selon l'établissement — reste à charge possible pour les établissements haut de gamme" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieFraisAccompagnant25 = store.garanties.create({
     unite: '€/jour',
     montant: '25',
-    conditions:
-      "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
-    subtilite: '',
+    perimetre: "Frais de lit et repas d'un accompagnant pendant une hospitalisation",
+    contraintes: [],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieChambreParticuliereSmr70 = store.garanties.create({
     unite: '€/jour',
     montant: '70',
-    conditions:
-      "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
-    subtilite:
-      "Au-delà de 30 jours de séjour, plus aucune prise en charge de la chambre particulière. L'hospitalisation psychiatrique est exclue.",
+    perimetre: "Chambre particulière en soins médicaux et réadaptation (hors hospitalisation psychiatrique)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "30 jours par séjour — au-delà, plus aucune prise en charge de la chambre particulière" },
+      { categorie: 'eligibilite', libelle: "Hospitalisation psychiatrique exclue" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieHonorairesSoinsCourantsDptam200BR = store.garanties.create({
     unite: '% BR',
     montant: '200',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 225% BR. Bonus fidélité après 2 ans : 250% BR.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 1 an puis 2 ans d'adhésion, sans démarche de votre part.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (soins externes et à domicile inclus) auprès de médecins DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité progressif : 225 % BR après 1 an d'adhésion, 250 % BR après 2 ans (automatique)" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesSoinsCourantsNonDptam150BR = store.garanties.create({
     unite: '% BR',
     montant: '150',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Bonus fidélité après 1 an d'adhésion : 200% BR.",
-    subtilite:
-      "Pour un médecin non DPTAM, les dépassements peuvent rester supérieurs à la prise en charge ; un reste à charge demeure possible.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale auprès de médecins non DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité après 1 an d'adhésion : 200 % BR" },
+      { categorie: 'alerte', libelle: "Pour un médecin non DPTAM, les dépassements peuvent rester supérieurs à la prise en charge — reste à charge possible" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieParamedicauxLabo200BR = store.garanties.create({
     unite: '% BR',
     montant: '200',
-    conditions:
-      "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 225% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 1 an d'adhésion, sans démarche de votre part.",
+    perimetre: "Honoraires paramédicaux, analyses et examens de laboratoire (soins externes et à domicile inclus)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 225 % BR, sans démarche" },
+    ],
   });
   const garantieMaterielMedical200BR = store.garanties.create({
     unite: '% BR',
     montant: '200',
-    conditions:
-      "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
-    subtilite:
-      "Couvre le grand appareillage (fauteuil roulant, lit médicalisé, etc.) au même titre que les prothèses orthopédiques et le petit appareillage.",
+    perimetre: "Prothèses orthopédiques, petit et gros appareillage (hors prothèse auditive et accessoire optique)",
+    contraintes: [],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
 
@@ -713,70 +713,70 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieHonorairesHospiDptam300BR = store.garanties.create({
     unite: '% BR',
     montant: '300',
-    conditions:
-      "Hospitalisation en secteur conventionné. Médecins signataires du DPTAM. Bonus fidélité après 2 ans d'adhésion : passage à 325% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 2 ans d'adhésion, sans démarche de votre part. Il représente une prise en charge supplémentaire de 25% BR sur les dépassements d'honoraires.",
+    perimetre: "Hospitalisation en secteur conventionné auprès de médecins signataires du DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 325 % BR (soit +25 % BR sur les dépassements)" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieChambreParticuliereHospi80 = store.garanties.create({
     unite: '€/jour',
     montant: '80',
-    conditions: "Hospitalisation en médecine, chirurgie ou maternité.",
-    subtilite:
-      "Le coût réel d'une chambre particulière varie de 50 à 200€/jour selon l'établissement ; un reste à charge peut subsister pour les établissements haut de gamme.",
+    perimetre: "Chambre particulière en hospitalisation (médecine, chirurgie ou maternité)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Coût réel d'une chambre particulière : 50 à 200 €/jour selon l'établissement — reste à charge possible pour les établissements haut de gamme" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieFraisAccompagnant30 = store.garanties.create({
     unite: '€/jour',
     montant: '30',
-    conditions:
-      "Frais de lit et repas d'un accompagnant pendant une hospitalisation. Aucune limite de durée contractuelle mentionnée.",
-    subtilite: '',
+    perimetre: "Frais de lit et repas d'un accompagnant pendant une hospitalisation",
+    contraintes: [],
     besoin: catalogue.get('LIT_ACCOMPAGNANT'),
   });
   const garantieChambreParticuliereSmr80 = store.garanties.create({
     unite: '€/jour',
     montant: '80',
-    conditions:
-      "Chambre particulière en soins médicaux et réadaptation, hors hospitalisation psychiatrique. Limitée à 30 jours par séjour.",
-    subtilite:
-      "Au-delà de 30 jours de séjour, plus aucune prise en charge de la chambre particulière. L'hospitalisation psychiatrique est exclue.",
+    perimetre: "Chambre particulière en soins médicaux et réadaptation (hors hospitalisation psychiatrique)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "30 jours par séjour — au-delà, plus aucune prise en charge de la chambre particulière" },
+      { categorie: 'eligibilite', libelle: "Hospitalisation psychiatrique exclue" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieHonorairesSoinsCourantsDptam250BR = store.garanties.create({
     unite: '% BR',
     montant: '250',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (y compris soins externes et à domicile). Médecins DPTAM. Bonus fidélité après 1 an d'adhésion : 275% BR. Bonus fidélité après 2 ans : 300% BR.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 1 an puis 2 ans d'adhésion, sans démarche de votre part.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale (soins externes et à domicile inclus) auprès de médecins DPTAM",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité progressif : 275 % BR après 1 an d'adhésion, 300 % BR après 2 ans (automatique)" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieHonorairesSoinsCourantsNonDptam200BRSansBonus = store.garanties.create({
     unite: '% BR',
     montant: '200',
-    conditions:
-      "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale. Médecins non DPTAM. Pas de bonus fidélité sur ce poste (montant déjà au plafond contractuel non DPTAM).",
-    subtilite:
-      "200% BR représente le plafond contractuel pour les médecins non DPTAM en soins courants. Au-delà, le dépassement d'honoraires reste entièrement à votre charge.",
+    perimetre: "Consultations généralistes et spécialistes, actes médicaux, imagerie médicale auprès de médecins non DPTAM",
+    contraintes: [
+      { categorie: 'plafond', libelle: "200 % BR représente le plafond contractuel pour les médecins non DPTAM en soins courants — pas de bonus fidélité sur ce poste" },
+      { categorie: 'alerte', libelle: "Au-delà du plafond, le dépassement d'honoraires reste entièrement à votre charge" },
+    ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
   });
   const garantieParamedicauxLabo250BR = store.garanties.create({
     unite: '% BR',
     montant: '250',
-    conditions:
-      "Honoraires paramédicaux, analyses et examens de laboratoire (y compris soins externes et à domicile). Bonus fidélité après 1 an d'adhésion : 275% BR.",
-    subtilite:
-      "Le bonus fidélité est automatique après 1 an d'adhésion, sans démarche de votre part.",
+    perimetre: "Honoraires paramédicaux, analyses et examens de laboratoire (soins externes et à domicile inclus)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 275 % BR, sans démarche" },
+    ],
   });
   const garantieMaterielMedical250BR = store.garanties.create({
     unite: '% BR',
     montant: '250',
-    conditions:
-      "Prothèses orthopédiques, petit et gros appareillage. Hors prothèse auditive et accessoire optique (traités dans le module Optique / Dentaire / Audiologie).",
-    subtilite:
-      "Couvre le grand appareillage (fauteuil roulant, lit médicalisé, etc.) au même titre que les prothèses orthopédiques et le petit appareillage.",
+    perimetre: "Prothèses orthopédiques, petit et gros appareillage (hors prothèse auditive et accessoire optique)",
+    contraintes: [],
     besoin: catalogue.get('GRAND_APPAREILLAGE'),
   });
 
@@ -802,43 +802,43 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSoinsDentairesSs100BR = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
-    subtilite: '',
+    perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieProthesesOffreLibre100BR = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Pas de bonus fidélité à ce niveau. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
-    subtilite:
-      "Couverture au niveau de la base de remboursement. Le prix d'une prothèse dentaire hors 100% Santé (1 000 à 2 500€ selon les actes) laisse un reste à charge très significatif à ce niveau de prise en charge.",
+    perimetre: "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100 % Santé)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Couverture limitée à la base de remboursement — le prix d'une prothèse dentaire hors 100 % Santé (1 000 à 2 500 € selon les actes) laisse un reste à charge très significatif à ce niveau" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples100BR = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue).",
-    subtilite:
-      "Couverture au niveau de la base de remboursement de la Sécurité sociale. La base de remboursement sur l'optique est très faible (quelques euros) ; en pratique, la prise en charge de la monture et des verres en Classe B est quasi-nulle à ce niveau.",
+    perimetre: "Équipement optique Offre libre Classe B — verres simples (catégorie 1), 1 monture + 2 verres",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue)" },
+      { categorie: 'alerte', libelle: "Base de remboursement optique Sécurité sociale très faible (quelques euros) — prise en charge quasi-nulle en pratique sur la monture et les verres de Classe B à ce niveau" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueClasseBComplexes100BR = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue).",
-    subtilite:
-      "Couverture au niveau de la base de remboursement. La base étant très faible, le reste à charge sur des verres complexes ou très complexes est très important à ce niveau.",
+    perimetre: "Équipement optique Offre libre Classe B — verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue)" },
+      { categorie: 'alerte', libelle: "Base de remboursement optique très faible — reste à charge très important sur des verres complexes ou très complexes à ce niveau" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieAdaptationOptique100BR = store.garanties.create({
     unite: '% BR',
     montant: '100',
-    conditions:
-      "Prestations d'adaptation de la correction visuelle pour 1 équipement complet Classe B.",
-    subtilite: '',
+    perimetre: "Prestations d'adaptation de la correction visuelle pour 1 équipement complet Classe B",
+    contraintes: [],
     besoin: catalogue.get('OPTIQUE'),
   });
 
@@ -860,35 +860,37 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSoinsDentairesSs125BR = store.garanties.create({
     unite: '% BR',
     montant: '125',
-    conditions:
-      "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
-    subtilite: '',
+    perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieProthesesOffreLibre125BR = store.garanties.create({
     unite: '% BR',
     montant: '125',
-    conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 175% BR. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part.",
+    perimetre: "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100 % Santé)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 175 % BR, sans démarche" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples100 = store.garanties.create({
     unite: 'forfait €',
     montant: '100',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 175€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur, et couvre monture + 2 verres simples. Le bonus fidélité augmente automatiquement le forfait après 2 ans d'adhésion.",
+    perimetre: "Équipement optique Offre libre Classe B — verres simples (catégorie 1), 1 monture + 2 verres, forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Monture limitée à 100 € en Classe B" },
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 175 €" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueClasseBComplexes200SansBonus = store.garanties.create({
     unite: 'forfait €',
     montant: '200',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Pas de bonus fidélité à ce niveau.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le prix réel d'un équipement avec verres complexes peut largement dépasser ce forfait ; un reste à charge est probable.",
+    perimetre: "Équipement optique Offre libre Classe B — verres complexes ou très complexes (catégorie 2 ou 3), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'alerte', libelle: "Pas de bonus fidélité à ce niveau — le prix réel d'un équipement avec verres complexes peut largement dépasser ce forfait, reste à charge probable" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
 
@@ -910,35 +912,38 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSoinsDentairesSs150BR = store.garanties.create({
     unite: '% BR',
     montant: '150',
-    conditions:
-      "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
-    subtilite: '',
+    perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieProthesesOffreLibre150BR = store.garanties.create({
     unite: '% BR',
     montant: '150',
-    conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 200% BR. Pas de plafond annuel applicable à ce niveau : le remboursement en % BR s'applique sans limite de montant.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part.",
+    perimetre: "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100 % Santé)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 200 % BR, sans démarche" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples150 = store.garanties.create({
     unite: 'forfait €',
     montant: '150',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 225€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le bonus fidélité augmente automatiquement le forfait après 2 ans d'adhésion.",
+    perimetre: "Équipement optique Offre libre Classe B — verres simples (catégorie 1), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Monture limitée à 100 € en Classe B" },
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 225 €" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueClasseBComplexes200AvecBonus = store.garanties.create({
     unite: 'forfait €',
     montant: '200',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 300€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le prix réel d'un équipement avec verres complexes peut dépasser ce forfait ; un reste à charge est possible.",
+    perimetre: "Équipement optique Offre libre Classe B — verres complexes ou très complexes (catégorie 2 ou 3), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 300 €" },
+      { categorie: 'alerte', libelle: "Le prix réel d'un équipement avec verres complexes peut dépasser ce forfait — reste à charge possible" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
 
@@ -960,35 +965,38 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSoinsDentairesSs200BR = store.garanties.create({
     unite: '% BR',
     montant: '200',
-    conditions:
-      "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
-    subtilite: '',
+    perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieProthesesOffreLibre200BR = store.garanties.create({
     unite: '% BR',
     montant: '200',
-    conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 250% BR. Plafond annuel de remboursement : 1 500€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part. Au-delà de 1 500€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR.",
+    perimetre: "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100 % Santé)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 250 % BR, sans démarche" },
+      { categorie: 'plafond', libelle: "Plafond annuel de remboursement : 1 500 €/an — au-delà, prise en charge réduite à 100 % BR uniquement" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples200 = store.garanties.create({
     unite: 'forfait €',
     montant: '200',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 275€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le bonus fidélité augmente automatiquement le forfait après 2 ans d'adhésion.",
+    perimetre: "Équipement optique Offre libre Classe B — verres simples (catégorie 1), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Monture limitée à 100 € en Classe B" },
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 275 €" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueClasseBComplexes250 = store.garanties.create({
     unite: 'forfait €',
     montant: '250',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 350€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le bonus fidélité augmente automatiquement le forfait après 2 ans d'adhésion.",
+    perimetre: "Équipement optique Offre libre Classe B — verres complexes ou très complexes (catégorie 2 ou 3), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 350 €" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
 
@@ -1010,35 +1018,38 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSoinsDentairesSs250BR = store.garanties.create({
     unite: '% BR',
     montant: '250',
-    conditions:
-      "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
-    subtilite: '',
+    perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieProthesesOffreLibre250BR = store.garanties.create({
     unite: '% BR',
     montant: '250',
-    conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 300% BR. Plafond annuel de remboursement : 1 800€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part. Au-delà de 1 800€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR.",
+    perimetre: "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100 % Santé)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 300 % BR, sans démarche" },
+      { categorie: 'plafond', libelle: "Plafond annuel de remboursement : 1 800 €/an — au-delà, prise en charge réduite à 100 % BR uniquement" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples250 = store.garanties.create({
     unite: 'forfait €',
     montant: '250',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 325€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le bonus fidélité augmente automatiquement le forfait après 2 ans d'adhésion.",
+    perimetre: "Équipement optique Offre libre Classe B — verres simples (catégorie 1), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Monture limitée à 100 € en Classe B" },
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 325 €" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueClasseBComplexes300 = store.garanties.create({
     unite: 'forfait €',
     montant: '300',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 400€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le bonus fidélité augmente automatiquement le forfait après 2 ans d'adhésion.",
+    perimetre: "Équipement optique Offre libre Classe B — verres complexes ou très complexes (catégorie 2 ou 3), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 400 €" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
 
@@ -1060,35 +1071,38 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSoinsDentairesSs300BR = store.garanties.create({
     unite: '% BR',
     montant: '300',
-    conditions:
-      "Soins dentaires et Inlays-Onlays remboursés par la Sécurité sociale.",
-    subtilite: '',
+    perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
+    contraintes: [],
   });
   const garantieProthesesOffreLibre300BR = store.garanties.create({
     unite: '% BR',
     montant: '300',
-    conditions:
-      "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100% Santé). Bonus fidélité après 2 ans d'adhésion : 350% BR. Plafond annuel de remboursement : 2 000€/an. Au-delà du plafond, remboursement réduit à 100% BR uniquement.",
-    subtilite:
-      "Le bonus fidélité fait progresser automatiquement la prise en charge après 2 ans d'adhésion, sans démarche de votre part. Au-delà de 2 000€ de remboursement cumulé sur l'année, la prise en charge bascule à 100% BR.",
+    perimetre: "Prothèses Offre Modérée et Offre Libre remboursées par la Sécurité sociale (hors dispositif 100 % Santé)",
+    contraintes: [
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 350 % BR, sans démarche" },
+      { categorie: 'plafond', libelle: "Plafond annuel de remboursement : 2 000 €/an — au-delà, prise en charge réduite à 100 % BR uniquement" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieOptiqueClasseBSimples300 = store.garanties.create({
     unite: 'forfait €',
     montant: '300',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres simples (catégorie 1). Monture limitée à 100€ en Classe B. Renouvellement tous les 2 ans minimum (1 an si enfant <16 ans ou évolution de la vue). Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 375€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le bonus fidélité augmente automatiquement le forfait après 2 ans d'adhésion.",
+    perimetre: "Équipement optique Offre libre Classe B — verres simples (catégorie 1), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'plafond', libelle: "Monture limitée à 100 € en Classe B" },
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 375 €" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
   const garantieOptiqueClasseBComplexes350 = store.garanties.create({
     unite: 'forfait €',
     montant: '350',
-    conditions:
-      "Équipement optique Offre libre Classe B : 1 monture + 2 verres complexes ou très complexes (catégorie 2 ou 3), ou 1 monture + 1 verre simple + 1 verre complexe. Mêmes conditions de renouvellement que la catégorie 1. Non cumulable d'une année sur l'autre. Le forfait inclut le remboursement SS et le ticket modérateur. Bonus fidélité après 2 ans d'adhésion : 450€.",
-    subtilite:
-      "Le forfait inclut la Sécurité sociale et le ticket modérateur. Le bonus fidélité augmente automatiquement le forfait après 2 ans d'adhésion.",
+    perimetre: "Équipement optique Offre libre Classe B — verres complexes ou très complexes (catégorie 2 ou 3), forfait Sécurité sociale et ticket modérateur inclus",
+    contraintes: [
+      { categorie: 'delai', libelle: "Renouvellement tous les 2 ans minimum (tous les ans pour les enfants de moins de 16 ans ou en cas d'évolution de la vue). Non cumulable d'une année sur l'autre" },
+      { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : 450 €" },
+    ],
     besoin: catalogue.get('OPTIQUE'),
   });
 
@@ -1110,45 +1124,50 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSuppChambreParticuliere10 = store.garanties.create({
     unite: '€/jour',
     montant: '10',
-    conditions:
-      "Supplément qui s'ajoute au forfait chambre particulière du module Hospitalisation / Soins Courants du contrat principal. Le montant total de prise en charge est donc le forfait du module de base + ce supplément.",
-    subtilite:
-      "Le document ne précise pas si ce supplément s'applique aussi aux séjours en soins médicaux et de réadaptation (SMR) ou uniquement à l'hospitalisation en médecine, chirurgie et maternité.",
+    perimetre: "Supplément sur le forfait chambre particulière du module Hospitalisation / Soins Courants — le total de prise en charge est le forfait de base + ce supplément",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Non précisé si ce supplément s'applique aussi aux séjours en soins médicaux et réadaptation (SMR) ou uniquement à l'hospitalisation en médecine, chirurgie et maternité" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieMedicamentsHorsSs30 = store.garanties.create({
     unite: '€/an',
     montant: '30',
-    conditions:
-      "Par année d'adhésion. Médicaments et vaccins prescrits non remboursés par la Sécurité sociale. Une ordonnance est requise ; l'automédication n'est pas couverte.",
-    subtilite:
-      "Un vaccin non remboursé (grippe hors population cible, vaccin voyage) coûte entre 20€ et 100€ par injection : le plafond annuel peut être épuisé par une seule injection.",
+    perimetre: "Médicaments et vaccins prescrits non remboursés par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "30 € par année d'adhésion" },
+      { categorie: 'formalite', libelle: "Ordonnance requise — l'automédication n'est pas couverte" },
+      { categorie: 'alerte', libelle: "Un vaccin non remboursé (grippe hors population cible, vaccin voyage) coûte entre 20 € et 100 € par injection — le plafond annuel peut être épuisé par une seule injection" },
+    ],
   });
   const garantieMedecinesNaturelles80 = store.garanties.create({
     unite: '€/an',
     montant: '80',
-    conditions:
-      "Par année d'adhésion. Maximum 40€ remboursés par séance. Praticiens couverts : ostéopathe, homéopathe, acupuncteur, naturopathe, étiopathe, diététicien, chiropracteur, micro-kinésithérapeute, podologue, réflexologue, pédicure, sophrologue, luminothérapeute, hypnothérapeute.",
-    subtilite:
-      "Le coût réel d'une séance d'ostéopathie ou de naturopathie est généralement de 50€ à 80€. Le plafond par séance de 40€ laisse donc un reste à charge de 10€ à 40€ par séance, en plus de la limitation annuelle.",
+    perimetre: "Médecines naturelles (ostéopathe, homéopathe, acupuncteur, naturopathe, étiopathe, diététicien, chiropracteur, micro-kinésithérapeute, podologue, réflexologue, pédicure, sophrologue, luminothérapeute, hypnothérapeute)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "80 € par année d'adhésion, 40 € maximum remboursés par séance" },
+      { categorie: 'alerte', libelle: "Coût réel d'une séance d'ostéopathie ou de naturopathie : 50 à 80 € — le plafond par séance de 40 € laisse un reste à charge de 10 à 40 € par séance, en plus de la limitation annuelle" },
+    ],
     besoin: catalogue.get('MEDECINES_DOUCES'),
   });
   const garantieChirurgieRefractive125 = store.garanties.create({
     unite: '€/an',
     montant: '125',
-    conditions:
-      "Par année d'adhésion. Chirurgie réfractive et traitement au laser.",
-    subtilite:
-      "Le coût réel d'une chirurgie réfractive (LASIK, PKR) est de 1 000€ à 3 000€ par œil. Le document ne précise pas si le forfait est par œil ou global pour les deux yeux, ni si les traitements au laser non réfractifs (ex : rétine) sont inclus.",
+    perimetre: "Chirurgie réfractive et traitement au laser",
+    contraintes: [
+      { categorie: 'plafond', libelle: "125 € par année d'adhésion" },
+      { categorie: 'alerte', libelle: "Coût réel d'une chirurgie réfractive (LASIK, PKR) : 1 000 à 3 000 € par œil — reste à charge significatif. Le périmètre (par œil ou global, traitements laser non réfractifs comme rétine) n'est pas précisé" },
+    ],
     besoin: catalogue.get('CHIRURGIE_REFRACTIVE'),
   });
   const garantieLentillesForfait75 = store.garanties.create({
     unite: '€/an',
     montant: '75',
-    conditions:
-      "Par année d'adhésion. Couvre aussi bien les lentilles remboursées que les lentilles non remboursées par la Sécurité sociale. Complémentaire de la garantie « Lentilles remboursées par la SS » du module de base.",
-    subtilite:
-      "Le coût annuel de lentilles jetables journalières est de 400€ à 800€ ; ce forfait couvre environ 10% à 19% de ce budget. Le document ne précise pas si les lentilles de couleur sans correction, les lentilles rigides ou les lentilles orthokératologiques sont incluses.",
+    perimetre: "Lentilles de contact (remboursées ou non par la Sécurité sociale), complémentaire de la garantie lentilles SS du module de base",
+    contraintes: [
+      { categorie: 'plafond', libelle: "75 € par année d'adhésion" },
+      { categorie: 'alerte', libelle: "Coût annuel de lentilles jetables journalières : 400 à 800 € — ce forfait couvre 10 à 19 % du budget. Le périmètre (lentilles de couleur sans correction, lentilles rigides, orthokératologie) n'est pas précisé" },
+    ],
     besoin: catalogue.get('LENTILLES'),
   });
 
@@ -1169,45 +1188,50 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieSuppChambreParticuliere20 = store.garanties.create({
     unite: '€/jour',
     montant: '20',
-    conditions:
-      "Supplément qui s'ajoute au forfait chambre particulière du module Hospitalisation / Soins Courants du contrat principal. Le montant total de prise en charge est donc le forfait du module de base + ce supplément.",
-    subtilite:
-      "Le document ne précise pas si ce supplément s'applique aussi aux séjours en soins médicaux et de réadaptation (SMR) ou uniquement à l'hospitalisation en médecine, chirurgie et maternité.",
+    perimetre: "Supplément sur le forfait chambre particulière du module Hospitalisation / Soins Courants — le total de prise en charge est le forfait de base + ce supplément",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Non précisé si ce supplément s'applique aussi aux séjours en soins médicaux et réadaptation (SMR) ou uniquement à l'hospitalisation en médecine, chirurgie et maternité" },
+    ],
     besoin: catalogue.get('CHAMBRE_PARTICULIERE'),
   });
   const garantieMedicamentsHorsSs70 = store.garanties.create({
     unite: '€/an',
     montant: '70',
-    conditions:
-      "Par année d'adhésion. Médicaments et vaccins prescrits non remboursés par la Sécurité sociale. Une ordonnance est requise ; l'automédication n'est pas couverte.",
-    subtilite:
-      "Un vaccin non remboursé coûte généralement entre 20€ et 100€ par injection : ce plafond annuel couvre environ 1 à 3 injections selon les prix pratiqués.",
+    perimetre: "Médicaments et vaccins prescrits non remboursés par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "70 € par année d'adhésion" },
+      { categorie: 'formalite', libelle: "Ordonnance requise — l'automédication n'est pas couverte" },
+      { categorie: 'alerte', libelle: "Un vaccin non remboursé coûte 20 à 100 € par injection — ce plafond annuel couvre 1 à 3 injections selon les prix pratiqués" },
+    ],
   });
   const garantieMedecinesNaturelles180 = store.garanties.create({
     unite: '€/an',
     montant: '180',
-    conditions:
-      "Par année d'adhésion. Maximum 40€ remboursés par séance. Praticiens couverts : ostéopathe, homéopathe, acupuncteur, naturopathe, étiopathe, diététicien, chiropracteur, micro-kinésithérapeute, podologue, réflexologue, pédicure, sophrologue, luminothérapeute, hypnothérapeute.",
-    subtilite:
-      "Le coût réel d'une séance d'ostéopathie ou de naturopathie est généralement de 50€ à 80€. Le plafond par séance de 40€ laisse un reste à charge de 10€ à 40€ par séance, en plus de la limitation annuelle.",
+    perimetre: "Médecines naturelles (ostéopathe, homéopathe, acupuncteur, naturopathe, étiopathe, diététicien, chiropracteur, micro-kinésithérapeute, podologue, réflexologue, pédicure, sophrologue, luminothérapeute, hypnothérapeute)",
+    contraintes: [
+      { categorie: 'plafond', libelle: "180 € par année d'adhésion, 40 € maximum remboursés par séance" },
+      { categorie: 'alerte', libelle: "Coût réel d'une séance d'ostéopathie ou de naturopathie : 50 à 80 € — le plafond par séance de 40 € laisse un reste à charge de 10 à 40 € par séance, en plus de la limitation annuelle" },
+    ],
     besoin: catalogue.get('MEDECINES_DOUCES'),
   });
   const garantieChirurgieRefractive250 = store.garanties.create({
     unite: '€/an',
     montant: '250',
-    conditions:
-      "Par année d'adhésion. Chirurgie réfractive et traitement au laser.",
-    subtilite:
-      "Le coût réel d'une chirurgie réfractive (LASIK, PKR) est de 1 000€ à 3 000€ par œil. Le document ne précise pas si le forfait est par œil ou global pour les deux yeux, ni si les traitements au laser non réfractifs (ex : rétine) sont inclus.",
+    perimetre: "Chirurgie réfractive et traitement au laser",
+    contraintes: [
+      { categorie: 'plafond', libelle: "250 € par année d'adhésion" },
+      { categorie: 'alerte', libelle: "Coût réel d'une chirurgie réfractive (LASIK, PKR) : 1 000 à 3 000 € par œil — reste à charge significatif. Le périmètre (par œil ou global, traitements laser non réfractifs comme rétine) n'est pas précisé" },
+    ],
     besoin: catalogue.get('CHIRURGIE_REFRACTIVE'),
   });
   const garantieLentillesForfait150 = store.garanties.create({
     unite: '€/an',
     montant: '150',
-    conditions:
-      "Par année d'adhésion. Couvre aussi bien les lentilles remboursées que les lentilles non remboursées par la Sécurité sociale. Complémentaire de la garantie « Lentilles remboursées par la SS » du module de base.",
-    subtilite:
-      "Le coût annuel de lentilles jetables journalières est de 400€ à 800€ ; ce forfait couvre environ 19% à 38% de ce budget.",
+    perimetre: "Lentilles de contact (remboursées ou non par la Sécurité sociale), complémentaire de la garantie lentilles SS du module de base",
+    contraintes: [
+      { categorie: 'plafond', libelle: "150 € par année d'adhésion" },
+      { categorie: 'alerte', libelle: "Coût annuel de lentilles jetables journalières : 400 à 800 € — ce forfait couvre 19 à 38 % du budget" },
+    ],
     besoin: catalogue.get('LENTILLES'),
   });
 
@@ -1235,46 +1259,51 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieCureThermaleFraisAnnexes125 = store.garanties.create({
     unite: '€/an',
     montant: '125',
-    conditions:
-      "Par année d'adhésion. Forfait frais annexes d'une cure thermale remboursée par la Sécurité sociale (ce qui implique une prescription médicale et un accord préalable de la caisse). Concerne les frais annexes (hébergement, transport, repas), pas les soins thermaux eux-mêmes.",
-    subtilite:
-      "Le document ne précise pas la liste exacte des frais annexes éligibles ni si le forfait est par cure ou global pour l'année lorsque plusieurs cures sont prescrites dans la même année.",
+    perimetre: "Frais annexes (hébergement, transport, repas) d'une cure thermale — les soins thermaux ne sont pas couverts par cette garantie",
+    contraintes: [
+      { categorie: 'plafond', libelle: "125 € par année d'adhésion" },
+      { categorie: 'formalite', libelle: "Prescription médicale et accord préalable de la Sécurité sociale requis pour la cure" },
+      { categorie: 'alerte', libelle: "La liste exacte des frais annexes éligibles et la granularité (par cure ou global pour l'année) ne sont pas précisées" },
+    ],
     besoin: catalogue.get('CURE_THERMALE'),
   });
   const garantieDentairesHorsSsProtheses150 = store.garanties.create({
     unite: '€/an',
     montant: '150',
-    conditions:
-      "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (150€/an global sur ces trois postes).",
-    subtilite:
-      "Le forfait est fongible entre prothèses, implants et parodontologie : chaque euro consommé sur un de ces postes réduit d'autant le reste disponible pour les autres. Face aux coûts réels d'une prothèse non SS (quelques centaines d'euros), le forfait ne couvre qu'une partie modeste.",
+    perimetre: "Prothèses non remboursées par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "150 € par année d'adhésion, forfait fongible commun aux prothèses, implants et parodontologie (chaque euro consommé sur un poste réduit d'autant le reste disponible pour les autres)" },
+      { categorie: 'alerte', libelle: "Face aux coûts réels d'une prothèse non Sécurité sociale (quelques centaines d'euros), le forfait ne couvre qu'une partie modeste" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieDentairesHorsSsImplants150 = store.garanties.create({
     unite: '€/an',
     montant: '150',
-    conditions:
-      "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (150€/an global sur ces trois postes).",
-    subtilite:
-      "Le coût réel d'un implant dentaire est de 1 000€ à 2 500€ par implant. Ce forfait, fongible avec les prothèses et la parodontologie, ne constitue pas une couverture significative de l'implantologie.",
+    perimetre: "Implantologie non remboursée par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "150 € par année d'adhésion, forfait fongible commun aux prothèses, implants et parodontologie" },
+      { categorie: 'alerte', libelle: "Coût réel d'un implant dentaire : 1 000 à 2 500 € — ce forfait ne constitue pas une couverture significative de l'implantologie" },
+    ],
     besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
   const garantieDentairesHorsSsParodonto150 = store.garanties.create({
     unite: '€/an',
     montant: '150',
-    conditions:
-      "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (150€/an global sur ces trois postes).",
-    subtilite:
-      "Le coût d'un traitement parodontologique complet est de 500€ à 1 500€. Ce forfait, fongible avec les prothèses et l'implantologie, peut couvrir une partie d'un acte mais pas un traitement lourd.",
+    perimetre: "Parodontologie non remboursée par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "150 € par année d'adhésion, forfait fongible commun aux prothèses, implants et parodontologie" },
+      { categorie: 'alerte', libelle: "Coût d'un traitement parodontologique complet : 500 à 1 500 € — ce forfait peut couvrir une partie d'un acte mais pas un traitement lourd" },
+    ],
     besoin: catalogue.get('PARODONTOLOGIE'),
   });
   const garantieAuditifsClasseIiComplement225 = store.garanties.create({
     unite: '€/oreille',
     montant: '225',
-    conditions:
-      "Par oreille appareillée. Forfait qui vient en complément du remboursement prévu par le module de base pour les équipements Classe II (100% BR).",
-    subtilite:
-      "Le prix moyen d'un équipement auditif Classe II est de 1 000€ à 2 000€ par oreille. Après remboursement SS (240€ en BR) et 100% BR du module de base, ce complément réduit mais ne supprime pas le reste à charge.",
+    perimetre: "Complément au remboursement des équipements auditifs Classe II prévu par le module de base (100 % BR)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Prix moyen d'un équipement auditif Classe II : 1 000 à 2 000 € par oreille — après remboursement Sécurité sociale (240 € en BR) et 100 % BR du module de base, ce complément réduit mais ne supprime pas le reste à charge" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
 
@@ -1295,46 +1324,50 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieCureThermaleFraisAnnexes250 = store.garanties.create({
     unite: '€/an',
     montant: '250',
-    conditions:
-      "Par année d'adhésion. Forfait frais annexes d'une cure thermale remboursée par la Sécurité sociale (prescription médicale et accord préalable de la caisse requis). Concerne les frais annexes (hébergement, transport, repas), pas les soins thermaux eux-mêmes.",
-    subtilite:
-      "Le document ne précise pas la liste exacte des frais annexes éligibles ni si le forfait est par cure ou global pour l'année lorsque plusieurs cures sont prescrites dans la même année.",
+    perimetre: "Frais annexes (hébergement, transport, repas) d'une cure thermale — les soins thermaux ne sont pas couverts par cette garantie",
+    contraintes: [
+      { categorie: 'plafond', libelle: "250 € par année d'adhésion" },
+      { categorie: 'formalite', libelle: "Prescription médicale et accord préalable de la Sécurité sociale requis pour la cure" },
+      { categorie: 'alerte', libelle: "La liste exacte des frais annexes éligibles et la granularité (par cure ou global pour l'année) ne sont pas précisées" },
+    ],
     besoin: catalogue.get('CURE_THERMALE'),
   });
   const garantieDentairesHorsSsProtheses300 = store.garanties.create({
     unite: '€/an',
     montant: '300',
-    conditions:
-      "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (300€/an global sur ces trois postes).",
-    subtilite:
-      "Le forfait est fongible entre prothèses, implants et parodontologie : chaque euro consommé sur un de ces postes réduit d'autant le reste disponible pour les autres.",
+    perimetre: "Prothèses non remboursées par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "300 € par année d'adhésion, forfait fongible commun aux prothèses, implants et parodontologie (chaque euro consommé sur un poste réduit d'autant le reste disponible pour les autres)" },
+    ],
     besoin: catalogue.get('PROTHESE_DENTAIRE'),
   });
   const garantieDentairesHorsSsImplants300 = store.garanties.create({
     unite: '€/an',
     montant: '300',
-    conditions:
-      "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (300€/an global sur ces trois postes).",
-    subtilite:
-      "Le coût réel d'un implant dentaire est de 1 000€ à 2 500€ par implant. Ce forfait, fongible avec les prothèses et la parodontologie, ne constitue pas une couverture significative de l'implantologie.",
+    perimetre: "Implantologie non remboursée par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "300 € par année d'adhésion, forfait fongible commun aux prothèses, implants et parodontologie" },
+      { categorie: 'alerte', libelle: "Coût réel d'un implant dentaire : 1 000 à 2 500 € — ce forfait ne constitue pas une couverture significative de l'implantologie" },
+    ],
     besoin: catalogue.get('IMPLANT_DENTAIRE'),
   });
   const garantieDentairesHorsSsParodonto300 = store.garanties.create({
     unite: '€/an',
     montant: '300',
-    conditions:
-      "Par année d'adhésion. Forfait fongible commun aux prothèses, à l'implantologie et à la parodontologie non remboursées par la Sécurité sociale (300€/an global sur ces trois postes).",
-    subtilite:
-      "Le coût d'un traitement parodontologique complet est de 500€ à 1 500€. Ce forfait, fongible avec les prothèses et l'implantologie, peut couvrir une partie d'un traitement.",
+    perimetre: "Parodontologie non remboursée par la Sécurité sociale",
+    contraintes: [
+      { categorie: 'plafond', libelle: "300 € par année d'adhésion, forfait fongible commun aux prothèses, implants et parodontologie" },
+      { categorie: 'alerte', libelle: "Coût d'un traitement parodontologique complet : 500 à 1 500 € — ce forfait peut couvrir une partie d'un traitement" },
+    ],
     besoin: catalogue.get('PARODONTOLOGIE'),
   });
   const garantieAuditifsClasseIiComplement450 = store.garanties.create({
     unite: '€/oreille',
     montant: '450',
-    conditions:
-      "Par oreille appareillée. Forfait qui vient en complément du remboursement prévu par le module de base pour les équipements Classe II (100% BR).",
-    subtilite:
-      "Le prix moyen d'un équipement auditif Classe II est de 1 000€ à 2 000€ par oreille. Après remboursement SS (240€ en BR) et 100% BR du module de base, ce complément réduit sensiblement le reste à charge sans toujours le supprimer.",
+    perimetre: "Complément au remboursement des équipements auditifs Classe II prévu par le module de base (100 % BR)",
+    contraintes: [
+      { categorie: 'alerte', libelle: "Prix moyen d'un équipement auditif Classe II : 1 000 à 2 000 € par oreille — après remboursement Sécurité sociale (240 € en BR) et 100 % BR du module de base, ce complément réduit sensiblement le reste à charge sans toujours le supprimer" },
+    ],
     besoin: catalogue.get('AUDITION_CLASSE_II'),
   });
 

@@ -970,3 +970,23 @@ Rendre lisible et transparent le fonctionnement du moteur narratif de matching c
 - Fichiers modifies : `FEATURE.md`, `src/ui/matching/bandeau-profil.tsx`, `src/ui/matching/bandeau-profil.test.tsx`, `src/ui/matching/ecran-matching.tsx`.
 
 **Statut** : Fait
+
+### Refonte du modele Garantie et design du drawer de detail
+
+**Demande**
+
+Concevoir un drawer UI affichant le detail d'une offre depuis l'ecran de matching, tout en preservant le contexte de decision de l'utilisateur.
+
+**Reponse**
+
+- Refonte du modele `Garantie` : remplacement des champs `conditions: string` et `subtilite: string` par une structure typee `perimetre: string` + `contraintes: readonly Contrainte[]` (categories : `plafond`, `delai`, `formalite`, `eligibilite`, `alerte`).
+- Migration des consommateurs : regles de matching (`regle-evaluation-generique.ts`, `regle-evaluation-prothese-dentaire.ts`) detectent desormais carences et plafonds 1ere annee via `contraintes` ; UI (`libelle-besoin.ts`) nettoyee du suffixe subtilite.
+- Enrichissement des seeds : 288 garanties migrees via scripts Python (Apicil Equilibre : 175, April Flexi Sante : 113).
+- Mise a jour des skills `generateur-composant` et `reviseur-modele` pour generer le nouveau format.
+- Nettoyage des JSDoc stales mentionnant `subtilite`.
+- Suppression de `CONCEPTION.md` (redondant avec les types) et du snapshot test `matching-pipeline-snapshot.test.ts`.
+- Design du drawer valide : side drawer 60-70% width, bouton "Voir ce qui compte pour vous", trois sections ("Ce qui compte pour vous" avec blocs "A examiner" et "Autres besoins couverts", "Ce qui est inclus par defaut", "Conditions qui s'appliquent a tout le contrat"), format contraintes avec puce neutre et `⚠` pour la categorie alerte, pas de marqueur d'adequation categorique.
+- Incident de posture corrige : code du drawer redige prematurement, revert complet, reprise de la reflexion conjointe — a ancre la regle "confirmer chaque decision avant edition".
+- 488 tests passants, phase 7 (implementation drawer) en attente d'un dernier point utilisateur.
+
+**Statut** : En cours

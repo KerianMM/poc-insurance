@@ -11,7 +11,7 @@ import type { Offre } from '../offre';
  *  - comment trouver les Garantie pertinentes dans l'Offre
  *  - les seuils de couverture (ADEQUAT / SUR_COUVERT / PARTIELLEMENT /
  *    MAL_COUVERT) qui s'appliquent à son besoin
- *  - les conditions spécifiques de veto (carence applicable, subtilites
+ *  - les conditions spécifiques de veto (carence applicable, contraintes
  *    rédhibitoires pour un besoin court-terme)
  *
  * Contrairement à RegleExpressionBesoin, `evaluer` retourne toujours une

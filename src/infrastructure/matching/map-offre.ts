@@ -65,8 +65,8 @@ export function mapperGarantie(
   return {
     unite: garantie.unite,
     montant: garantie.montant,
-    conditions: garantie.conditions,
-    subtilite: garantie.subtilite,
+    perimetre: garantie.perimetre,
+    contraintes: garantie.contraintes,
     besoinId,
   };
 }

@@ -11,6 +11,14 @@ export interface OptionReponse {
   libelle: string;
 }
 
+/**
+ * Question du questionnaire avec ses branches conditionnelles.
+ *
+ * `conditionAffichage` est une expression typée interprétée par le
+ * métier (ex : afficher si FOYER ∈ {couple, famille}). `type` distingue
+ * choix unique (la majorité), choix multiple (DENTAIRE) et répartition
+ * de points (PRIORITES).
+ */
 export interface Question {
   id: string;
   cle: CleQuestion;
