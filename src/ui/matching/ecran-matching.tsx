@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import type { OffreRecommandee } from '../../domain/matching/offre-recommandee';
-import { BandeauProfil } from './bandeau-profil.tsx';
+import { PrioritesProfil, SyntheseProfil } from './profil.tsx';
 import { formaterFriction, libelleBesoin } from './libelle-besoin.ts';
 import { useMatching } from './use-matching.ts';
 
@@ -37,43 +37,48 @@ export function EcranMatching({
 
   return (
     <div className="min-h-screen bg-base-200">
-      <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4">
         <section className="card bg-base-100">
-          <div className="card-body gap-4">
-            <h1 className="card-title text-2xl">
-              Voici ce que nous avons compris de votre besoin
-            </h1>
-            {besoinsExprimes.length === 0 ? (
-              <div className="alert alert-info">
-                <span>Aucun besoin particulier — socle standard suffit.</span>
+          <div className="card-body gap-3">
+            <SyntheseProfil scenario={recommandation.scenario} />
+
+            <div className="flex flex-col gap-2 border-t border-base-300 pt-3">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-base-content/60">
+                  Voici ce que nous avons compris
+                </h3>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={onModifier}
+                >
+                  Modifier mes réponses
+                </button>
               </div>
-            ) : (
-              <ul className="flex flex-wrap gap-2">
-                {besoinsExprimes.map((b) => (
-                  <li key={b.besoinId}>
-                    <span className="badge badge-outline badge-lg">
-                      {libelleBesoin(b.besoinId)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="card-actions justify-end">
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={onModifier}
-              >
-                Modifier mes réponses
-              </button>
+
+              <PrioritesProfil ponderations={ponderations} />
+
+              {besoinsExprimes.length === 0 ? (
+                <div className="alert alert-info">
+                  <span>Aucun besoin particulier — socle standard suffit.</span>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-semibold">Vos besoins :</span>
+                  <ul className="flex flex-wrap gap-2">
+                    {besoinsExprimes.map((b) => (
+                      <li key={b.besoinId}>
+                        <span className="badge badge-outline">
+                          {libelleBesoin(b.besoinId)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </section>
-
-        <BandeauProfil
-          scenario={recommandation.scenario}
-          ponderations={ponderations}
-        />
 
         <section className="grid gap-4 md:grid-cols-2">
           {recommandation.offres.map((or, index) => (

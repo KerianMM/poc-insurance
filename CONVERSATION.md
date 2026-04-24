@@ -951,3 +951,22 @@ L'utilisateur constate que tous ses tests de matching aboutissent au scenario CO
 - Rappels utilisateur : pas de `git stash` defensif pour comparer HEAD (privilegier git log/show/worktree), et reponse synthetique attendue sur les echecs playwright.
 
 **Statut** : Fait
+
+### Transparence du narratif de matching dans l'UI
+
+**Demande**
+
+Rendre lisible et transparent le fonctionnement du moteur narratif de matching cote utilisateur, en completant d'abord la documentation, puis en enrichissant le bandeau profil de l'ecran de decision et en reorganisant la presentation pour suivre la logique profil -> verification.
+
+**Reponse**
+
+- Analyse livree du cas NOMINAL et tableau comparatif des 5 regles narratives (MINIMAL, NOMINAL, TENSION, CONVERGENT, ATYPIQUE) a partir de `src/domain/matching/narratif/regle-narratif-*.ts` et `selection-service.ts`.
+- FEATURE.md : refonte du tableau des scenarios (ajout du NOMINAL manquant, eclatement de la colonne Traitement en 4 colonnes alignees sur les sorties Nb offres / Angle / Points forts / Limite critique, reformulation "5 scenarios : le cas nominal et 4 calibrages").
+- `bandeau-profil.tsx` : ajout d'une disclosure `<details>` "En savoir plus" fermee par defaut avec deux dictionnaires `POURQUOI_SCENARIO` et `CE_QUE_VOUS_VOYEZ_SCENARIO`, wording tutoyant la regle et vouvoyant l'utilisateur. Etape tests explicitement ecartee (wording pur).
+- `ecran-matching.tsx` : fusion des deux cards (besoins detectes + bandeau profil) en une seule, `BandeauProfil` degage de son wrapper pour retourner un fragment compact.
+- Reorganisation narrative : `BandeauProfil` eclate en `SyntheseProfil` (libelle + phrase + disclosure) et `PrioritesProfil` (ligne "Vous privilegiez..."). Layout reordonne : synthese en haut, divider, bloc "Voici ce que nous avons compris" avec bouton "Modifier mes reponses" inline, priorites, badges des besoins prefixes "Vos besoins :".
+- Tests `bandeau-profil.test.tsx` adaptes (imports, 4 assertions basculees en `getAllByText` pour gerer les chevauchements avec le contenu du disclosure) ; 30 tests verts.
+- Retrait final de l'eyebrow "VOTRE PROFIL" dans `SyntheseProfil`.
+- Fichiers modifies : `FEATURE.md`, `src/ui/matching/bandeau-profil.tsx`, `src/ui/matching/bandeau-profil.test.tsx`, `src/ui/matching/ecran-matching.tsx`.
+
+**Statut** : Fait

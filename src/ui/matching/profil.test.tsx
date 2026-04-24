@@ -2,10 +2,15 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Ponderations } from '../../domain/matching/ponderations';
 import type { Scenario } from '../../domain/matching/scenario';
-import { BandeauProfil } from './bandeau-profil';
+import { PrioritesProfil, SyntheseProfil } from './profil';
 
 function rendre(scenario: Scenario, ponderations: Ponderations) {
-  return render(<BandeauProfil scenario={scenario} ponderations={ponderations} />);
+  return render(
+    <>
+      <SyntheseProfil scenario={scenario} />
+      <PrioritesProfil ponderations={ponderations} />
+    </>,
+  );
 }
 
 describe('BandeauProfil — priorités', () => {
@@ -47,22 +52,22 @@ describe('BandeauProfil — scénario', () => {
 
   it('TENSION : deux offres tirent sur des priorités différentes', () => {
     rendre('TENSION', P);
-    expect(screen.getByText(/priorité différente|compromis/i)).toBeDefined();
+    expect(screen.getAllByText(/priorité différente|compromis/i).length).toBeGreaterThan(0);
   });
 
   it('CONVERGENT : une seule offre, jumelles', () => {
     rendre('CONVERGENT', P);
-    expect(screen.getByText(/même histoire|une offre/i)).toBeDefined();
+    expect(screen.getAllByText(/même histoire|une offre/i).length).toBeGreaterThan(0);
   });
 
   it('ATYPIQUE : aucune offre ne couvre pleinement', () => {
     rendre('ATYPIQUE', P);
-    expect(screen.getByText(/aucune offre ne couvre/i)).toBeDefined();
+    expect(screen.getAllByText(/aucune offre.*ne couvre/i).length).toBeGreaterThan(0);
   });
 
   it('MINIMAL : aucun besoin au-delà du socle', () => {
     rendre('MINIMAL', P);
-    expect(screen.getByText(/aucun besoin|socle/i)).toBeDefined();
+    expect(screen.getAllByText(/aucun besoin|socle/i).length).toBeGreaterThan(0);
   });
 
   it("affiche le nom du scénario en étiquette", () => {
