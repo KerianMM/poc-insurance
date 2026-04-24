@@ -8,11 +8,13 @@ import { useMatching } from './use-matching.ts';
 export interface ProprietesEcranMatching {
   profilId: string;
   onModifier: () => void;
+  onComparer?: (offreRecommandeeId: string) => void;
 }
 
 export function EcranMatching({
   profilId,
   onModifier,
+  onComparer,
 }: ProprietesEcranMatching): ReactElement {
   const { besoinsExprimes, ponderations, recommandation } = useMatching(profilId);
   const [offreOuverte, setOffreOuverte] = useState<OffreRecommandee | null>(null);
@@ -93,12 +95,11 @@ export function EcranMatching({
           ))}
         </section>
 
-        {recommandation.offres.length === 2 && (
+        {recommandation.offres.length >= 1 && onComparer !== undefined && (
           <button
             type="button"
             className="btn btn-outline btn-block"
-            disabled
-            title="Comparateur à venir"
+            onClick={() => onComparer(recommandation.offres[0]!.offre.id)}
           >
             Comparer les deux offres en détail →
           </button>

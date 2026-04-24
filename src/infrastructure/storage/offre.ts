@@ -1,4 +1,5 @@
 import type { AxePreference, TypeComposant } from './enums';
+import type { FamilleAffichageComparateur } from './famille-affichage-comparateur';
 
 type AnglesParAxe = Record<AxePreference, string>;
 
@@ -55,6 +56,15 @@ export interface Garantie {
    */
   contraintes: Contrainte[];
   besoin?: Besoin;
+  /**
+   * Override de la famille d'affichage utilisée par le comparateur. Quand
+   * présent, l'adaptateur `CatalogueComparateurStore` l'utilise en priorité
+   * au lieu de déduire la famille via `Besoin.categorie`. À renseigner
+   * uniquement pour corriger les cas où la catégorie métier du Besoin ne
+   * coïncide pas avec la famille d'affichage attendue, ou quand la Garantie
+   * n'a pas de Besoin mais a malgré tout une famille d'affichage naturelle.
+   */
+  familleAffichageComparateur?: FamilleAffichageComparateur;
 }
 
 /**

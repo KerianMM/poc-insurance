@@ -1,6 +1,7 @@
 import type { Offre, CaracteristiqueStructurelle, Composant } from '../offre.ts';
 import type { Store } from '../store.ts';
 import type { BesoinCatalogue } from '../catalogue-besoins.ts';
+import type { VoisinageOffre, VoisinagesGamme } from './voisinages-gamme.ts';
 
 /**
  * Seed de la gamme "API Santé - Gamme Équilibre" (APICIL).
@@ -27,7 +28,27 @@ const ANGLES_GAMME = {
     'Des packs dédiés pour adapter votre couverture à chaque étape de la vie.',
 };
 
-export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): Offre[] {
+export interface ResultatSeedApicilEquilibre {
+  readonly offres: Offre[];
+  readonly voisinages: VoisinagesGamme;
+  /**
+   * Identifiant de l'offre de base de la gamme (E1 sans pack). Utilisée par
+   * l'adaptateur comparateur pour servir `configurationDeBase('APICIL')`.
+   */
+  readonly baseOffreId: string;
+  /** Niveau max figé par besoin pour la gamme APICIL. */
+  readonly niveauxMaxParPoste: Readonly<Record<string, number>>;
+  /**
+   * Pour chaque offre, le `niveauCourant` de chaque besoin exposé par
+   * la gamme. Valeurs ∈ [0, niveauMax].
+   */
+  readonly niveauxCourantsParOffre: ReadonlyMap<string, Readonly<Record<string, number>>>;
+}
+
+export function seedApicilEquilibre(
+  store: Store,
+  catalogue: BesoinCatalogue,
+): ResultatSeedApicilEquilibre {
   // ==============================================================================
   // Caractéristiques structurelles globales (partagées par toutes les Offres)
   // ==============================================================================
@@ -81,6 +102,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'eligibilite', libelle: "Dispositif MonParcoursPsy — bénéficiaire de plus de 3 ans" },
       { categorie: 'plafond', libelle: "8 séances par an maximum" },
     ],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   const garantieVignetteBlanche100BR = store.garanties.create({
     unite: "% BR - SS",
@@ -112,12 +134,14 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "100",
     perimetre: "Forfait journalier hospitalier (participation aux frais d'hébergement, montant réglementé)",
     contraintes: [],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieSejourConventionne100 = store.garanties.create({
     unite: "% FR - SS",
     montant: "100",
     perimetre: "Frais de séjour en établissement conventionné",
     contraintes: [],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieSejourNonConventionne100BR = store.garanties.create({
     unite: "% BR - SS",
@@ -126,36 +150,42 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'alerte', libelle: "Remboursement calculé sur la base de remboursement et non sur les frais réels : en établissement non conventionné, reste à charge significatif si les frais réels dépassent la base" },
     ],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieActesLourds100 = store.garanties.create({
     unite: "% FR",
     montant: "100",
     perimetre: "Participation forfaitaire aux actes lourds (montant réglementé, 18 €)",
     contraintes: [],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieForfaitUrgences100 = store.garanties.create({
     unite: "% FR",
     montant: "100",
     perimetre: "Forfait patient urgences (montant réglementé)",
     contraintes: [],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieOptique100SanteClasseAZRAC = store.garanties.create({
     unite: "frais réels",
     montant: "intégral",
     perimetre: "Équipement optique 100 % Santé Classe A (verres + monture)",
     contraintes: [],
+    familleAffichageComparateur: 'OPTIQUE',
   });
   const garantieDentaire100SanteZRAC = store.garanties.create({
     unite: "frais réels",
     montant: "intégral",
     perimetre: "Soins et prothèses dentaires 100 % Santé Classe A",
     contraintes: [],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieAuditifs100SanteClasseIZRAC = store.garanties.create({
     unite: "frais réels",
     montant: "intégral",
     perimetre: "Équipements auditifs 100 % Santé Classe I",
     contraintes: [],
+    familleAffichageComparateur: 'AUDITION',
   });
   const garantieAuditifsClasseIiAppareil100BR = store.garanties.create({
     unite: "% BR - SS",
@@ -173,6 +203,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "100",
     perimetre: "Piles acoustiques, entretien et réparation (pris en charge par la Sécurité sociale)",
     contraintes: [],
+    familleAffichageComparateur: 'AUDITION',
   });
 
   // ==============================================================================
@@ -185,6 +216,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "100",
     perimetre: "Analyses et examens de biologie médicale pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   // partagée : E1, E2
   const garantieConsultationsNonConventionne100 = store.garanties.create({
@@ -202,6 +234,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "100",
     perimetre: "Honoraires paramédicaux pris en charge par la Sécurité sociale (infirmiers, orthophonistes, orthoptistes, kinésithérapeutes, pédicures-podologues, ergothérapeutes, psychomotriciens)",
     contraintes: [],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   // partagée : E1, E2
   const garantieTransport100 = store.garanties.create({
@@ -226,6 +259,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
     ],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   // partagée : E2, E3
   const garantieMaisonAccueil20 = store.garanties.create({
@@ -244,6 +278,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "150",
     perimetre: "Analyses et examens de biologie médicale pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   // partagée : E4, E5, E6
   const garantieConsultationsNonOptam200 = store.garanties.create({
@@ -269,6 +304,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "150",
     perimetre: "Honoraires paramédicaux pris en charge par la Sécurité sociale (infirmiers, orthophonistes, orthoptistes, kinésithérapeutes, pédicures-podologues, ergothérapeutes, psychomotriciens)",
     contraintes: [],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   // partagée : E4, E5, E6
   const garantieTransport150 = store.garanties.create({
@@ -284,6 +320,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation auprès de médecins non signataires OPTAM",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   // partagée : E4, E5, E6
   const garantieHospiNonConventionne200 = store.garanties.create({
@@ -294,6 +331,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale — couverture réelle très inférieure aux frais réels" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   // partagée : E4, E5, E6
   const garantieMaisonAccueil30 = store.garanties.create({
@@ -343,6 +381,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "100",
     perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'EQUIPEMENTS_MEDICAUX',
   });
   const garantieHospiOptam100 = store.garanties.create({
     unite: "% BR - SS",
@@ -350,6 +389,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO — chirurgie, anesthésie, réanimation, actes techniques, imagerie, échographie",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHospiNonOptam100 = store.garanties.create({
     unite: "% BR - SS",
@@ -357,6 +397,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation auprès de médecins non signataires OPTAM",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHospiNonConventionne100 = store.garanties.create({
     unite: "% BR - SS",
@@ -366,6 +407,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale — base de calcul bien inférieure aux frais réels en pratique" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieOptiqueSimples100BR = store.garanties.create({
     unite: "% BR - SS",
@@ -503,6 +545,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "150",
     perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'EQUIPEMENTS_MEDICAUX',
   });
   const garantieHospiOptam150 = store.garanties.create({
     unite: "% BR - SS",
@@ -510,6 +553,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHospiNonOptam130 = store.garanties.create({
     unite: "% BR - SS",
@@ -517,6 +561,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation auprès de médecins non signataires OPTAM",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHospiNonConventionne130 = store.garanties.create({
     unite: "% BR - SS",
@@ -526,6 +571,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale — base de calcul bien inférieure aux frais réels en pratique" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreStandard30 = store.garanties.create({
     unite: "€/jour",
@@ -675,6 +721,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "130",
     perimetre: "Analyses et examens de biologie médicale pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   const garantieConsultationsOptam200 = store.garanties.create({
     unite: "% BR - SS",
@@ -704,6 +751,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "130",
     perimetre: "Honoraires paramédicaux pris en charge par la Sécurité sociale (infirmiers, orthophonistes, orthoptistes, kinésithérapeutes, pédicures-podologues, ergothérapeutes, psychomotriciens)",
     contraintes: [],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   const garantieTransport130 = store.garanties.create({
     unite: "% BR - SS",
@@ -725,6 +773,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "200",
     perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'EQUIPEMENTS_MEDICAUX',
   });
   const garantieHospiOptam200 = store.garanties.create({
     unite: "% BR - SS",
@@ -732,6 +781,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHospiNonOptam180 = store.garanties.create({
     unite: "% BR - SS",
@@ -739,6 +789,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation auprès de médecins non signataires OPTAM",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHospiNonConventionne180 = store.garanties.create({
     unite: "% BR - SS",
@@ -748,6 +799,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Remboursement calculé sur le tarif d'autorité de la Sécurité sociale — base de calcul bien inférieure aux frais réels en pratique" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreStandard50 = store.garanties.create({
     unite: "€/jour",
@@ -826,6 +878,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
     ],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieInlaysOnlays150 = store.garanties.create({
     unite: "% BR - SS",
@@ -969,6 +1022,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "220",
     perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'EQUIPEMENTS_MEDICAUX',
   });
   const garantieHospiOptam250 = store.garanties.create({
     unite: "% BR - SS",
@@ -976,6 +1030,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreStandard60 = store.garanties.create({
     unite: "€/jour",
@@ -1065,6 +1120,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
     ],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieInlaysOnlays200 = store.garanties.create({
     unite: "% BR - SS",
@@ -1221,6 +1277,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "300",
     perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'EQUIPEMENTS_MEDICAUX',
   });
   const garantieHospiOptam300 = store.garanties.create({
     unite: "% BR - SS",
@@ -1228,6 +1285,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreStandard80 = store.garanties.create({
     unite: "€/jour",
@@ -1317,6 +1375,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
     ],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieInlaysOnlays250 = store.garanties.create({
     unite: "% BR - SS",
@@ -1463,6 +1522,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     montant: "400",
     perimetre: "Petit appareillage (orthopédie, prothèses mammaires, prothèse capillaire) pris en charge par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'EQUIPEMENTS_MEDICAUX',
   });
   const garantieHospiOptam400 = store.garanties.create({
     unite: "% BR - SS",
@@ -1470,6 +1530,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     perimetre: "Honoraires chirurgicaux et médicaux en hospitalisation (y compris maternité) auprès de médecins OPTAM / OPTAM-CO",
     contraintes: [],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreStandard100 = store.garanties.create({
     unite: "€/jour",
@@ -1559,6 +1620,7 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'eligibilite', libelle: "Panier modéré limité aux honoraires limite de facturation (HLF) réglementaires" },
     ],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieInlaysOnlays300 = store.garanties.create({
     unite: "% BR - SS",
@@ -2053,7 +2115,11 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
     { id: 'PackSeniorsPC3', label: 'Pack Seniors PC3' },
   ];
 
+  const offreIdParTuple = new Map<string, string>();
+  const tupleParOffreId = new Map<string, TupleAPICIL>();
+
   for (const base of bases) {
+    const eLevel = Number(base.id.slice(-1));
     for (const pack of packOptions) {
       const composantsSelection: Composant[] = [composants[base.id]];
       const nomParts: string[] = [base.label];
@@ -2061,17 +2127,230 @@ export function seedApicilEquilibre(store: Store, catalogue: BesoinCatalogue): O
         composantsSelection.push(composants[pack.id]);
         nomParts.push(pack.label);
       }
-      offres.push(
-        store.offres.create({
-          nom: 'APICIL Équilibre ' + nomParts.join(' + '),
-          assureur: 'APICIL',
-          composants: composantsSelection,
-          caracteristiques: caracteristiquesGamme,
-          anglesParAxe: ANGLES_GAMME,
-        }),
-      );
+      const offre = store.offres.create({
+        nom: 'APICIL Équilibre ' + nomParts.join(' + '),
+        assureur: 'APICIL',
+        composants: composantsSelection,
+        caracteristiques: caracteristiquesGamme,
+        anglesParAxe: ANGLES_GAMME,
+      });
+
+      const tuple: TupleAPICIL = pack === null
+        ? { eLevel, pack: 'NONE', packLevel: 0 }
+        : {
+            eLevel,
+            pack: pack.id.startsWith('PackJeunes') ? 'JEUNES' : 'SENIORS',
+            packLevel: Number(pack.id.slice(-1)),
+          };
+      offres.push(offre);
+      offreIdParTuple.set(cleTupleAPICIL(tuple), offre.id);
+      tupleParOffreId.set(offre.id, tuple);
     }
   }
 
-  return offres;
+  // ==============================================================================
+  // Voisinages : déterministe pour tous les besoins sauf MEDECINES_DOUCES+ depuis
+  // un état sans pack (où l'arbre de décision Jeunes/Seniors s'applique côté adaptateur).
+  // ==============================================================================
+  const voisinages = new Map<string, VoisinageOffre[]>();
+
+  for (const offre of offres) {
+    const tuple = tupleParOffreId.get(offre.id)!;
+    const transitions: VoisinageOffre[] = [];
+
+    for (const besoin of BESOINS_APICIL) {
+      for (const sens of ['+', '-'] as const) {
+        // Cas particulier : MEDECINES_DOUCES+ depuis un état sans pack —
+        // émettre DEUX voisinages, un par verdict possible de l'arbre.
+        if (
+          besoin === 'MEDECINES_DOUCES' &&
+          sens === '+' &&
+          tuple.pack === 'NONE'
+        ) {
+          const cibleJeunes: TupleAPICIL = { eLevel: tuple.eLevel, pack: 'JEUNES', packLevel: 1 };
+          const cibleSeniors: TupleAPICIL = { eLevel: tuple.eLevel, pack: 'SENIORS', packLevel: 1 };
+          const idJeunes = offreIdParTuple.get(cleTupleAPICIL(cibleJeunes));
+          const idSeniors = offreIdParTuple.get(cleTupleAPICIL(cibleSeniors));
+          if (idJeunes !== undefined) {
+            transitions.push({ posteId: besoin, sens, offreCibleId: idJeunes, viaPackApicil: 'JEUNES' });
+          }
+          if (idSeniors !== undefined) {
+            transitions.push({ posteId: besoin, sens, offreCibleId: idSeniors, viaPackApicil: 'SENIORS' });
+          }
+          continue;
+        }
+
+        const cible = nextAPICIL(tuple, besoin, sens);
+        if (cible === null) continue;
+        const offreCibleId = offreIdParTuple.get(cleTupleAPICIL(cible));
+        if (offreCibleId === undefined) continue;
+        transitions.push({ posteId: besoin, sens, offreCibleId });
+      }
+    }
+
+    voisinages.set(offre.id, transitions);
+  }
+
+  const baseOffreId = offreIdParTuple.get(cleTupleAPICIL({ eLevel: 1, pack: 'NONE', packLevel: 0 }));
+  if (baseOffreId === undefined) {
+    throw new Error('Seed APICIL : offre de base introuvable');
+  }
+
+  const niveauxCourantsParOffre = new Map<string, Readonly<Record<string, number>>>();
+  for (const [offreId, tuple] of tupleParOffreId) {
+    niveauxCourantsParOffre.set(offreId, projeterAPICIL(tuple));
+  }
+
+  return {
+    offres,
+    voisinages,
+    baseOffreId,
+    niveauxMaxParPoste: NIVEAUX_MAX_APICIL,
+    niveauxCourantsParOffre,
+  };
+}
+
+const NIVEAUX_MAX_APICIL: Readonly<Record<BesoinAPICIL, number>> = {
+  HOSPITALISATION: 5,
+  SOINS_COURANTS: 5,
+  OPTIQUE: 5,
+  DENTAIRE: 5,
+  AUDITION: 5,
+  MEDECINES_DOUCES: 3,
+  MATERNITE_FAMILLES: 3,
+  CURE_THERMALE: 3,
+};
+
+function projeterAPICIL(t: TupleAPICIL): Record<BesoinAPICIL, number> {
+  return {
+    HOSPITALISATION: t.eLevel - 1,
+    SOINS_COURANTS: t.eLevel - 1,
+    OPTIQUE: t.eLevel - 1,
+    DENTAIRE: t.eLevel - 1,
+    AUDITION: t.eLevel - 1,
+    MEDECINES_DOUCES: t.packLevel,
+    MATERNITE_FAMILLES: t.pack === 'JEUNES' ? t.packLevel : 0,
+    CURE_THERMALE: t.pack === 'SENIORS' ? t.packLevel : 0,
+  };
+}
+
+// ================================================================================
+// Enumeration et voisinage APICIL
+// ================================================================================
+
+interface TupleAPICIL {
+  readonly eLevel: number; // 1..6
+  readonly pack: 'NONE' | 'JEUNES' | 'SENIORS';
+  readonly packLevel: number; // 0..3 (0 ssi pack === 'NONE')
+}
+
+type BesoinAPICIL =
+  | 'HOSPITALISATION'
+  | 'SOINS_COURANTS'
+  | 'OPTIQUE'
+  | 'DENTAIRE'
+  | 'AUDITION'
+  | 'MEDECINES_DOUCES'
+  | 'MATERNITE_FAMILLES'
+  | 'CURE_THERMALE';
+
+const BESOINS_APICIL: readonly BesoinAPICIL[] = [
+  'HOSPITALISATION',
+  'SOINS_COURANTS',
+  'OPTIQUE',
+  'DENTAIRE',
+  'AUDITION',
+  'MEDECINES_DOUCES',
+  'MATERNITE_FAMILLES',
+  'CURE_THERMALE',
+];
+
+function cleTupleAPICIL(t: TupleAPICIL): string {
+  return `${t.eLevel}-${t.pack}-${t.packLevel}`;
+}
+
+function valideAPICIL(t: TupleAPICIL): boolean {
+  if (t.eLevel < 1 || t.eLevel > 6) return false;
+  if (t.pack === 'NONE' && t.packLevel !== 0) return false;
+  if (t.pack !== 'NONE' && (t.packLevel < 1 || t.packLevel > 3)) return false;
+  return true;
+}
+
+/**
+ * Chaînage APICIL — cas déterministes uniquement. MEDECINES_DOUCES+ depuis
+ * un état sans pack est géré à part (deux voisinages émis) par le bloc
+ * d'appel dans le seed.
+ */
+function nextAPICIL(
+  t: TupleAPICIL,
+  besoin: BesoinAPICIL,
+  sens: '+' | '-',
+): TupleAPICIL | null {
+  const delta = sens === '+' ? 1 : -1;
+
+  switch (besoin) {
+    case 'HOSPITALISATION':
+    case 'SOINS_COURANTS':
+    case 'OPTIQUE':
+    case 'DENTAIRE':
+    case 'AUDITION': {
+      const cible: TupleAPICIL = { ...t, eLevel: t.eLevel + delta };
+      return valideAPICIL(cible) ? cible : null;
+    }
+    case 'MEDECINES_DOUCES': {
+      // État NONE + `+` est géré en amont (deux alternatives). Ici on gère
+      // le reste : bump / réduction d'un pack actif, retour à NONE au
+      // niveau 1 en sens -.
+      if (t.pack === 'NONE') {
+        // Sens '-' : pas de pack à réduire.
+        return null;
+      }
+      if (sens === '+') {
+        const cible: TupleAPICIL = { ...t, packLevel: t.packLevel + 1 };
+        return valideAPICIL(cible) ? cible : null;
+      }
+      // sens === '-'
+      if (t.packLevel === 1) {
+        return { eLevel: t.eLevel, pack: 'NONE', packLevel: 0 };
+      }
+      const cible: TupleAPICIL = { ...t, packLevel: t.packLevel - 1 };
+      return valideAPICIL(cible) ? cible : null;
+    }
+    case 'MATERNITE_FAMILLES': {
+      // Couvert uniquement par Pack Jeunes — activable depuis NONE, pas
+      // depuis SENIORS (exclusivité des packs).
+      if (t.pack === 'SENIORS') return null;
+      if (t.pack === 'NONE') {
+        return sens === '+' ? { eLevel: t.eLevel, pack: 'JEUNES', packLevel: 1 } : null;
+      }
+      // pack === 'JEUNES'
+      if (sens === '+') {
+        const cible: TupleAPICIL = { ...t, packLevel: t.packLevel + 1 };
+        return valideAPICIL(cible) ? cible : null;
+      }
+      if (t.packLevel === 1) {
+        return { eLevel: t.eLevel, pack: 'NONE', packLevel: 0 };
+      }
+      const cible: TupleAPICIL = { ...t, packLevel: t.packLevel - 1 };
+      return valideAPICIL(cible) ? cible : null;
+    }
+    case 'CURE_THERMALE': {
+      // Couvert uniquement par Pack Seniors — activable depuis NONE, pas
+      // depuis JEUNES (exclusivité des packs).
+      if (t.pack === 'JEUNES') return null;
+      if (t.pack === 'NONE') {
+        return sens === '+' ? { eLevel: t.eLevel, pack: 'SENIORS', packLevel: 1 } : null;
+      }
+      // pack === 'SENIORS'
+      if (sens === '+') {
+        const cible: TupleAPICIL = { ...t, packLevel: t.packLevel + 1 };
+        return valideAPICIL(cible) ? cible : null;
+      }
+      if (t.packLevel === 1) {
+        return { eLevel: t.eLevel, pack: 'NONE', packLevel: 0 };
+      }
+      const cible: TupleAPICIL = { ...t, packLevel: t.packLevel - 1 };
+      return valideAPICIL(cible) ? cible : null;
+    }
+  }
 }

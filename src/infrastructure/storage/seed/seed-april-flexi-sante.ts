@@ -1,6 +1,7 @@
 import type { Offre, CaracteristiqueStructurelle, Composant } from '../offre.ts';
 import type { Store } from '../store.ts';
 import type { BesoinCatalogue } from '../catalogue-besoins.ts';
+import type { VoisinageOffre, VoisinagesGamme } from './voisinages-gamme.ts';
 
 /**
  * Seed de la gamme "Flexi Santé - Formule Complète" (APRIL).
@@ -28,7 +29,32 @@ const ANGLES_GAMME = {
     "Une couverture qui se module poste par poste et s'améliore avec l'ancienneté.",
 };
 
-export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): Offre[] {
+export interface ResultatSeedAprilFlexiSante {
+  readonly offres: Offre[];
+  readonly voisinages: VoisinagesGamme;
+  /**
+   * Identifiant de l'offre de base de la gamme (HSC N1 + ODA N1, sans
+   * renfort). Utilisée par l'adaptateur comparateur pour servir
+   * `configurationDeBase('APRIL')` côté port.
+   */
+  readonly baseOffreId: string;
+  /**
+   * Niveau max figé par besoin pour la gamme APRIL. Clés conformes aux
+   * besoins exposés par la gamme ; valeurs strictement positives.
+   */
+  readonly niveauxMaxParPoste: Readonly<Record<string, number>>;
+  /**
+   * Pour chaque offre, le `niveauCourant` de chaque besoin exposé par
+   * la gamme. Valeurs ∈ [0, niveauMax]. Utilisé par l'adaptateur pour
+   * construire les `CurseurPoste` lors du `chargerOffre`.
+   */
+  readonly niveauxCourantsParOffre: ReadonlyMap<string, Readonly<Record<string, number>>>;
+}
+
+export function seedAprilFlexiSante(
+  store: Store,
+  catalogue: BesoinCatalogue,
+): ResultatSeedAprilFlexiSante {
   // ==============================================================================
   // Caractéristiques structurelles globales (partagées par toutes les Offres)
   // ==============================================================================
@@ -70,11 +96,19 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   const garantieFraisSejourHospi = store.garanties.create({
     unite: 'frais réels',
     montant: 'intégral',
-    perimetre: "Frais de séjour en secteur conventionné (hébergement et traitement) en médecine, chirurgie, hospitalisation à domicile et maternité",
+    perimetre: "Frais de séjour en secteur conventionné (hébergement et traitement) en médecine, chirurgie et hospitalisation à domicile",
+    contraintes: [],
+    familleAffichageComparateur: 'HOSPITALISATION',
+  });
+  const garantieFraisSejourMaternite = store.garanties.create({
+    unite: 'frais réels',
+    montant: 'intégral',
+    perimetre: "Frais de séjour en secteur conventionné pour une hospitalisation maternité (hébergement et traitement)",
     contraintes: [
       { categorie: 'alerte', libelle: "Couvre l'hospitalisation pour maternité mais pas les forfaits naissance, allocations ni les garanties maternité hors hospitalisation" },
     ],
     besoin: catalogue.get('MATERNITE'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieForfaitJournalierHospi = store.garanties.create({
     unite: 'frais réels',
@@ -83,12 +117,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'alerte', libelle: "Montant réglementé fixe (20 €/jour en hôpital, 15 €/jour en psychiatrie) — prise en charge intégrale de ce montant, pas un remboursement variable" },
     ],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieFraisSejourSmr = store.garanties.create({
     unite: '% BR',
     montant: '100',
     perimetre: "Frais de séjour en soins médicaux et réadaptation (SMR) et psychiatrie, secteur conventionné",
     contraintes: [],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieForfaitJournalierSmr = store.garanties.create({
     unite: 'frais réels',
@@ -97,12 +133,14 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'alerte', libelle: "Montant réglementé fixe pris en charge intégralement (même logique que le forfait journalier hospitalier standard)" },
     ],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHonorairesSmr = store.garanties.create({
     unite: '% BR',
     montant: '100',
     perimetre: "Honoraires et frais médicaux en soins médicaux et réadaptation (SMR) et psychiatrie, secteur conventionné",
     contraintes: [],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieForfaitPatientUrgences = store.garanties.create({
     unite: 'frais réels',
@@ -111,6 +149,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'alerte', libelle: "Montant réglementé fixe (19,61 € en 2024) pris en charge intégralement" },
     ],
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieTransport = store.garanties.create({
     unite: '% BR',
@@ -133,6 +172,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'eligibilite', libelle: "Dispositif MonParcoursPsy — limites en nombre de séances par an et conditions d'accès appliquées côté Sécurité sociale" },
     ],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   const garantieCureThermaleSs = store.garanties.create({
     unite: '% BR',
@@ -154,6 +194,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
 
   const garantiesHscPartagees: Composant['garanties'] = [
     garantieFraisSejourHospi,
+    garantieFraisSejourMaternite,
     garantieForfaitJournalierHospi,
     garantieFraisSejourSmr,
     garantieForfaitJournalierSmr,
@@ -175,6 +216,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: 'intégral',
     perimetre: "Soins et prothèses dentaires du dispositif 100 % Santé (tarifs plafonnés par la réglementation)",
     contraintes: [],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieOrthodontieSs = store.garanties.create({
     unite: '% BR',
@@ -191,6 +233,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: 'intégral',
     perimetre: "Équipement optique 100 % Santé Classe A (1 monture + 2 verres, avec prestation d'appairage et d'adaptation de la correction visuelle)",
     contraintes: [],
+    familleAffichageComparateur: 'OPTIQUE',
   });
   const garantieLentillesSs = store.garanties.create({
     unite: '% BR',
@@ -206,6 +249,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: 'intégral',
     perimetre: "Équipements auditifs 100 % Santé Classe I",
     contraintes: [],
+    familleAffichageComparateur: 'AUDITION',
   });
   const garantieAuditifsClasseIi = store.garanties.create({
     unite: '% BR',
@@ -221,6 +265,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: '100',
     perimetre: "Accessoires et consommables auditifs",
     contraintes: [],
+    familleAffichageComparateur: 'AUDITION',
   });
 
   const garantiesOdaPartagees: Composant['garanties'] = [
@@ -255,6 +300,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Au-delà du plafond, le reste à charge est intégral pour l'assuré" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
 
   // N2 à N6 ODA : prestations d'adaptation à 50% des frais réels
@@ -282,6 +328,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Couverture limitée à la base de remboursement — les dépassements d'honoraires facturés par le médecin DPTAM ne sont pas pris en charge" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHonorairesHospiNonDptam100BR = store.garanties.create({
     unite: '% BR',
@@ -291,6 +338,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Couverture limitée à la base de remboursement — pour un médecin non DPTAM, les dépassements d'honoraires peuvent être importants et ne sont pas couverts" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHonorairesSoinsCourantsDptam100BRSansBonus = store.garanties.create({
     unite: '% BR',
@@ -315,6 +363,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: '100',
     perimetre: "Honoraires paramédicaux, analyses et examens de laboratoire (soins externes et à domicile inclus)",
     contraintes: [],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
 
   composants['HSC_N1'] = store.composants.create({
@@ -341,6 +390,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 150 % BR, sans démarche" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHonorairesHospiNonDptam105BR = store.garanties.create({
     unite: '% BR',
@@ -350,6 +400,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Pas de bonus fidélité sur ce poste — 105 % BR est marginalement au-dessus du remboursement de la Sécurité sociale seule, dépassements potentiellement importants à votre charge" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreParticuliereHospi30 = store.garanties.create({
     unite: '€/jour',
@@ -404,6 +455,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 125 % BR, sans démarche" },
     ],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
 
   composants['HSC_N2'] = store.composants.create({
@@ -433,6 +485,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 175 % BR (soit +25 % BR de prise en charge supplémentaire sur les dépassements)" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHonorairesHospiNonDptam125BR = store.garanties.create({
     unite: '% BR',
@@ -442,6 +495,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Pas de bonus fidélité sur ce poste — 125 % BR ne couvre qu'une partie du surcoût facturé au-delà de la base de remboursement" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreParticuliereHospi45 = store.garanties.create({
     unite: '€/jour',
@@ -495,6 +549,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 150 % BR, sans démarche" },
     ],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   const garantieMaterielMedical125BR = store.garanties.create({
     unite: '% BR',
@@ -531,6 +586,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 225 % BR (soit +25 % BR sur les dépassements)" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieHonorairesHospiNonDptam150BR = store.garanties.create({
     unite: '% BR',
@@ -540,6 +596,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'alerte', libelle: "Pas de bonus fidélité sur ce poste — 150 % BR peut rester insuffisant face aux frais réels pour un médecin non DPTAM" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreParticuliereHospi60 = store.garanties.create({
     unite: '€/jour',
@@ -593,6 +650,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 175 % BR, sans démarche" },
     ],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   const garantieMaterielMedical150BR = store.garanties.create({
     unite: '% BR',
@@ -629,6 +687,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 275 % BR (soit +25 % BR sur les dépassements)" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreParticuliereHospi70 = store.garanties.create({
     unite: '€/jour',
@@ -682,6 +741,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 225 % BR, sans démarche" },
     ],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   const garantieMaterielMedical200BR = store.garanties.create({
     unite: '% BR',
@@ -718,6 +778,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 2 ans d'adhésion : passage à 325 % BR (soit +25 % BR sur les dépassements)" },
     ],
     besoin: catalogue.get('DEPASSEMENTS_HONORAIRES'),
+    familleAffichageComparateur: 'HOSPITALISATION',
   });
   const garantieChambreParticuliereHospi80 = store.garanties.create({
     unite: '€/jour',
@@ -771,6 +832,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     contraintes: [
       { categorie: 'delai', libelle: "Bonus fidélité automatique après 1 an d'adhésion : 275 % BR, sans démarche" },
     ],
+    familleAffichageComparateur: 'SOINS_COURANTS',
   });
   const garantieMaterielMedical250BR = store.garanties.create({
     unite: '% BR',
@@ -804,6 +866,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: '100',
     perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieProthesesOffreLibre100BR = store.garanties.create({
     unite: '% BR',
@@ -862,6 +925,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: '125',
     perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieProthesesOffreLibre125BR = store.garanties.create({
     unite: '% BR',
@@ -914,6 +978,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: '150',
     perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieProthesesOffreLibre150BR = store.garanties.create({
     unite: '% BR',
@@ -967,6 +1032,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: '200',
     perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieProthesesOffreLibre200BR = store.garanties.create({
     unite: '% BR',
@@ -1020,6 +1086,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: '250',
     perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieProthesesOffreLibre250BR = store.garanties.create({
     unite: '% BR',
@@ -1073,6 +1140,7 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
     montant: '300',
     perimetre: "Soins dentaires et inlays-onlays remboursés par la Sécurité sociale",
     contraintes: [],
+    familleAffichageComparateur: 'DENTAIRE',
   });
   const garantieProthesesOffreLibre300BR = store.garanties.create({
     unite: '% BR',
@@ -1392,9 +1460,11 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
   });
 
   // ==============================================================================
-  // Offres (configurations souscriptibles)
+  // Offres (configurations souscriptibles) + index des tuples de configuration
   // ==============================================================================
   const offres: Offre[] = [];
+  const offreIdParTuple = new Map<string, string>();
+  const tupleParOffreId = new Map<string, TupleAPRIL>();
 
   const hscIds = ['HSC_N1', 'HSC_N2', 'HSC_N3', 'HSC_N4', 'HSC_N5', 'HSC_N6'];
   const odaIds = ['ODA_N1', 'ODA_N2', 'ODA_N3', 'ODA_N4', 'ODA_N5', 'ODA_N6'];
@@ -1434,19 +1504,200 @@ export function seedAprilFlexiSante(store: Store, catalogue: BesoinCatalogue): O
             nomParts.push(`Senior ${niveauSenior}`);
           }
 
-          offres.push(
-            store.offres.create({
-              nom: `APRIL Flexi Santé ${nomParts.join(' + ')}`,
-              assureur: 'APRIL',
-              composants: composantsSelection,
-              caracteristiques: caracteristiquesGamme,
-              anglesParAxe: ANGLES_GAMME,
-            }),
-          );
+          const offre = store.offres.create({
+            nom: `APRIL Flexi Santé ${nomParts.join(' + ')}`,
+            assureur: 'APRIL',
+            composants: composantsSelection,
+            caracteristiques: caracteristiquesGamme,
+            anglesParAxe: ANGLES_GAMME,
+          });
+
+          const tuple: TupleAPRIL = {
+            hsc: niveauHsc,
+            oda: niveauOda,
+            confort: niveauConfort === null ? 0 : Number(niveauConfort.slice(-1)),
+            senior: niveauSenior === null ? 0 : Number(niveauSenior.slice(-1)),
+          };
+          offres.push(offre);
+          offreIdParTuple.set(cleTupleAPRIL(tuple), offre.id);
+          tupleParOffreId.set(offre.id, tuple);
         }
       }
     }
   }
 
-  return offres;
+  // ==============================================================================
+  // Voisinages : pour chaque offre × besoin × sens, résoudre l'offre cible
+  // via le chaînage déterministe des leviers. Voir FEATURE.md — Comparateur.
+  // ==============================================================================
+  const voisinages = new Map<string, VoisinageOffre[]>();
+
+  for (const offre of offres) {
+    const tuple = tupleParOffreId.get(offre.id)!;
+    const transitions: VoisinageOffre[] = [];
+
+    for (const besoin of BESOINS_APRIL) {
+      for (const sens of ['+', '-'] as const) {
+        const cible = nextAPRIL(tuple, besoin, sens);
+        if (cible === null) continue;
+        const offreCibleId = offreIdParTuple.get(cleTupleAPRIL(cible));
+        if (offreCibleId === undefined) continue;
+        transitions.push({ posteId: besoin, sens, offreCibleId });
+      }
+    }
+
+    voisinages.set(offre.id, transitions);
+  }
+
+  const baseOffreId = offreIdParTuple.get(cleTupleAPRIL({ hsc: 1, oda: 1, confort: 0, senior: 0 }));
+  if (baseOffreId === undefined) {
+    throw new Error('Seed APRIL : offre de base introuvable');
+  }
+
+  // Projections par besoin pour chaque offre — utilisées par l'adaptateur
+  // pour construire les CurseurPoste (niveauCourant).
+  const niveauxCourantsParOffre = new Map<string, Readonly<Record<string, number>>>();
+  for (const [offreId, tuple] of tupleParOffreId) {
+    niveauxCourantsParOffre.set(offreId, projeterAPRIL(tuple));
+  }
+
+  return {
+    offres,
+    voisinages,
+    baseOffreId,
+    niveauxMaxParPoste: NIVEAUX_MAX_APRIL,
+    niveauxCourantsParOffre,
+  };
+}
+
+/**
+ * Niveaux max par besoin pour la gamme APRIL — correspond à la longueur
+ * totale du chaînage des leviers pour chaque besoin (voir
+ * `essaisAPRIL`).
+ */
+const NIVEAUX_MAX_APRIL: Readonly<Record<BesoinAPRIL, number>> = {
+  HOSPITALISATION: 5,
+  SOINS_COURANTS: 5,
+  OPTIQUE: 5,
+  DENTAIRE: 7,
+  AUDITION: 7,
+  MEDECINES_DOUCES: 2,
+  CHIRURGIE_REFRACTIVE: 2,
+  CURE_THERMALE: 2,
+};
+
+/**
+ * Projection d'un tuple de configuration APRIL sur chaque besoin exposé.
+ * Le niveauCourant sur un besoin correspond à la somme des crans
+ * parcourus dans son chaînage de leviers (ODA puis Senior pour DENTAIRE
+ * et AUDITION ; HSC seul pour HOSPITALISATION et SOINS_COURANTS ; etc.).
+ */
+function projeterAPRIL(t: TupleAPRIL): Record<BesoinAPRIL, number> {
+  return {
+    HOSPITALISATION: t.hsc - 1,
+    SOINS_COURANTS: t.hsc - 1,
+    OPTIQUE: t.oda - 1,
+    DENTAIRE: t.oda - 1 + t.senior,
+    AUDITION: t.oda - 1 + t.senior,
+    MEDECINES_DOUCES: t.confort,
+    CHIRURGIE_REFRACTIVE: t.confort,
+    CURE_THERMALE: t.senior,
+  };
+}
+
+// ================================================================================
+// Enumeration et voisinage APRIL
+// ================================================================================
+
+interface TupleAPRIL {
+  readonly hsc: number; // 1..6
+  readonly oda: number; // 1..6
+  readonly confort: number; // 0..2 (0 = pas souscrit)
+  readonly senior: number; // 0..2 (0 = pas souscrit)
+}
+
+type BesoinAPRIL =
+  | 'HOSPITALISATION'
+  | 'SOINS_COURANTS'
+  | 'OPTIQUE'
+  | 'DENTAIRE'
+  | 'AUDITION'
+  | 'MEDECINES_DOUCES'
+  | 'CHIRURGIE_REFRACTIVE'
+  | 'CURE_THERMALE';
+
+const BESOINS_APRIL: readonly BesoinAPRIL[] = [
+  'HOSPITALISATION',
+  'SOINS_COURANTS',
+  'OPTIQUE',
+  'DENTAIRE',
+  'AUDITION',
+  'MEDECINES_DOUCES',
+  'CHIRURGIE_REFRACTIVE',
+  'CURE_THERMALE',
+];
+
+function cleTupleAPRIL(t: TupleAPRIL): string {
+  return `${t.hsc}-${t.oda}-${t.confort}-${t.senior}`;
+}
+
+function valideAPRIL(t: TupleAPRIL): boolean {
+  if (t.hsc < 1 || t.hsc > 6) return false;
+  if (t.oda < 1 || t.oda > 6) return false;
+  if (Math.abs(t.hsc - t.oda) > 2) return false;
+  if (t.confort < 0 || t.confort > 2) return false;
+  if (t.senior < 0 || t.senior > 2) return false;
+  if (t.confort === 2 && t.hsc < 3) return false;
+  if (t.senior === 2 && t.hsc < 3) return false;
+  if (t.confort > 0 && t.senior > 0 && t.confort !== t.senior) return false;
+  return true;
+}
+
+/**
+ * Chaînage APRIL — ordre des leviers essayés pour chaque besoin.
+ * `+` essaie dans l'ordre, `-` dans l'ordre inverse. Le premier essai
+ * qui produit un tuple valide l'emporte ; sinon retourne null.
+ */
+function nextAPRIL(
+  t: TupleAPRIL,
+  besoin: BesoinAPRIL,
+  sens: '+' | '-',
+): TupleAPRIL | null {
+  const essais = essaisAPRIL(besoin, sens);
+  for (const essai of essais) {
+    const cible = essai(t);
+    if (cible !== null && valideAPRIL(cible)) return cible;
+  }
+  return null;
+}
+
+function essaisAPRIL(
+  besoin: BesoinAPRIL,
+  sens: '+' | '-',
+): ReadonlyArray<(t: TupleAPRIL) => TupleAPRIL | null> {
+  const delta = sens === '+' ? 1 : -1;
+  switch (besoin) {
+    case 'HOSPITALISATION':
+    case 'SOINS_COURANTS':
+      return [(t) => ({ ...t, hsc: t.hsc + delta })];
+    case 'OPTIQUE':
+      return [(t) => ({ ...t, oda: t.oda + delta })];
+    case 'DENTAIRE':
+    case 'AUDITION':
+      // + : ODA en premier, puis Senior. - : Senior en premier, puis ODA.
+      return sens === '+'
+        ? [
+            (t) => ({ ...t, oda: t.oda + 1 }),
+            (t) => ({ ...t, senior: t.senior + 1 }),
+          ]
+        : [
+            (t) => ({ ...t, senior: t.senior - 1 }),
+            (t) => ({ ...t, oda: t.oda - 1 }),
+          ];
+    case 'MEDECINES_DOUCES':
+    case 'CHIRURGIE_REFRACTIVE':
+      return [(t) => ({ ...t, confort: t.confort + delta })];
+    case 'CURE_THERMALE':
+      return [(t) => ({ ...t, senior: t.senior + delta })];
+  }
 }

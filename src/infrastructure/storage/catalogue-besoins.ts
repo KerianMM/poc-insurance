@@ -68,7 +68,7 @@ const DEFINITIONS: Record<CleBesoin, { nom: string; categorie: string }> = {
   FIV: { nom: 'Fécondation in vitro', categorie: 'Parentalité' },
   ALLOCATION_NAISSANCE: { nom: 'Allocation naissance', categorie: 'Parentalité' },
   POST_CANCER: { nom: 'Post-traitement oncologique', categorie: 'Situation' },
-  GRAND_APPAREILLAGE: { nom: 'Grand appareillage', categorie: 'Situation' },
+  GRAND_APPAREILLAGE: { nom: 'Grand appareillage', categorie: 'Appareillage' },
 };
 
 /**

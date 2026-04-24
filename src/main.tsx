@@ -5,6 +5,7 @@ import { creerExpressionBesoinsService } from './domain/matching/matching-setup.
 import { creerEvaluationBesoinsService } from './domain/matching/evaluation-besoin/evaluation-setup.ts';
 import { creerFabriqueMateriauNarratif } from './domain/matching/narratif/narratif-setup.ts';
 import { SelectionService } from './domain/matching/selection-service.ts';
+import { CatalogueComparateurStore } from './infrastructure/comparateur/catalogue-comparateur-store.ts';
 import { mapperOffre } from './infrastructure/matching/map-offre.ts';
 import { PonderationsRepositoryStore } from './infrastructure/matching/ponderations-repository-store.ts';
 import { RecommandationRepositoryStore } from './infrastructure/matching/recommandation-repository-store.ts';
@@ -15,13 +16,28 @@ import { seedApicilEquilibre } from './infrastructure/storage/seed/seed-apicil-e
 import { seedAprilFlexiSante } from './infrastructure/storage/seed/seed-april-flexi-sante.ts';
 import { createStore } from './infrastructure/storage/store.ts';
 import { App } from './ui/app.tsx';
+import { ComparateurProvider } from './ui/comparateur/comparateur-context.tsx';
 import { MatchingProvider } from './ui/matching/matching-context.tsx';
 import { ProfilProvider } from './ui/profil/profil-context.tsx';
 
 const store = createStore();
 const catalogue = seedBesoinCatalogue(store);
-seedApicilEquilibre(store, catalogue);
-seedAprilFlexiSante(store, catalogue);
+const resultatApicil = seedApicilEquilibre(store, catalogue);
+const resultatApril = seedAprilFlexiSante(store, catalogue);
+
+const catalogueComparateur = new CatalogueComparateurStore({
+  store,
+  catalogue,
+  seedApril: resultatApril,
+  seedApicil: resultatApicil,
+  profilSupplier: () => {
+    const profils = store.profils.list();
+    if (profils.length === 0) return null;
+    return profils.reduce((max, curr) =>
+      curr.dateCreation > max.dateCreation ? curr : max,
+    );
+  },
+});
 
 const repository = new ProfilRepositoryStore(store);
 const expressionService = creerExpressionBesoinsService();
@@ -46,7 +62,9 @@ createRoot(document.getElementById('root')!).render(
         recommandationRepository={recommandationRepository}
         offres={offres}
       >
-        <App />
+        <ComparateurProvider catalogue={catalogueComparateur}>
+          <App />
+        </ComparateurProvider>
       </MatchingProvider>
     </ProfilProvider>
   </StrictMode>,

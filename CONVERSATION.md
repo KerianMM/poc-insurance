@@ -1076,3 +1076,61 @@ Concevoir la vue permettant d'explorer et comparer l'offre recommandee avec d'au
 - Decisions d'architecture actees pour la suite : nouveau contexte DDD `src/domain/comparateur/` etanche de `matching`, types redeclares, hydratation depuis `src/infrastructure/storage/`, point d'entree UI via l'orchestrateur `app.tsx`.
 
 **Statut** : Fait
+
+### Conception et implementation du Comparateur (ecran niveau 3)
+
+**Demande**
+
+Finaliser le modele de curseurs du Comparateur, son architecture seed/adaptateur, et pousser jusqu'a l'implementation UI avec un niveau d'autonomie eleve. Faire emerger les decisions structurantes du modele, livrer les trois couches (domaine, infrastructure, UI), puis reconnaitre les faiblesses restantes.
+
+**Reponse**
+
+Decisions structurantes actees :
+
+- Curseurs labelles **par besoin** (Dentaire, Optique, Hospitalisation, Soins courants, Audition, Medecines douces, Chirurgie refractive, Maternite & familles, Cure thermale) ; les leviers internes (modules/renforts/paliers/packs) restent invisibles en UI et en domaine.
+- Chaque gamme expose ses propres curseurs avec cardinaux distincts (APRIL 8, APICIL 8, postes partiellement disjoints).
+- `CurseurPoste` etendu avec `niveauCourant` + `niveauMax` (jauge `N / max`).
+- `Curseurs` unifie (discriminated union supprimee), `Ajustement` reduit a `{ posteId, sens }`.
+- Voisinages pre-calcules au seed time et transmis a l'adaptateur via son constructeur ; storage inchange, types primitifs au seam pour respecter l'isolation des contextes infra.
+- Chainage deterministe des leviers encode dans chaque seed (APRIL Dentaire ODA -> Senior ; APICIL Medecines douces pack -> bump).
+- Arbre de decision Pack APICIL documente en ASCII dans FEATURE.md, implemente cote adaptateur via `profilSupplier` : priorite `PROJET_ENFANT_OUI` > `SITUATION_GROSSESSE` > `CURE_THERMALE_OUI` (Seniors) > tranches d'age > defaut Jeunes. `ENFANT_MINEUR_OUI` explicitement exclu des signaux.
+- `SOINS_COURANTS` ajoute a `FamilleSoins` pour accueillir les depassements d'honoraires.
+
+Livrables :
+
+- Domaine comparateur revise (4 fichiers types + service), 24 tests verts, mutation score 100 %.
+- Seeds APRIL/APICIL enrichis (calcul voisinage, projections niveau par besoin, baseOffreId).
+- Adaptateur `src/infrastructure/comparateur/` (`CatalogueComparateurStore` + `choisirPackApicil`), 32 tests.
+- Bootstrap dans `main.tsx`, `ComparateurProvider`, hook `useComparaison`.
+- `src/ui/comparateur/EcranComparateur` (deux colonnes, curseurs avec jauge, garanties groupees par famille, tri alphabetique FR via `Intl.Collator`), 8 tests.
+- Navigation matching <-> comparateur via `app.tsx`, bouton Comparer active dans `ecran-matching.tsx`.
+- FEATURE.md reverte du modele HSC/ODA/Confort/Senior puis reecrit autour des curseurs par besoin (tableau des niveauxMax, arbre de decision Pack APICIL).
+
+Dettes reconnues :
+
+- Classification des garanties hospi qui remonte dans `SITUATIONS_PARTICULIERES` a cause du besoin `MATERNITE` porte dans le seed existant.
+- `libelleConfiguration` devenu code mort.
+- `viaPackApicil` qui fuit un concept APICIL dans un type partage.
+- Absence de progressive disclosure sur les contraintes neutres (seules les alertes sont affichees).
+- Sticky bottom sheet mobile non implementee.
+- Aucun mutation testing sur seeds ni adaptateur.
+- Seed APRIL ~1600 lignes qui melange creation de donnees et logique de voisinage.
+
+**Statut** : Fait
+
+### Decoupler la famille d'affichage du besoin dans le comparateur
+
+**Demande**
+
+L'utilisateur a constate que l'ecran comparateur rangeait certaines garanties dans la mauvaise famille (cas symptomatique : "Frais de sejour en etablissement conventionne" APRIL en "Situations particulieres" au lieu d'"Hospitalisation"), et a demande une cartographie puis une correction systemique du probleme.
+
+**Reponse**
+
+- Cartographie produite, identifiant quatre classes de problemes : mauvais rattachement metier (APRIL frais de sejour), DEPASSEMENTS_HONORAIRES qui porte aussi des honoraires d'hospitalisation (~50 garanties mal rangees), garanties sans besoin tombant toutes dans le "Socle du contrat" alors qu'elles ont une famille naturelle, et GRAND_APPAREILLAGE en "Situations particulieres" sans famille dediee.
+- Decisions validees avec l'utilisateur : split de la garantie APRIL frais de sejour, decouplage famille d'affichage / besoin via un champ dedie sur Garantie (option A retenue car scinder DEPASSEMENTS_HONORAIRES casserait la bijection BesoinId / RegleEvaluation / BesoinExprime), nouvelle famille EQUIPEMENTS_MEDICAUX, nommage `Garantie.familleAffichageComparateur`, deux enums distincts (storage et domaine) pontes par `traduireFamilleAffichage`.
+- Lot 1 structurel : extraction de `projeterPostes` et `traduireFamilleAffichage` dans un nouveau module `src/infrastructure/comparateur/projection-postes.ts`, grouping par tuple (famille, besoinId), ajout de EQUIPEMENTS_MEDICAUX dans FamilleSoins + ORDRE_FAMILLES + libelle UI, champ `familleAffichageComparateur` sur Garantie storage.
+- Lot 2 seeds : split APRIL frais de sejour en deux garanties (hospi generique + maternite avec besoin MATERNITE), bascule GRAND_APPAREILLAGE en categorie 'Appareillage', 71 annotations `familleAffichageComparateur` posees (honoraires hospi vers HOSPITALISATION, orphelines socle vers leur famille naturelle, petit appareillage APICIL vers EQUIPEMENTS_MEDICAUX).
+- Lot 3 validation : 4 nouveaux tests UI sur `ecran-comparateur.test.tsx` (sections attendues, contenu), suite 631/632 verts (1 echec pre-existant hors perimetre).
+- Mutation testing Stryker sur `projection-postes.ts` : score passe de 48,98 % a 84,69 % apres ajout de 20 tests (bijection des 9 valeurs de traduireFamilleAffichage, mapping des 10 categories + cas inconnu). Les 15 survivants restants portent sur des litteraux d'affichage et une cle interne, classes hors contrat.
+
+**Statut** : Fait

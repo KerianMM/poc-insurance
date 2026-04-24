@@ -144,7 +144,11 @@ function rendreEcran(
       recommandationRepository={recoRepoMemoire()}
       offres={offres}
     >
-      <EcranMatching profilId="p-test" onModifier={onModifier} />
+      <EcranMatching
+        profilId="p-test"
+        onModifier={onModifier}
+        onComparer={() => {}}
+      />
     </MatchingProvider>,
   );
 }
@@ -324,9 +328,9 @@ describe('EcranMatching — comparateur', () => {
     ).toBeDefined();
   });
 
-  it("ne l'affiche pas quand il n'y a qu'une seule offre", () => {
+  it("l'affiche aussi quand il n'y a qu'une seule offre (le comparateur compare la reco avec la base de l'autre gamme)", () => {
     rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
-    expect(screen.queryByRole('button', { name: /comparer.*détail/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /comparer.*détail/i })).toBeDefined();
   });
 });
 
