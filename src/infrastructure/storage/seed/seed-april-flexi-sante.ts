@@ -233,6 +233,7 @@ export function seedAprilFlexiSante(
     montant: 'intégral',
     perimetre: "Équipement optique 100 % Santé Classe A (1 monture + 2 verres, avec prestation d'appairage et d'adaptation de la correction visuelle)",
     contraintes: [],
+    besoin: catalogue.get('OPTIQUE'),
     familleAffichageComparateur: 'OPTIQUE',
   });
   const garantieLentillesSs = store.garanties.create({

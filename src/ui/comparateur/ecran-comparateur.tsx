@@ -1,9 +1,13 @@
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
+import type { Ajustement } from '../../domain/comparateur/ajustement.ts';
 import type { ColonneComparaison } from '../../domain/comparateur/colonne-comparaison.ts';
-import type { CurseurPoste } from '../../domain/comparateur/curseurs.ts';
 import type { FamilleSoins } from '../../domain/comparateur/famille-soins.ts';
 import type { Gamme } from '../../domain/comparateur/gamme.ts';
-import type { PosteGarantie } from '../../domain/comparateur/garantie.ts';
+import type {
+  GarantieComparee,
+  PosteGarantie,
+} from '../../domain/comparateur/garantie.ts';
+import { PanneauCurseurs } from './panneau-curseurs.tsx';
 import { useComparaison } from './use-comparaison.ts';
 
 export interface ProprietesEcranComparateur {
@@ -23,243 +27,401 @@ const LIBELLES_FAMILLE: Readonly<Record<FamilleSoins, string>> = {
   SOCLE: 'Socle du contrat',
 };
 
+function libelleResetPour(estGammeReco: boolean): string {
+  return estGammeReco ? 'Revenir à la recommandation' : 'Revenir à la base';
+}
+
 export function EcranComparateur({
   offreRecommandeeId,
   onRetour,
 }: ProprietesEcranComparateur): ReactElement {
   const { comparaison, ajuster, reinitialiser } = useComparaison(offreRecommandeeId);
+  const [gammeOuverteDansSheet, setGammeOuverteDansSheet] = useState<Gamme | null>(null);
+
+  const colonneSheet =
+    gammeOuverteDansSheet === comparaison.colonneGauche.offreReference.gamme
+      ? comparaison.colonneGauche
+      : gammeOuverteDansSheet === comparaison.colonneDroite.offreReference.gamme
+      ? comparaison.colonneDroite
+      : null;
 
   return (
-    <div className="min-h-screen bg-base-200">
+    <div className="min-h-screen bg-base-200 pb-20">
       <header className="sticky top-0 z-10 border-b border-base-300 bg-base-100">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <button type="button" className="btn btn-ghost btn-sm" onClick={onRetour}>
-            ← Retour
+            <span className="md:hidden">← Comparer</span>
+            <span className="hidden md:inline">← Retour à ma recommandation</span>
           </button>
-          <h1 className="text-lg font-bold">Comparer les offres en détail</h1>
+          <h1 className="hidden text-lg font-bold md:inline">Comparer les offres</h1>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 md:grid-cols-2">
-        <ColonneView
-          colonne={comparaison.colonneGauche}
-          position="gauche"
+      <main className="mx-auto max-w-6xl">
+        <VueApparie
+          colonneGauche={comparaison.colonneGauche}
+          colonneDroite={comparaison.colonneDroite}
           gammeRecommandation={comparaison.gammeRecommandation}
           ordreFamilles={comparaison.ordreFamilles}
-          onAjuster={ajuster}
-          onReset={reinitialiser}
-        />
-        <ColonneView
-          colonne={comparaison.colonneDroite}
-          position="droite"
-          gammeRecommandation={comparaison.gammeRecommandation}
-          ordreFamilles={comparaison.ordreFamilles}
-          onAjuster={ajuster}
-          onReset={reinitialiser}
         />
       </main>
+
+      <DrawerBottomCurseurs
+        colonneGauche={comparaison.colonneGauche}
+        colonneDroite={comparaison.colonneDroite}
+        gammeOuverte={gammeOuverteDansSheet}
+        colonneSheet={colonneSheet}
+        gammeRecommandation={comparaison.gammeRecommandation}
+        onPillClick={setGammeOuverteDansSheet}
+        onFermer={() => setGammeOuverteDansSheet(null)}
+        onAjuster={ajuster}
+        onReset={reinitialiser}
+      />
     </div>
   );
 }
 
-interface ProprietesColonneView {
-  readonly colonne: ColonneComparaison;
-  readonly position: 'gauche' | 'droite';
+function PillAjuster({
+  colonne,
+  active,
+  onClick,
+  accent,
+}: {
+  colonne: ColonneComparaison;
+  active: boolean;
+  onClick: (gamme: Gamme) => void;
+  accent: 'primary' | 'secondary';
+}): ReactElement {
+  const gamme = colonne.offreReference.gamme;
+  return (
+    <button
+      type="button"
+      className={[
+        'btn btn-sm flex-1',
+        active ? `btn-${accent}` : `btn-outline btn-${accent}`,
+      ].join(' ')}
+      onClick={() => onClick(gamme)}
+      aria-pressed={active}
+    >
+      <span>↕ Ajuster {gamme}</span>
+    </button>
+  );
+}
+
+interface ProprietesDrawerBottomCurseurs {
+  readonly colonneGauche: ColonneComparaison;
+  readonly colonneDroite: ColonneComparaison;
+  readonly gammeOuverte: Gamme | null;
+  readonly colonneSheet: ColonneComparaison | null;
   readonly gammeRecommandation: Gamme;
-  readonly ordreFamilles: readonly FamilleSoins[];
-  readonly onAjuster: (gamme: Gamme, ajustement: { posteId: string; sens: '+' | '-' }) => void;
+  readonly onPillClick: (gamme: Gamme) => void;
+  readonly onFermer: () => void;
+  readonly onAjuster: (gamme: Gamme, ajustement: Ajustement) => void;
   readonly onReset: (gamme: Gamme) => void;
 }
 
-function ColonneView({
-  colonne,
-  position,
+function DrawerBottomCurseurs({
+  colonneGauche,
+  colonneDroite,
+  gammeOuverte,
+  colonneSheet,
   gammeRecommandation,
-  ordreFamilles,
+  onPillClick,
+  onFermer,
   onAjuster,
   onReset,
-}: ProprietesColonneView): ReactElement {
-  const gamme = colonne.offreReference.gamme;
-  const estGammeReco = gamme === gammeRecommandation;
-  const etat = colonne.estModifiee
-    ? 'ajustée'
-    : estGammeReco
-    ? 'recommandation'
-    : 'base';
-  const libelleReset = estGammeReco ? 'Revenir à la recommandation' : 'Revenir à la base';
+}: ProprietesDrawerBottomCurseurs): ReactElement {
+  const ouvert = colonneSheet !== null;
+
+  useEffect(() => {
+    if (!ouvert) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onFermer();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [ouvert, onFermer]);
 
   return (
-    <section
-      className={[
-        'card bg-base-100 shadow-md',
-        position === 'gauche' ? 'border-l-4 border-l-primary' : 'border-l-4 border-l-secondary',
-      ].join(' ')}
-      aria-label={`Colonne ${colonne.offreCourante.libelleGamme}`}
-    >
-      <header className="sticky top-[3.5rem] z-[5] rounded-t-2xl bg-base-100/95 px-4 py-3 backdrop-blur">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-semibold">{colonne.offreCourante.libelleGamme}</h2>
-            <p className="text-xs uppercase tracking-wide text-base-content/60">
-              · {etat}
-            </p>
-          </div>
-          <button type="button" className="btn btn-primary btn-sm">
-            Souscrire
-          </button>
-        </div>
-      </header>
-
-      <div className="border-t border-base-300 px-4 py-3">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-base-content/60">
-          Ajuster la couverture
-        </h3>
-        <ul className="flex flex-col gap-1">
-          {colonne.offreCourante.curseurs.postes.map((c) => (
-            <CurseurView
-              key={c.posteId}
-              curseur={c}
-              onPlus={() => onAjuster(gamme, { posteId: c.posteId, sens: '+' })}
-              onMoins={() => onAjuster(gamme, { posteId: c.posteId, sens: '-' })}
+    <>
+      <div
+        className={[
+          'fixed inset-0 z-20 bg-black/40 transition-opacity',
+          ouvert ? 'opacity-100' : 'pointer-events-none opacity-0',
+        ].join(' ')}
+        onClick={onFermer}
+        aria-hidden="true"
+      />
+      <aside className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-6xl flex-col rounded-t-2xl border-t border-base-300 bg-base-100 shadow-2xl">
+        <section
+          role="dialog"
+          aria-modal="false"
+          aria-label="Ajuster la couverture"
+          aria-hidden={!ouvert}
+          className={[
+            'overflow-auto transition-[max-height] duration-300',
+            ouvert
+              ? 'max-h-[calc(50vh-3.5rem)] md:max-h-[calc(70vh-3.5rem)]'
+              : 'max-h-0',
+          ].join(' ')}
+        >
+          {colonneSheet && (
+            <PanneauCurseurs
+              colonne={colonneSheet}
+              libelleReset={libelleResetPour(
+                colonneSheet.offreReference.gamme === gammeRecommandation,
+              )}
+              onAjuster={(a) => onAjuster(colonneSheet.offreReference.gamme, a)}
+              onReset={() => onReset(colonneSheet.offreReference.gamme)}
             />
-          ))}
-        </ul>
-        {colonne.estModifiee && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm mt-2"
-            onClick={() => onReset(gamme)}
-          >
-            ↺ {libelleReset}
-          </button>
-        )}
-      </div>
+          )}
+        </section>
+        <div className="mx-auto flex w-full max-w-6xl shrink-0 gap-2 border-t border-base-300 px-4 py-2">
+          <PillAjuster
+            colonne={colonneGauche}
+            active={gammeOuverte === colonneGauche.offreReference.gamme}
+            onClick={onPillClick}
+            accent="primary"
+          />
+          <PillAjuster
+            colonne={colonneDroite}
+            active={gammeOuverte === colonneDroite.offreReference.gamme}
+            onClick={onPillClick}
+            accent="primary"
+          />
+        </div>
+      </aside>
+    </>
+  );
+}
 
-      <div className="border-t border-base-300 px-4 py-3">
-        <GarantiesParFamille
-          postes={colonne.offreCourante.postes}
-          ordreFamilles={ordreFamilles}
+interface ProprietesVueApparie {
+  readonly colonneGauche: ColonneComparaison;
+  readonly colonneDroite: ColonneComparaison;
+  readonly gammeRecommandation: Gamme;
+  readonly ordreFamilles: readonly FamilleSoins[];
+}
+
+function VueApparie({
+  colonneGauche,
+  colonneDroite,
+  gammeRecommandation,
+  ordreFamilles,
+}: ProprietesVueApparie): ReactElement {
+  const gaucheEstReco = colonneGauche.offreReference.gamme === gammeRecommandation;
+  const droiteEstReco = colonneDroite.offreReference.gamme === gammeRecommandation;
+  return (
+    <div>
+      <div
+        aria-label="En-tête comparateur"
+        className="sticky top-[3.5rem] z-[5] grid grid-cols-2 gap-2 border-b border-base-300 bg-base-100/95 px-3 py-2 backdrop-blur md:gap-4 md:px-4 md:py-3"
+      >
+        <CelluleEntete
+          colonne={colonneGauche}
+          accent="primary"
+          estReco={gaucheEstReco}
+        />
+        <CelluleEntete
+          colonne={colonneDroite}
+          accent="secondary"
+          estReco={droiteEstReco}
         />
       </div>
+      <div
+        aria-label="Corps comparateur"
+        className="flex flex-col gap-4 px-3 py-3 md:gap-6 md:px-4 md:py-4"
+      >
+        {ordreFamilles.map((famille) => (
+          <SectionFamille
+            key={famille}
+            famille={famille}
+            colonneGauche={colonneGauche}
+            colonneDroite={colonneDroite}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CelluleEntete({
+  colonne,
+  accent,
+  estReco,
+}: {
+  colonne: ColonneComparaison;
+  accent: 'primary' | 'secondary';
+  estReco: boolean;
+}): ReactElement {
+  const etat = colonne.estModifiee
+    ? 'ajustée'
+    : estReco
+    ? 'recommandation'
+    : 'base';
+  return (
+    <section
+      className={`flex flex-col gap-1 border-l-4 border-l-${accent} pl-2 md:flex-row md:items-center md:justify-between md:gap-3 md:pl-3`}
+    >
+      <h2 className="text-sm font-semibold leading-tight md:text-lg">
+        {colonne.offreCourante.libelleGamme}
+        <span className="block text-[10px] font-normal uppercase tracking-wide text-base-content/60 md:ml-2 md:inline md:text-xs">
+          · {etat}
+        </span>
+      </h2>
+      <button
+        type="button"
+        className={`btn btn-${accent} btn-xs self-start md:btn-sm md:self-auto`}
+      >
+        Souscrire
+      </button>
     </section>
   );
 }
 
-function CurseurView({
-  curseur,
-  onPlus,
-  onMoins,
+function SectionFamille({
+  famille,
+  colonneGauche,
+  colonneDroite,
 }: {
-  curseur: CurseurPoste;
-  onPlus: () => void;
-  onMoins: () => void;
-}): ReactElement {
-  const plusDisponible = curseur.sensDisponibles.includes('+');
-  const moinsDisponible = curseur.sensDisponibles.includes('-');
+  famille: FamilleSoins;
+  colonneGauche: ColonneComparaison;
+  colonneDroite: ColonneComparaison;
+}): ReactElement | null {
+  const collator = new Intl.Collator('fr', { sensitivity: 'base' });
+  const postesGauche = colonneGauche.offreCourante.postes.filter(
+    (p) => p.famille === famille,
+  );
+  const postesDroite = colonneDroite.offreCourante.postes.filter(
+    (p) => p.famille === famille,
+  );
+  const libelles = [
+    ...new Set([
+      ...postesGauche.map((p) => p.libelle),
+      ...postesDroite.map((p) => p.libelle),
+    ]),
+  ].sort((a, b) => collator.compare(a, b));
+  if (libelles.length === 0) return null;
   return (
-    <li className="flex items-center justify-between gap-3 py-1">
-      <span className="flex-1 text-sm">{curseur.libelle}</span>
-      <span className="font-mono text-xs text-base-content/60" aria-label="progression">
-        {curseur.niveauCourant} / {curseur.niveauMax}
-      </span>
-      <div className="join">
-        <button
-          type="button"
-          className="btn btn-xs btn-outline join-item"
-          disabled={!moinsDisponible}
-          onClick={onMoins}
-          aria-label={`Réduire ${curseur.libelle}`}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          className="btn btn-xs btn-outline join-item"
-          disabled={!plusDisponible}
-          onClick={onPlus}
-          aria-label={`Augmenter ${curseur.libelle}`}
-        >
-          +
-        </button>
+    <section>
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/80 md:mb-3 md:text-sm">
+        {LIBELLES_FAMILLE[famille]}
+      </h3>
+      <ul className="flex flex-col gap-3 md:gap-4">
+        {libelles.map((libelle) => (
+          <LignePosteApparie
+            key={libelle}
+            libelle={libelle}
+            posteGauche={postesGauche.find((p) => p.libelle === libelle)}
+            libelleGammeGauche={colonneGauche.offreCourante.libelleGamme}
+            posteDroite={postesDroite.find((p) => p.libelle === libelle)}
+            libelleGammeDroite={colonneDroite.offreCourante.libelleGamme}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function LignePosteApparie({
+  libelle,
+  posteGauche,
+  libelleGammeGauche,
+  posteDroite,
+  libelleGammeDroite,
+}: {
+  libelle: string;
+  posteGauche: PosteGarantie | undefined;
+  libelleGammeGauche: string;
+  posteDroite: PosteGarantie | undefined;
+  libelleGammeDroite: string;
+}): ReactElement {
+  return (
+    <li aria-label={`Ligne ${libelle}`} className="flex flex-col gap-1 md:gap-2">
+      <div className="text-sm font-medium md:text-base">● {libelle}</div>
+      <div className="grid grid-cols-2 gap-2 md:gap-4">
+        <CelluleGarantie
+          poste={posteGauche}
+          ariaLabel={`${libelleGammeGauche} · ${libelle}`}
+          accent="primary"
+        />
+        <CelluleGarantie
+          poste={posteDroite}
+          ariaLabel={`${libelleGammeDroite} · ${libelle}`}
+          accent="secondary"
+        />
       </div>
     </li>
   );
 }
 
-function GarantiesParFamille({
-  postes,
-  ordreFamilles,
+function CelluleGarantie({
+  poste,
+  ariaLabel,
+  accent,
 }: {
-  postes: readonly PosteGarantie[];
-  ordreFamilles: readonly FamilleSoins[];
+  poste: PosteGarantie | undefined;
+  ariaLabel: string;
+  accent: 'primary' | 'secondary';
 }): ReactElement {
-  const postesParFamille = new Map<FamilleSoins, PosteGarantie[]>();
-  for (const p of postes) {
-    const liste = postesParFamille.get(p.famille) ?? [];
-    liste.push(p);
-    postesParFamille.set(p.famille, liste);
-  }
-
-  const collator = new Intl.Collator('fr', { sensitivity: 'base' });
-
   return (
-    <div className="flex flex-col gap-4">
-      {ordreFamilles.map((famille) => {
-        const postesFamille = postesParFamille.get(famille);
-        if (!postesFamille || postesFamille.length === 0) return null;
-        const tries = [...postesFamille].sort((a, b) =>
-          collator.compare(a.libelle, b.libelle),
-        );
-        return (
-          <section key={famille}>
-            <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/80">
-              {LIBELLES_FAMILLE[famille]}
-            </h3>
-            <ul className="flex flex-col gap-2">
-              {tries.map((p) => (
-                <PosteView key={p.id} poste={p} collator={collator} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+    <div
+      aria-label={ariaLabel}
+      className={`border-l-2 border-l-${accent}/40 pl-2 md:pl-3`}
+    >
+      {poste === undefined ? (
+        <span className="text-base-content/40">—</span>
+      ) : (
+        <ListeGarantiesCellule garanties={poste.garanties} />
+      )}
     </div>
   );
 }
 
-function PosteView({
-  poste,
-  collator,
+function ListeGarantiesCellule({
+  garanties,
 }: {
-  poste: PosteGarantie;
-  collator: Intl.Collator;
+  garanties: readonly GarantieComparee[];
 }): ReactElement {
-  const garantiesTriees = [...poste.garanties].sort((a, b) => {
+  const collator = new Intl.Collator('fr', { sensitivity: 'base' });
+  const triees = [...garanties].sort((a, b) => {
     const parPerimetre = collator.compare(a.perimetre, b.perimetre);
     return parPerimetre !== 0 ? parPerimetre : collator.compare(a.libelle, b.libelle);
   });
   return (
-    <li className="rounded border border-base-300 px-3 py-2">
-      <div className="text-sm font-medium">{poste.libelle}</div>
-      <ul className="mt-1 flex flex-col gap-1">
-        {garantiesTriees.map((g, i) => (
-          <li key={`${g.libelle}-${g.perimetre}-${i}`} className="text-xs">
+    <ul className="flex flex-col gap-1">
+      {triees.map((g, i) => {
+        const alertes = g.contraintes.filter((c) => c.categorie === 'alerte');
+        const neutres = g.contraintes.filter((c) => c.categorie !== 'alerte');
+        return (
+          <li key={`${g.libelle}-${g.perimetre}-${i}`} className="text-xs md:text-sm">
             <span className="font-mono">
               {g.montant} {g.unite}
             </span>
             {g.perimetre !== '' && (
               <span className="text-base-content/60"> · {g.perimetre}</span>
             )}
-            {g.contraintes
-              .filter((c) => c.categorie === 'alerte')
-              .map((c, j) => (
-                <span key={j} className="mt-0.5 block text-warning">
-                  ⚠ {c.libelle}
-                </span>
-              ))}
+            {alertes.map((c, j) => (
+              <span key={j} className="mt-0.5 block text-warning">
+                ⚠ {c.libelle}
+              </span>
+            ))}
+            {neutres.length > 0 && (
+              <details className="mt-0.5">
+                <summary className="cursor-pointer text-base-content/60">
+                  Conditions
+                </summary>
+                <ul className="mt-1 flex flex-col gap-0.5 pl-3">
+                  {neutres.map((c, j) => (
+                    <li key={j} className="text-base-content/70">
+                      {c.libelle}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </li>
-        ))}
-      </ul>
-    </li>
+        );
+      })}
+    </ul>
   );
 }

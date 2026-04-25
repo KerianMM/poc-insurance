@@ -522,7 +522,7 @@ Trois mécaniques superposées, aucune n'utilisant de card répétée dans le co
 
 Pattern assumé : contrôle et effet cohabitent à l'écran, zéro aller-retour.
 
-- Un **bandeau sticky** en bas présente en permanence deux pills, une par gamme, portant le nom de la gamme et son état (`↕ Ajuster APRIL` ou `↕ Ajuster APRIL · ajustée`). Couleur d'accent par gamme.
+- Un **bandeau sticky** en bas présente en permanence deux pills, une par gamme, portant uniquement le nom de la gamme (`↕ Ajuster APRIL`). L'état (`recommandation` / `base` / `ajustée`) reste lisible sur le H2 du sticky header — pas de duplication sur la pill. Couleur d'accent par gamme.
 - **Tap sur une pill** : un **bottom sheet** remonte à environ 45–50 % de la hauteur, contenant les curseurs de la gamme choisie et son bouton de reset.
 - Pendant que le sheet est ouvert, l'utilisateur continue à scroller les garanties dans le viewport restant — les effets d'un ajustement sont visibles **en temps réel sans fermer le sheet**.
 - **Tap sur l'autre pill** : le sheet bascule côté autre gamme, l'état de scroll est préservé.

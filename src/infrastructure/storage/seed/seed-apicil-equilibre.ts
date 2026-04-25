@@ -171,6 +171,7 @@ export function seedApicilEquilibre(
     montant: "intégral",
     perimetre: "Équipement optique 100 % Santé Classe A (verres + monture)",
     contraintes: [],
+    besoin: catalogue.get('OPTIQUE'),
     familleAffichageComparateur: 'OPTIQUE',
   });
   const garantieDentaire100SanteZRAC = store.garanties.create({

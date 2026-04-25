@@ -1154,3 +1154,36 @@ Apres revue des 6 points de dette du code comparateur, traiter en priorite le po
 - Dette residuelle : points 1, 2, 3, 5, 6 de la revue a reprioritiser a la prochaine demande.
 
 **Statut** : Fait
+
+### Front comparateur aligne sur FEATURE.md
+
+**Demande**
+
+Implementer le front defini dans FEATURE.md pour `src/ui/comparateur/`, en resorbant les ecarts entre l'ecran existant et la specification.
+
+**Reponse**
+
+- Identifie 6 ecarts vs FEATURE.md et propose un decoupage valide en 3 lots (A, B, C) suivant le flux Contrats -> Tests -> Implementation -> Stryker.
+- Lot A : extraction de `PosteView` dans `src/ui/comparateur/poste-view.tsx` (+ 9 tests), puce devant le libelle, regroupement des contraintes neutres dans un `<details>` `Conditions` ferme, alertes `!` toujours inline. Survivants Stryker tous categorie B.
+- Lot B : indicateur d'etat inline dans le `<h2>` de colonne (`· recommandation` / `· base` / `· ajustee`), bouton reset toujours rendu avec `disabled` initial, header global responsive (`← Comparer` mobile vs `← Retour a ma recommandation` + `Comparer les offres` desktop). 2 tests ajoutes pour tuer les mutants autour du bouton `−`.
+- Lot C : apres 3 iterations, abandon du `<dialog>` HTML natif (mutants masques par happy-dom + ARIA hidden) au profit d'un `<aside>` + classes CSS ; fusion finale du bandeau pills et du drawer en un seul container ancre `bottom-0`, avec `role="dialog"` sur la section interne pour garder les pills accessibles drawer ferme. Extraction de `src/ui/comparateur/panneau-curseurs.tsx` partage entre desktop (`hidden md:block`) et mobile (`md:hidden`).
+- Bilan : 44/44 tests verts (35 ecran-comparateur + 9 poste-view), score Stryker ~65 % sur le scope comparateur, survivants restants tous categorie B.
+- Memoire feedback ajoutee : `feedback_drawer_over_native_dialog.md` — privilegier `<aside>` + classes CSS aux `<dialog>` natifs pour les patterns sheet/drawer.
+
+**Statut** : Fait
+
+### Refonte du comparateur en layout apparie unifie
+
+**Demande**
+
+Rapprocher l'UI du comparateur des wireframes mobile de FEATURE.md : l'empilement vertical en `< md` rendait la comparaison garantie par garantie impossible sans scroll aller-retour.
+
+**Reponse**
+
+- Palier 1 (mobile uniquement, desktop intact) : sticky header a 2 cellules (APRIL primary | APICIL secondary, etat, Souscrire), corps en pleine largeur avec une section par famille, une ligne par poste (libelle ecrit une fois) et 2 cellules de valeurs cote a cote. Poste absent d'une gamme rendu en `—`.
+- Palier 2 (extension desktop) : unification complete avec la mecanique mobile (pills + bottom sheet) appliquee partout, adaptations desktop (`max-w-6xl mx-auto`, `md:max-h-[calc(70vh-3.5rem)]`, plus d'aeration). Suppression de `ColonneView`, `GarantiesParFamille`, `poste-view.tsx`, `poste-view.test.tsx`. aria-labels renommes (suffixe "mobile" retire).
+- Palier 3 (finition) : mention `· ajustee` retiree des pills du sticky bottom (etat lisible sur le H2 du sticky header). FEATURE.md mis a jour (ligne 525).
+- Methode : flux Contrats -> Tests -> Implementation respecte (6 tests rouges avant implementation mobile, puis tests existants adaptes pour passer par les pills). Validation explicite a chaque etape (poste APRIL-only en `—`, jointure UI sans nouveau port domaine, abandon de l'exception desktop, retrait de `ajustee`).
+- Livrable : 42/42 tests verts sur `ecran-comparateur.test.tsx`, TypeScript clean. Echec residuel dans `drawer-offre.test.tsx` pre-existant et hors perimetre.
+
+**Statut** : Fait
