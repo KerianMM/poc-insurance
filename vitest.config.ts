@@ -6,6 +6,6 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     setupFiles: ['./src/test-setup.ts'],
-    exclude: ['**/node_modules/**', '**/.stryker-tmp/**'],
+    exclude: ['**/node_modules/**', '**/.stryker-tmp/**', 'e2e/**'],
   },
 });

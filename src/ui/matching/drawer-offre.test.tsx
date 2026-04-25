@@ -329,7 +329,7 @@ describe('DrawerOffre — section "Ce qui est inclus par défaut"', () => {
   });
 });
 
-describe('DrawerOffre — section "Conditions qui s\'appliquent à tout le contrat"', () => {
+describe('DrawerOffre — section "Ce qu\'il faut savoir sur cette offre"', () => {
   it('affiche les caractéristiques structurelles', () => {
     render(
       <DrawerOffre
@@ -360,7 +360,7 @@ describe('DrawerOffre — section "Conditions qui s\'appliquent à tout le contr
       />,
     );
     const titre = screen.getByRole('heading', {
-      name: /conditions qui s'appliquent à tout le contrat/i,
+      name: /ce qu'il faut savoir sur cette offre/i,
     });
     expect(titre).toBeDefined();
   });
