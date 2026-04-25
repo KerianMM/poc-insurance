@@ -53,7 +53,7 @@ export function EcranMatching({
                 </h3>
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm"
+                  className="btn btn-outline btn-sm"
                   onClick={onModifier}
                 >
                   Modifier mes réponses
@@ -207,7 +207,7 @@ function CarteOffre({
         </div>
 
         <div className="card-actions mt-2 justify-end">
-          <button type="button" className="btn btn-ghost" onClick={onVoirDetail}>
+          <button type="button" className="btn btn-outline" onClick={onVoirDetail}>
             Voir ce qui compte pour vous
           </button>
           <button type="button" className="btn btn-primary">

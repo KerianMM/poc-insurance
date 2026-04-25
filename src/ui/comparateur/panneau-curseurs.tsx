@@ -33,7 +33,7 @@ export function PanneauCurseurs({
       </ul>
       <button
         type="button"
-        className="btn btn-ghost btn-sm mt-2"
+        className="btn btn-outline btn-sm mt-2"
         disabled={!colonne.estModifiee}
         onClick={onReset}
       >

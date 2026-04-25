@@ -52,7 +52,7 @@ export function EcranComparateur({
     <div className="min-h-screen bg-base-200 pb-20">
       <header className="sticky top-0 z-10 border-b border-base-300 bg-base-100">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onRetour}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={onRetour}>
             <span className="md:hidden">← Comparer</span>
             <span className="hidden md:inline">← Retour à ma recommandation</span>
           </button>
