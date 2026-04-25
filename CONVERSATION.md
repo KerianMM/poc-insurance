@@ -1224,3 +1224,24 @@ Fichiers touches :
 - `/Users/kerian.montes/project/poc/FEATURE.md`
 
 **Statut** : Fait
+
+### Chasse au code mort dans le projet
+
+**Demande**
+
+L'utilisateur a demande de chercher le code mort dans le projet POC, puis de distinguer le code mort d'un eventuel rate de feature.
+
+**Reponse**
+
+- Verifie que `noUnusedLocals` / `noUnusedParameters` sont actifs dans `tsconfig.app.json` : le code mort local est deja elimine par le compilateur.
+- Ecrit un script ad-hoc `find-dead-exports.mjs` (collecte des exports par regex, grep d'usage hors fichier source) pour detecter les exports inutilises, sans installer d'outil tiers.
+- Identifie 25 exports inutilises repartis en trois categories :
+  - 5 types reellement morts : `ContexteChambre`, `ContexteMaternite`, `ContexteMedecinesDouces`, `ContexteOrthodontie`, `ContexteProtheseDentaire`.
+  - 10 exports superflus utilises uniquement dans leur fichier d'origine (`mapperComposant`, `VerdictPackApicil`, `ContexteOptique`, `DependancesCatalogueComparateurStore`, `PartitionBesoins`, `UseMatching`, `MatchingContextValue`, `ProprietesMatchingProvider`, `ProfilContextValue`, `EtatComparaison`).
+  - 10 types `Proprietes*` React exportes par reflexe mais utilises uniquement localement.
+- Methode d'arbitrage code mort vs rate de feature : croisement (a) usage local, (b) FEATURE.md et consommateurs en prod, (c) historique git. Verifie notamment que `besoin.contexte` n'est lu que par `regle-evaluation-optique.ts` et que le commit 4437d7f documentait deja l'intention locale de `ContexteOptique`.
+- Conclusion : aucun rate de feature detecte, uniquement des exports prematures et 5 types nominaux jamais consommes.
+- Suppression des 5 types morts et de leur JSDoc, nettoyage de la reference dangling `(cf. ContexteMaternite)` dans `regle-maternite.ts`, retrait du mot-cle `export` sur les 20 autres symboles (visibilite reduite a module-private, sans modification de logique).
+- Validation : `npx tsc -b` exit 0, `npx vitest run` 678 tests verts sur 59 fichiers, re-run du script de detection a 0 export mort restant.
+
+**Statut** : Fait

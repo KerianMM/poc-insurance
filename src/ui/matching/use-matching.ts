@@ -7,7 +7,7 @@ import type { Recommandation } from '../../domain/matching/recommandation';
 import type { ReponseMatching } from '../../domain/matching/reponse-matching';
 import { MatchingContext } from './matching-context.tsx';
 
-export interface UseMatching {
+interface UseMatching {
   reponses: readonly ReponseMatching[];
   ponderations: Ponderations | null;
   besoinsExprimes: readonly BesoinExprime[];

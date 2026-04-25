@@ -4,11 +4,6 @@ import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from '../reponse-utils';
 
 /**
- * Valeurs normalisées du contexte pour le besoin MEDECINES_DOUCES.
- */
-export type ContexteMedecinesDouces = 'occasionnel' | 'regulier';
-
-/**
  * Règle d'expression du Besoin MEDECINES_DOUCES à partir de MEDECINES_DOUCES.
  *
  * Table de décision :

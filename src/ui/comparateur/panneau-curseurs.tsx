@@ -3,7 +3,7 @@ import type { Ajustement } from '../../domain/comparateur/ajustement.ts';
 import type { ColonneComparaison } from '../../domain/comparateur/colonne-comparaison.ts';
 import type { CurseurPoste } from '../../domain/comparateur/curseurs.ts';
 
-export interface ProprietesPanneauCurseurs {
+interface ProprietesPanneauCurseurs {
   readonly colonne: ColonneComparaison;
   readonly libelleReset: string;
   readonly onAjuster: (ajustement: Ajustement) => void;

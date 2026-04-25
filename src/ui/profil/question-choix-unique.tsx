@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import type { Question } from '../../domain/profil/question.ts';
 import type { Reponse } from '../../domain/profil/reponse.ts';
 
-export interface ProprietesQuestionChoixUnique {
+interface ProprietesQuestionChoixUnique {
   question: Question;
   reponseInitiale: Reponse | undefined;
   onChange(valeurs: string[], valide: boolean): void;

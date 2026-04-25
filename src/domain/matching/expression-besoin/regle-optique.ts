@@ -7,7 +7,7 @@ import { contientOption, trouverReponse } from '../reponse-utils';
  * Valeurs normalisées du contexte pour le besoin OPTIQUE.
  * Interne à la règle — n'élargit pas le type de façade BesoinExprime.
  */
-export type ContexteOptique = 'simples' | 'complexes';
+type ContexteOptique = 'simples' | 'complexes';
 
 /**
  * Règle d'expression du Besoin OPTIQUE à partir des réponses OPTIQUE et OPTIQUE.1.

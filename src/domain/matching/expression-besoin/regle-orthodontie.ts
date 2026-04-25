@@ -4,11 +4,6 @@ import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from '../reponse-utils';
 
 /**
- * Valeurs normalisées du contexte pour le besoin ORTHODONTIE.
- */
-export type ContexteOrthodontie = 'enfant' | 'adulte' | 'mixte';
-
-/**
  * Règle d'expression du Besoin ORTHODONTIE à partir de ENFANT_MINEUR et DENTAIRE.
  *
  * Table de décision :

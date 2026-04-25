@@ -16,7 +16,7 @@ import type { Store } from '../storage/store.ts';
 import { choisirPackApicil } from './arbre-decision-pack-apicil.ts';
 import { projeterPostes } from './projection-postes.ts';
 
-export interface DependancesCatalogueComparateurStore {
+interface DependancesCatalogueComparateurStore {
   readonly store: Store;
   readonly catalogue: BesoinCatalogue;
   readonly seedApril: ResultatSeedAprilFlexiSante;

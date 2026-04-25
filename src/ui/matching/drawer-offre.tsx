@@ -7,7 +7,7 @@ import type { OffreRecommandee } from '../../domain/matching/offre-recommandee';
 import { libelleBesoin } from './libelle-besoin';
 import { partitionnerBesoins } from './partitionner-besoins';
 
-export interface ProprietesDrawerOffre {
+interface ProprietesDrawerOffre {
   offre: OffreRecommandee;
   besoinsExprimes: readonly BesoinExprime[];
   ouvert: boolean;

@@ -2,13 +2,13 @@ import { createContext, useMemo } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import type { ProfilRepository } from '../../domain/profil/profil-repository.ts';
 
-export interface ProfilContextValue {
+interface ProfilContextValue {
   repository: ProfilRepository;
 }
 
 export const ProfilContext = createContext<ProfilContextValue | null>(null);
 
-export interface ProprietesProfilProvider {
+interface ProprietesProfilProvider {
   repository: ProfilRepository;
   children: ReactNode;
 }

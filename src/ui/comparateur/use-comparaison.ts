@@ -9,7 +9,7 @@ import {
 } from '../../domain/comparateur/comparaison-service.ts';
 import { useCatalogueComparateur } from './comparateur-context.tsx';
 
-export interface EtatComparaison {
+interface EtatComparaison {
   readonly comparaison: Comparaison;
   readonly ajuster: (gamme: Gamme, ajustement: Ajustement) => void;
   readonly reinitialiser: (gamme: Gamme) => void;

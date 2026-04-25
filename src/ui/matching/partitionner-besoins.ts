@@ -3,7 +3,7 @@ import type { BesoinId } from '../../domain/matching/besoin';
 import type { EvaluationBesoin } from '../../domain/matching/evaluation-besoin/evaluation-besoin';
 import type { Offre } from '../../domain/matching/offre';
 
-export interface PartitionBesoins {
+interface PartitionBesoins {
   readonly aExaminer: readonly BesoinExprime[];
   readonly autresCouverts: readonly BesoinExprime[];
 }

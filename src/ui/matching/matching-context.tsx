@@ -9,7 +9,7 @@ import type { RecommandationRepository } from '../../domain/matching/recommandat
 import type { ReponsesMatchingRepository } from '../../domain/matching/reponses-matching-repository';
 import type { SelectionService } from '../../domain/matching/selection-service';
 
-export interface MatchingContextValue {
+interface MatchingContextValue {
   expressionService: ExpressionBesoinsService;
   evaluationService: EvaluationBesoinsService;
   selectionService: SelectionService;
@@ -22,7 +22,7 @@ export interface MatchingContextValue {
 
 export const MatchingContext = createContext<MatchingContextValue | null>(null);
 
-export interface ProprietesMatchingProvider extends MatchingContextValue {
+interface ProprietesMatchingProvider extends MatchingContextValue {
   children: ReactNode;
 }
 

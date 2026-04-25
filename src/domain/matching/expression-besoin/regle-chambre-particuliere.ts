@@ -4,11 +4,6 @@ import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from '../reponse-utils';
 
 /**
- * Valeurs normalisées du contexte pour le besoin CHAMBRE_PARTICULIERE.
- */
-export type ContexteChambre = 'seule' | 'confort_max';
-
-/**
  * Règle d'expression du Besoin CHAMBRE_PARTICULIERE à partir de HOSPITALISATION.
  *
  * Table de décision :

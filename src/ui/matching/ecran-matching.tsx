@@ -5,7 +5,7 @@ import { PrioritesProfil, SyntheseProfil } from './profil.tsx';
 import { formaterFriction, libelleBesoin } from './libelle-besoin.ts';
 import { useMatching } from './use-matching.ts';
 
-export interface ProprietesEcranMatching {
+interface ProprietesEcranMatching {
   profilId: string;
   onModifier: () => void;
   onComparer?: (offreRecommandeeId: string) => void;

@@ -10,7 +10,7 @@ import type {
 import { PanneauCurseurs } from './panneau-curseurs.tsx';
 import { useComparaison } from './use-comparaison.ts';
 
-export interface ProprietesEcranComparateur {
+interface ProprietesEcranComparateur {
   readonly offreRecommandeeId: string;
   readonly onRetour: () => void;
 }

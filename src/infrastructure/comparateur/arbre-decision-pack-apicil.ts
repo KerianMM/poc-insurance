@@ -15,7 +15,7 @@ import type { Profil } from '../storage/profil.ts';
  *
  * `ENFANT_MINEUR_OUI` et `FOYER` ne sont pas des signaux de cet arbre.
  */
-export type VerdictPackApicil = 'JEUNES' | 'SENIORS';
+type VerdictPackApicil = 'JEUNES' | 'SENIORS';
 
 export function choisirPackApicil(profil: Profil | null): VerdictPackApicil {
   if (profil === null) return 'JEUNES';

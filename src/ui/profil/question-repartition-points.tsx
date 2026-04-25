@@ -5,7 +5,7 @@ import type { Reponse } from '../../domain/profil/reponse.ts';
 
 const TOTAL_POINTS = 5;
 
-export interface ProprietesQuestionRepartitionPoints {
+interface ProprietesQuestionRepartitionPoints {
   question: Question;
   reponseInitiale: Reponse | undefined;
   onChange(valeurs: string[], valide: boolean): void;

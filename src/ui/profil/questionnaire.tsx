@@ -5,7 +5,7 @@ import { QuestionChoixMultiple } from './question-choix-multiple.tsx';
 import { QuestionChoixUnique } from './question-choix-unique.tsx';
 import { QuestionRepartitionPoints } from './question-repartition-points.tsx';
 
-export interface ProprietesQuestionnaire {
+interface ProprietesQuestionnaire {
   etat: EtatProfil;
   repondre(valeurs: string[]): Promise<void>;
   revenir(): void;

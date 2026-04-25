@@ -71,7 +71,7 @@ export function mapperGarantie(
   };
 }
 
-export function mapperComposant(
+function mapperComposant(
   composant: ComposantInfra,
   catalogue: BesoinCatalogue,
 ): ComposantDomain {

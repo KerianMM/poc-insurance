@@ -3,7 +3,7 @@ import type { CatalogueComparateur } from '../../domain/comparateur/catalogue-co
 
 const ComparateurContext = createContext<CatalogueComparateur | null>(null);
 
-export interface ProprietesComparateurProvider {
+interface ProprietesComparateurProvider {
   readonly catalogue: CatalogueComparateur;
   readonly children: ReactNode;
 }

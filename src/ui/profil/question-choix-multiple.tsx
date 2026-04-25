@@ -3,7 +3,7 @@ import type { KeyboardEvent, ReactElement } from 'react';
 import type { Question } from '../../domain/profil/question.ts';
 import type { Reponse } from '../../domain/profil/reponse.ts';
 
-export interface ProprietesQuestionChoixMultiple {
+interface ProprietesQuestionChoixMultiple {
   question: Question;
   reponseInitiale: Reponse | undefined;
   onChange(valeurs: string[], valide: boolean): void;

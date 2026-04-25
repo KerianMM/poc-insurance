@@ -4,11 +4,6 @@ import type { RegleExpressionBesoin } from './regle-expression-besoin';
 import { contientOption, trouverReponse } from '../reponse-utils';
 
 /**
- * Valeurs normalisées du contexte pour le besoin PROTHESE_DENTAIRE.
- */
-export type ContexteProtheseDentaire = 'envisage' | 'incertain';
-
-/**
  * Règle d'expression du Besoin PROTHESE_DENTAIRE à partir de DENTAIRE (CHOIX_MULTIPLE)
  * et DENTAIRE.1 (horizon temporel).
  *
