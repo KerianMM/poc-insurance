@@ -1203,3 +1203,24 @@ Ameliorer la transition entre l'ecran de matching et le comparateur, jugee insat
 - Insight collaboration : l'utilisateur prefere diagnostiquer lui-meme les vrais points faibles ; quand l'assistant propose du gros (refonte, API avancee), il faut redescendre vers la modification minimale
 
 **Statut** : Fait
+
+### Mode lecture par defaut sur l'ecran comparateur
+
+**Demande**
+
+Faire evoluer l'UX de l'ecran comparateur pour qu'a l'ouverture une seule offre (la recommandee) soit affichee en lecture seule. Un bouton "Personnaliser" dans le sticky bottom drawer doit activer le mode 2 colonnes avec curseurs d'ajustement.
+
+**Reponse**
+
+- Plan valide avec l'utilisateur : etat UI local `mode: 'lecture' | 'comparaison'`, bascule one-way, CTA "Personnaliser et comparer", ajout de `VueLecture` et `DrawerLecture`, pas d'impact domaine.
+- Tests rouges ecrits avant implementation : 14 nouveaux tests (10 mode lecture par defaut, 4 bascule lecture vers comparaison) + helper `rendreAvecSceneEnComparaison` pour ré-aiguiller les tests existants. Verification 50 failed / 5 passed avant code.
+- Implementation dans `src/ui/comparateur/ecran-comparateur.tsx` : state `mode` initialise a `'lecture'`, switch entre `VueLecture` (1 colonne) / `VueApparie` et entre `DrawerLecture` (CTA pleine largeur) / `DrawerBottomCurseurs`. 56/56 tests verts sur le perimetre, 677/677 suite complete, typecheck clean.
+- Mutation analysis via skill `test-mutation-writer` : 81 survivants Stryker analyses, 1 Categorie A (test ajoute pour `e.key === 'Escape'` afin qu'une touche autre qu'Echap ne ferme pas le drawer), 80 Categorie B justifies. Re-run Stryker confirme L250 tue.
+- Documentation `FEATURE.md` mise a jour sur 3 zones : section Structure (deux modes, bascule one-way), section Pilotage des curseurs (bandeau bas distinct par mode), nouveau wireframe mobile mode lecture avant celui du mode comparaison.
+
+Fichiers touches :
+- `/Users/kerian.montes/project/poc/src/ui/comparateur/ecran-comparateur.tsx`
+- `/Users/kerian.montes/project/poc/src/ui/comparateur/ecran-comparateur.test.tsx`
+- `/Users/kerian.montes/project/poc/FEATURE.md`
+
+**Statut** : Fait

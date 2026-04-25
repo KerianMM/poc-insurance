@@ -31,11 +31,14 @@ function libelleResetPour(estGammeReco: boolean): string {
   return estGammeReco ? 'Revenir à la recommandation' : 'Revenir à la base';
 }
 
+type ModeAffichage = 'lecture' | 'comparaison';
+
 export function EcranComparateur({
   offreRecommandeeId,
   onRetour,
 }: ProprietesEcranComparateur): ReactElement {
   const { comparaison, ajuster, reinitialiser } = useComparaison(offreRecommandeeId);
+  const [mode, setMode] = useState<ModeAffichage>('lecture');
   const [gammeOuverteDansSheet, setGammeOuverteDansSheet] = useState<Gamme | null>(null);
 
   const colonneSheet =
@@ -58,26 +61,134 @@ export function EcranComparateur({
       </header>
 
       <main className="mx-auto max-w-6xl">
-        <VueApparie
-          colonneGauche={comparaison.colonneGauche}
-          colonneDroite={comparaison.colonneDroite}
-          gammeRecommandation={comparaison.gammeRecommandation}
-          ordreFamilles={comparaison.ordreFamilles}
-        />
+        {mode === 'lecture' ? (
+          <VueLecture
+            colonne={comparaison.colonneGauche}
+            ordreFamilles={comparaison.ordreFamilles}
+          />
+        ) : (
+          <VueApparie
+            colonneGauche={comparaison.colonneGauche}
+            colonneDroite={comparaison.colonneDroite}
+            gammeRecommandation={comparaison.gammeRecommandation}
+            ordreFamilles={comparaison.ordreFamilles}
+          />
+        )}
       </main>
 
-      <DrawerBottomCurseurs
-        colonneGauche={comparaison.colonneGauche}
-        colonneDroite={comparaison.colonneDroite}
-        gammeOuverte={gammeOuverteDansSheet}
-        colonneSheet={colonneSheet}
-        gammeRecommandation={comparaison.gammeRecommandation}
-        onPillClick={setGammeOuverteDansSheet}
-        onFermer={() => setGammeOuverteDansSheet(null)}
-        onAjuster={ajuster}
-        onReset={reinitialiser}
-      />
+      {mode === 'lecture' ? (
+        <DrawerLecture onPersonnaliser={() => setMode('comparaison')} />
+      ) : (
+        <DrawerBottomCurseurs
+          colonneGauche={comparaison.colonneGauche}
+          colonneDroite={comparaison.colonneDroite}
+          gammeOuverte={gammeOuverteDansSheet}
+          colonneSheet={colonneSheet}
+          gammeRecommandation={comparaison.gammeRecommandation}
+          onPillClick={setGammeOuverteDansSheet}
+          onFermer={() => setGammeOuverteDansSheet(null)}
+          onAjuster={ajuster}
+          onReset={reinitialiser}
+        />
+      )}
     </div>
+  );
+}
+
+function DrawerLecture({
+  onPersonnaliser,
+}: {
+  onPersonnaliser: () => void;
+}): ReactElement {
+  return (
+    <aside className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-6xl border-t border-base-300 bg-base-100 px-4 py-3 shadow-2xl">
+      <button
+        type="button"
+        className="btn btn-primary w-full"
+        onClick={onPersonnaliser}
+      >
+        Personnaliser et comparer
+      </button>
+    </aside>
+  );
+}
+
+interface ProprietesVueLecture {
+  readonly colonne: ColonneComparaison;
+  readonly ordreFamilles: readonly FamilleSoins[];
+}
+
+function VueLecture({
+  colonne,
+  ordreFamilles,
+}: ProprietesVueLecture): ReactElement {
+  return (
+    <div>
+      <div
+        aria-label="En-tête comparateur"
+        className="sticky top-[3.5rem] z-[5] border-b border-base-300 bg-base-100/95 px-3 py-2 backdrop-blur md:px-4 md:py-3"
+      >
+        <CelluleEntete colonne={colonne} accent="primary" estReco={true} />
+      </div>
+      <div
+        aria-label="Corps comparateur"
+        className="flex flex-col gap-4 px-3 py-3 md:gap-6 md:px-4 md:py-4"
+      >
+        {ordreFamilles.map((famille) => (
+          <SectionFamilleSeule key={famille} famille={famille} colonne={colonne} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SectionFamilleSeule({
+  famille,
+  colonne,
+}: {
+  famille: FamilleSoins;
+  colonne: ColonneComparaison;
+}): ReactElement | null {
+  const collator = new Intl.Collator('fr', { sensitivity: 'base' });
+  const postes = colonne.offreCourante.postes
+    .filter((p) => p.famille === famille)
+    .slice()
+    .sort((a, b) => collator.compare(a.libelle, b.libelle));
+  if (postes.length === 0) return null;
+  return (
+    <section>
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/80 md:mb-3 md:text-sm">
+        {LIBELLES_FAMILLE[famille]}
+      </h3>
+      <ul className="flex flex-col gap-3 md:gap-4">
+        {postes.map((poste) => (
+          <LignePosteSeule
+            key={poste.libelle}
+            poste={poste}
+            libelleGamme={colonne.offreCourante.libelleGamme}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function LignePosteSeule({
+  poste,
+  libelleGamme,
+}: {
+  poste: PosteGarantie;
+  libelleGamme: string;
+}): ReactElement {
+  return (
+    <li aria-label={`Ligne ${poste.libelle}`} className="flex flex-col gap-1 md:gap-2">
+      <div className="text-sm font-medium md:text-base">● {poste.libelle}</div>
+      <CelluleGarantie
+        poste={poste}
+        ariaLabel={`${libelleGamme} · ${poste.libelle}`}
+        accent="primary"
+      />
+    </li>
   );
 }
 

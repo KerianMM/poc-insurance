@@ -446,12 +446,16 @@ La répartition produit directement les **coefficients de pondération** utilis�
 
 **Accès** : bouton `Comparer les deux offres en détail` sur l'écran matching. L'orchestrateur UI transmet au comparateur l'identifiant de l'offre recommandée et de sa gamme. Aucun autre état du matching n'est partagé. À chaque ouverture, le comparateur repart de zéro (pas d'état rémanent entre sessions). Le retour ramène à l'écran matching tel que quitté.
 
-**Structure — 2 colonnes, une par gamme**
+**Structure — deux modes d'affichage**
 
-| Colonne | Gamme affichée              | État initial                          | Mutabilité                   |
-| ------- | --------------------------- | ------------------------------------- | ---------------------------- |
-| Gauche  | Gamme de la recommandation  | Configuration recommandée             | Oui, via curseurs natifs     |
-| Droite  | Autre gamme                 | Configuration de base de cette gamme  | Oui, via curseurs natifs     |
+Le comparateur s'ouvre en **mode lecture** : seule la gamme recommandée est affichée (colonne unique), sans curseurs ni pills. L'utilisateur s'imprègne d'abord de ses garanties sans bruit comparatif. Un CTA `Personnaliser et comparer` dans le bandeau sticky bas bascule en **mode comparaison** : la 2ᵉ colonne (autre gamme, configuration de base) apparaît, ainsi que les pills d'ajustement et les curseurs. La bascule est one-way pour la session — le CTA ne réapparaît plus ; l'utilisateur peut toujours revenir à la configuration de référence via les boutons de reset par colonne.
+
+En mode comparaison, deux colonnes structurent la vue, une par gamme :
+
+| Colonne | Gamme affichée              | État initial (mode comparaison)        | Mutabilité                   |
+| ------- | --------------------------- | -------------------------------------- | ---------------------------- |
+| Gauche  | Gamme de la recommandation  | Configuration recommandée              | Oui, via curseurs natifs     |
+| Droite  | Autre gamme                 | Configuration de base de cette gamme   | Oui, via curseurs natifs     |
 
 L'ordre des colonnes est stable pour la session : la gamme de la recommandation est toujours à gauche, quelle qu'elle soit (APRIL ou APICIL). Cette convention ancre visuellement le repère « ma recommandation » face à « l'autre option ».
 
@@ -522,7 +526,8 @@ Trois mécaniques superposées, aucune n'utilisant de card répétée dans le co
 
 Pattern assumé : contrôle et effet cohabitent à l'écran, zéro aller-retour.
 
-- Un **bandeau sticky** en bas présente en permanence deux pills, une par gamme, portant uniquement le nom de la gamme (`↕ Ajuster APRIL`). L'état (`recommandation` / `base` / `ajustée`) reste lisible sur le H2 du sticky header — pas de duplication sur la pill. Couleur d'accent par gamme.
+- En **mode lecture** (à l'ouverture), le bandeau sticky bas présente un unique CTA `Personnaliser et comparer` en pleine largeur. Aucun curseur, aucune pill — l'utilisateur lit ses garanties.
+- En **mode comparaison** (après tap sur le CTA), le bandeau présente **deux pills**, une par gamme, portant uniquement le nom de la gamme (`↕ Ajuster APRIL`). L'état (`recommandation` / `base` / `ajustée`) reste lisible sur le H2 du sticky header — pas de duplication sur la pill. Couleur d'accent par gamme.
 - **Tap sur une pill** : un **bottom sheet** remonte à environ 45–50 % de la hauteur, contenant les curseurs de la gamme choisie et son bouton de reset.
 - Pendant que le sheet est ouvert, l'utilisateur continue à scroller les garanties dans le viewport restant — les effets d'un ajustement sont visibles **en temps réel sans fermer le sheet**.
 - **Tap sur l'autre pill** : le sheet bascule côté autre gamme, l'état de scroll est préservé.
@@ -610,7 +615,42 @@ Notes :
                                                      ╚═════════╝
 ```
 
-**Wireframe mobile — au repos**
+**Wireframe mobile — mode lecture (à l'ouverture)**
+
+```
+┌──────────────────────────┐
+│  ←  Comparer             │
+├──────────────────────────┤
+│  APRIL Flexi Santé       │   ← sticky top
+│  · recommandation        │     1 colonne unique
+│  [Souscrire]             │     + CTA Souscrire
+├──────────────────────────┤
+│                          │
+│  DENTAIRE                │
+│                          │
+│  Prothèses               │
+│  ┃ 300 % BR              │
+│  ┃ 1 800 €               │
+│  ⌄ Conditions            │
+│                          │
+│  Orthodontie             │
+│  ┃ 125 % BR              │
+│  ┃ 500 €                 │
+│  ⌄ Conditions            │
+│                          │
+│  OPTIQUE                 │
+│  …                       │
+│                          │
+│  HOSPITALISATION         │
+│  …                       │
+│                          │
+├──────────────────────────┤
+│ [ Personnaliser         ]│   ← sticky bottom :
+│ [   et comparer         ]│     CTA pleine largeur
+└──────────────────────────┘     (bascule one-way)
+```
+
+**Wireframe mobile — mode comparaison au repos (après bascule)**
 
 ```
 ┌──────────────────────────┐

@@ -36,30 +36,84 @@ function rendreAvecScene(onRetour: () => void = () => {}) {
   };
 }
 
-describe('EcranComparateur — affichage initial', () => {
-  it('affiche deux colonnes (APRIL et APICIL)', () => {
-    const { adaptateur, offreRecoId } = construireScene();
-    render(
-      <ComparateurProvider catalogue={adaptateur}>
-        <EcranComparateur offreRecommandeeId={offreRecoId} onRetour={() => {}} />
-      </ComparateurProvider>,
-    );
+async function rendreAvecSceneEnComparaison(onRetour: () => void = () => {}) {
+  const result = rendreAvecScene(onRetour);
+  const user = userEvent.setup();
+  await user.click(
+    screen.getByRole('button', { name: /Personnaliser et comparer/i }),
+  );
+  return { ...result, user };
+}
+
+describe('EcranComparateur — mode lecture (par défaut)', () => {
+  it("affiche une seule colonne d'entête (gamme recommandée)", () => {
+    rendreAvecScene();
     const h2s = screen.getAllByRole('heading', { level: 2 });
     expect(h2s.some((h) => /APRIL Flexi Santé/.test(h.textContent ?? ''))).toBe(true);
-    expect(h2s.some((h) => /APICIL Équilibre/.test(h.textContent ?? ''))).toBe(true);
+    expect(h2s.some((h) => /APICIL Équilibre/.test(h.textContent ?? ''))).toBe(false);
   });
 
-  it('le drawer ouvert sur APRIL expose 8 curseurs', async () => {
+  it("le H2 unique porte le marqueur '· recommandation'", () => {
     rendreAvecScene();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
-    const boutonsAugmenter = screen.getAllByRole('button', { name: /^Augmenter / });
-    expect(boutonsAugmenter.length).toBe(8);
+    const h2s = screen.getAllByRole('heading', { level: 2 });
+    expect(
+      h2s.some(
+        (h) =>
+          /APRIL Flexi Santé/.test(h.textContent ?? '') &&
+          /· recommandation/i.test(h.textContent ?? ''),
+      ),
+    ).toBe(true);
   });
 
-  it('au repos (aucune pill tapée) le sheet est vide : aucun curseur visible', () => {
+  it("rend un seul bouton 'Souscrire'", () => {
+    rendreAvecScene();
+    const souscrire = screen.getAllByRole('button', { name: /^Souscrire$/i });
+    expect(souscrire.length).toBe(1);
+  });
+
+  it("ne rend aucun pill 'Ajuster <gamme>'", () => {
+    rendreAvecScene();
+    expect(screen.queryByRole('button', { name: /Ajuster APRIL/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Ajuster APICIL/i })).toBeNull();
+  });
+
+  it('ne rend aucun curseur (pas de bouton Augmenter/Réduire)', () => {
     rendreAvecScene();
     expect(screen.queryAllByRole('button', { name: /^Augmenter / })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: /^Réduire / })).toHaveLength(0);
+  });
+
+  it('ne rend aucun bouton de reset', () => {
+    rendreAvecScene();
+    expect(
+      screen.queryByRole('button', { name: /revenir à la recommandation/i }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: /revenir à la base/i }),
+    ).toBeNull();
+  });
+
+  it("rend le bouton 'Personnaliser et comparer' en bas", () => {
+    rendreAvecScene();
+    expect(
+      screen.getByRole('button', { name: /Personnaliser et comparer/i }),
+    ).toBeDefined();
+  });
+
+  it("aucune cellule APICIL n'apparaît dans le DOM", () => {
+    rendreAvecScene();
+    const cellulesApicil = document.querySelectorAll(
+      '[aria-label^="APICIL Équilibre · "]',
+    );
+    expect(cellulesApicil.length).toBe(0);
+  });
+
+  it('chaque ligne de poste affiche au moins une cellule (gamme reco)', () => {
+    rendreAvecScene();
+    const cellulesApril = document.querySelectorAll(
+      '[aria-label^="APRIL Flexi Santé · "]',
+    );
+    expect(cellulesApril.length).toBeGreaterThan(0);
   });
 
   it('le bouton retour appelle onRetour au clic', async () => {
@@ -69,36 +123,110 @@ describe('EcranComparateur — affichage initial', () => {
     await user.click(screen.getByRole('button', { name: /retour/i }));
     expect(onRetour).toHaveBeenCalled();
   });
+});
 
-  it('affiche "recommandation" sur la colonne gauche à l\'ouverture', () => {
+describe('EcranComparateur — bascule lecture → comparaison', () => {
+  it("clic sur 'Personnaliser et comparer' fait apparaître la 2e colonne", async () => {
     rendreAvecScene();
-    // L'offre de base APRIL est aussi "recommandation" dans ce test (c'est ce qu'on a passé)
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .some((h) => /APICIL/.test(h.textContent ?? '')),
+    ).toBe(false);
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: /Personnaliser et comparer/i }),
+    );
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .some((h) => /APICIL Équilibre/.test(h.textContent ?? '')),
+    ).toBe(true);
+  });
+
+  it("clic sur 'Personnaliser et comparer' fait apparaître les pills 'Ajuster <gamme>'", async () => {
+    rendreAvecScene();
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: /Personnaliser et comparer/i }),
+    );
+    expect(screen.getByRole('button', { name: /Ajuster APRIL/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: /Ajuster APICIL/i })).toBeDefined();
+  });
+
+  it("après bascule, le CTA 'Personnaliser et comparer' disparaît", async () => {
+    rendreAvecScene();
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: /Personnaliser et comparer/i }),
+    );
+    expect(
+      screen.queryByRole('button', { name: /Personnaliser et comparer/i }),
+    ).toBeNull();
+  });
+
+  it('la bascule est one-way (le CTA ne réapparaît pas après ouverture/fermeture du drawer)', async () => {
+    rendreAvecScene();
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: /Personnaliser et comparer/i }),
+    );
+    await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
+    await user.keyboard('{Escape}');
+    expect(
+      screen.queryByRole('button', { name: /Personnaliser et comparer/i }),
+    ).toBeNull();
+  });
+});
+
+describe('EcranComparateur — affichage initial (mode comparaison)', () => {
+  it('affiche deux colonnes (APRIL et APICIL)', async () => {
+    await rendreAvecSceneEnComparaison();
+    const h2s = screen.getAllByRole('heading', { level: 2 });
+    expect(h2s.some((h) => /APRIL Flexi Santé/.test(h.textContent ?? ''))).toBe(true);
+    expect(h2s.some((h) => /APICIL Équilibre/.test(h.textContent ?? ''))).toBe(true);
+  });
+
+  it('le drawer ouvert sur APRIL expose 8 curseurs', async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
+    await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
+    const boutonsAugmenter = screen.getAllByRole('button', { name: /^Augmenter / });
+    expect(boutonsAugmenter.length).toBe(8);
+  });
+
+  it('au repos (aucune pill tapée) le sheet est vide : aucun curseur visible', async () => {
+    await rendreAvecSceneEnComparaison();
+    expect(screen.queryAllByRole('button', { name: /^Augmenter / })).toHaveLength(0);
+  });
+
+  it('affiche "recommandation" sur la colonne gauche à l\'ouverture', async () => {
+    await rendreAvecSceneEnComparaison();
     const textes = screen.getAllByText(/· recommandation/i);
     expect(textes.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('affiche "base" sur la colonne droite à l\'ouverture', () => {
-    rendreAvecScene();
+  it('affiche "base" sur la colonne droite à l\'ouverture', async () => {
+    await rendreAvecSceneEnComparaison();
     const textes = screen.getAllByText(/· base/i);
     expect(textes.length).toBeGreaterThanOrEqual(1);
   });
 });
 
-describe('EcranComparateur — sections d\'affichage', () => {
-  it("affiche la section Équipements médicaux (matériel médical APRIL)", () => {
-    rendreAvecScene();
+describe("EcranComparateur — sections d'affichage", () => {
+  it('affiche la section Équipements médicaux (matériel médical APRIL)', async () => {
+    await rendreAvecSceneEnComparaison();
     const titres = screen.getAllByRole('heading', { name: /^Équipements médicaux$/i });
     expect(titres.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("affiche la section Hospitalisation (forfait journalier, séjour, SMR, urgences)", () => {
-    rendreAvecScene();
+  it('affiche la section Hospitalisation (forfait journalier, séjour, SMR, urgences)', async () => {
+    await rendreAvecSceneEnComparaison();
     const titres = screen.getAllByRole('heading', { name: /^Hospitalisation$/i });
     expect(titres.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("le périmètre 'Frais de séjour en secteur conventionné' est rangé sous Hospitalisation", () => {
-    rendreAvecScene();
+  it("le périmètre 'Frais de séjour en secteur conventionné' est rangé sous Hospitalisation", async () => {
+    await rendreAvecSceneEnComparaison();
     const sections = screen.getAllByRole('heading', { name: /^Hospitalisation$/i });
     for (const titre of sections) {
       const section = titre.closest('section');
@@ -106,12 +234,11 @@ describe('EcranComparateur — sections d\'affichage', () => {
         return;
       }
     }
-    throw new Error("Aucune section Hospitalisation ne contient les frais de séjour");
+    throw new Error('Aucune section Hospitalisation ne contient les frais de séjour');
   });
 
   it("les dépassements d'honoraires hospi apparaissent dans la section Hospitalisation (et non uniquement Soins courants)", async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', { name: /augmenter Hospitalisation/i });
     await user.click(boutonPlus);
@@ -130,8 +257,7 @@ describe('EcranComparateur — sections d\'affichage', () => {
 
 describe('EcranComparateur — interactions de curseur', () => {
   it('un clic sur "+" d\'un curseur (drawer APRIL ouvert) met à jour son niveau affiché', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', { name: /augmenter Hospitalisation/i });
     await user.click(boutonPlus);
@@ -140,8 +266,7 @@ describe('EcranComparateur — interactions de curseur', () => {
   });
 
   it('le bouton "−" est désactivé sur la base (drawer APRIL ouvert, niveauCourant = 0)', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutons = screen.getAllByRole('button', { name: /réduire Hospitalisation/i });
     for (const b of boutons) {
@@ -149,9 +274,8 @@ describe('EcranComparateur — interactions de curseur', () => {
     }
   });
 
-  it('après un + sur Hospitalisation, le bouton − correspondant s\'active', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+  it("après un + sur Hospitalisation, le bouton − correspondant s'active", async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', { name: /augmenter Hospitalisation/i });
     await user.click(boutonPlus);
@@ -163,8 +287,7 @@ describe('EcranComparateur — interactions de curseur', () => {
   });
 
   it('cliquer sur − après + restaure le niveau initial', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', { name: /augmenter Hospitalisation/i });
     await user.click(boutonPlus);
@@ -177,9 +300,8 @@ describe('EcranComparateur — interactions de curseur', () => {
     expect(within(ligne).getByText(/0 \/ 5/)).toBeDefined();
   });
 
-  it('après ajustement, le bouton reset n\'est plus disabled sur la colonne modifiée', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+  it("après ajustement, le bouton reset n'est plus disabled sur la colonne modifiée", async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', { name: /augmenter Hospitalisation/i });
     await user.click(boutonPlus);
@@ -191,36 +313,33 @@ describe('EcranComparateur — interactions de curseur', () => {
 });
 
 describe('EcranComparateur — header colonne (état inline)', () => {
-  it('le H2 de la colonne gauche inclut "· recommandation" à l\'ouverture', () => {
-    rendreAvecScene();
+  it('le H2 de la colonne gauche inclut "· recommandation" à l\'ouverture', async () => {
+    await rendreAvecSceneEnComparaison();
     const titres = screen.getAllByRole('heading', { level: 2 });
     expect(
       titres.some((t) => /· recommandation/i.test(t.textContent ?? '')),
     ).toBe(true);
   });
 
-  it('le H2 de la colonne droite inclut "· base" à l\'ouverture', () => {
-    rendreAvecScene();
+  it('le H2 de la colonne droite inclut "· base" à l\'ouverture', async () => {
+    await rendreAvecSceneEnComparaison();
     const titres = screen.getAllByRole('heading', { level: 2 });
     expect(titres.some((t) => /· base/i.test(t.textContent ?? ''))).toBe(true);
   });
 
   it('après ajustement, le H2 de la colonne modifiée inclut "· ajustée"', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', { name: /augmenter Hospitalisation/i });
     await user.click(boutonPlus);
     const titres = screen.getAllByRole('heading', { level: 2 });
-    expect(titres.some((t) => /· ajustée/i.test(t.textContent ?? ''))).toBe(
-      true,
-    );
+    expect(titres.some((t) => /· ajustée/i.test(t.textContent ?? ''))).toBe(true);
   });
 });
 
 describe('EcranComparateur — boutons reset (dans le drawer)', () => {
-  it('au repos (aucune pill tapée), aucun bouton reset n\'est rendu', () => {
-    rendreAvecScene();
+  it("au repos (aucune pill tapée), aucun bouton reset n'est rendu", async () => {
+    await rendreAvecSceneEnComparaison();
     expect(
       screen.queryByRole('button', { name: /revenir à la recommandation/i }),
     ).toBeNull();
@@ -230,8 +349,7 @@ describe('EcranComparateur — boutons reset (dans le drawer)', () => {
   });
 
   it('drawer APRIL ouvert (gamme reco) : reset "Revenir à la recommandation" rendu et disabled', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const reset = screen.getByRole('button', {
       name: /revenir à la recommandation/i,
@@ -240,8 +358,7 @@ describe('EcranComparateur — boutons reset (dans le drawer)', () => {
   });
 
   it('drawer APICIL ouvert (gamme base) : reset "Revenir à la base" rendu et disabled', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APICIL/i }));
     const reset = screen.getByRole('button', {
       name: /revenir à la base/i,
@@ -249,9 +366,8 @@ describe('EcranComparateur — boutons reset (dans le drawer)', () => {
     expect(reset.disabled).toBe(true);
   });
 
-  it('après ajustement de la gamme reco, son reset s\'active', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+  it("après ajustement de la gamme reco, son reset s'active", async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', { name: /augmenter Hospitalisation/i });
     await user.click(boutonPlus);
@@ -262,8 +378,7 @@ describe('EcranComparateur — boutons reset (dans le drawer)', () => {
   });
 
   it('cliquer sur le reset après ajustement le re-désactive', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', { name: /augmenter Hospitalisation/i });
     await user.click(boutonPlus);
@@ -294,43 +409,38 @@ describe('EcranComparateur — bandeau pills', () => {
     return drawer().getAttribute('aria-hidden') === 'false';
   }
 
-  it('rend deux pills "Ajuster <gamme>" en sticky bottom', () => {
-    rendreAvecScene();
+  it('rend deux pills "Ajuster <gamme>" en sticky bottom', async () => {
+    await rendreAvecSceneEnComparaison();
     expect(pills().april).toBeDefined();
     expect(pills().apicil).toBeDefined();
   });
 
-  it('à l\'ouverture, le drawer n\'est pas ouvert (aria-hidden=true)', () => {
-    rendreAvecScene();
+  it("à l'ouverture, le drawer n'est pas ouvert (aria-hidden=true)", async () => {
+    await rendreAvecSceneEnComparaison();
     expect(drawerOuvert()).toBe(false);
   });
 
   it('tap sur la pill APRIL ouvre le drawer', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().april);
     expect(drawerOuvert()).toBe(true);
   });
 
   it('le drawer ouvert contient les curseurs de la gamme tapée (APRIL)', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().april);
     const d = drawer();
     expect(within(d).getByText(/^Ajuster APRIL/i)).toBeDefined();
-    // Curseur Chirurgie réfractive est exclusif APRIL
     expect(
       within(d).getByRole('button', { name: /augmenter Chirurgie réfractive/i }),
     ).toBeDefined();
-    // Curseur Maternité est exclusif APICIL → absent
     expect(
       within(d).queryByRole('button', { name: /augmenter Maternité/i }),
     ).toBeNull();
   });
 
-  it('tap sur l\'autre pill bascule le contenu du drawer sans le fermer', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+  it("tap sur l'autre pill bascule le contenu du drawer sans le fermer", async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().april);
     expect(drawerOuvert()).toBe(true);
     await user.click(pills().apicil);
@@ -346,28 +456,35 @@ describe('EcranComparateur — bandeau pills', () => {
   });
 
   it('Échap ferme le drawer ouvert', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().april);
     expect(drawerOuvert()).toBe(true);
     await user.keyboard('{Escape}');
     expect(drawerOuvert()).toBe(false);
   });
 
-  it('clic sur le backdrop ferme le drawer', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+  it("une touche autre qu'Échap ne ferme pas le drawer", async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().april);
     expect(drawerOuvert()).toBe(true);
-    const backdrop = document.querySelector('div[aria-hidden="true"].fixed.inset-0') as HTMLElement;
+    await user.keyboard('a');
+    expect(drawerOuvert()).toBe(true);
+  });
+
+  it('clic sur le backdrop ferme le drawer', async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
+    await user.click(pills().april);
+    expect(drawerOuvert()).toBe(true);
+    const backdrop = document.querySelector(
+      'div[aria-hidden="true"].fixed.inset-0',
+    ) as HTMLElement;
     expect(backdrop).not.toBeNull();
     await user.click(backdrop);
     expect(drawerOuvert()).toBe(false);
   });
 
   it('la pill ne porte pas la mention "· ajustée" même après modification (l\'état reste lisible sur le H2)', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', {
       name: /augmenter Hospitalisation/i,
@@ -379,16 +496,15 @@ describe('EcranComparateur — bandeau pills', () => {
     expect(titres.some((t) => /· ajustée/i.test(t.textContent ?? ''))).toBe(true);
   });
 
-  it('à l\'ouverture, le drawer ne contient aucun curseur (panneau vide)', () => {
-    rendreAvecScene();
+  it("à l'ouverture, le drawer ne contient aucun curseur (panneau vide)", async () => {
+    await rendreAvecSceneEnComparaison();
     const d = drawer();
     const boutons = d.querySelectorAll('button[aria-label^="Augmenter"]');
     expect(boutons.length).toBe(0);
   });
 
   it('tap pill APRIL : le drawer rend "Revenir à la recommandation"', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().april);
     expect(
       within(drawer()).getByRole('button', { name: /revenir à la recommandation/i }),
@@ -396,8 +512,7 @@ describe('EcranComparateur — bandeau pills', () => {
   });
 
   it('tap pill APICIL : le drawer rend "Revenir à la base"', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().apicil);
     expect(
       within(drawer()).getByRole('button', { name: /revenir à la base/i }),
@@ -405,8 +520,7 @@ describe('EcranComparateur — bandeau pills', () => {
   });
 
   it('clic + dans le drawer ouvert met à jour le niveau affiché', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().april);
     const d = drawer();
     const boutonPlus = within(d).getByRole('button', {
@@ -418,8 +532,7 @@ describe('EcranComparateur — bandeau pills', () => {
   });
 
   it('clic reset dans le drawer ouvert (après ajustement) restaure le niveau', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(pills().april);
     const d = drawer();
     const boutonPlus = within(d).getByRole('button', {
@@ -448,8 +561,8 @@ describe('EcranComparateur — vue apparié', () => {
     return el as HTMLElement;
   }
 
-  it('le sticky header rend deux cellules APRIL | APICIL avec Souscrire', () => {
-    rendreAvecScene();
+  it('le sticky header rend deux cellules APRIL | APICIL avec Souscrire', async () => {
+    await rendreAvecSceneEnComparaison();
     const header = entete();
     const h2s = within(header).getAllByRole('heading', { level: 2 });
     expect(h2s.length).toBe(2);
@@ -459,16 +572,16 @@ describe('EcranComparateur — vue apparié', () => {
     expect(souscrire.length).toBe(2);
   });
 
-  it('le corps rend exactement une section Hospitalisation (pas de doublon entre gammes)', () => {
-    rendreAvecScene();
+  it('le corps rend exactement une section Hospitalisation (pas de doublon entre gammes)', async () => {
+    await rendreAvecSceneEnComparaison();
     const titres = within(corps()).getAllByRole('heading', {
       name: /^Hospitalisation$/i,
     });
     expect(titres.length).toBe(1);
   });
 
-  it('un poste commun aux 2 gammes affiche deux cellules de valeurs non-vides', () => {
-    rendreAvecScene();
+  it('un poste commun aux 2 gammes affiche deux cellules de valeurs non-vides', async () => {
+    await rendreAvecSceneEnComparaison();
     const c = corps();
     const cellulesApril = Array.from(
       c.querySelectorAll('[aria-label^="APRIL Flexi Santé · "]'),
@@ -497,8 +610,7 @@ describe('EcranComparateur — vue apparié', () => {
   });
 
   it('un poste exclusif APRIL (après bump Chirurgie réfractive) affiche "—" dans la cellule APICIL', async () => {
-    rendreAvecScene();
-    const user = userEvent.setup();
+    const { user } = await rendreAvecSceneEnComparaison();
     await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
     const boutonPlus = screen.getByRole('button', {
       name: /augmenter Chirurgie réfractive/i,
@@ -513,8 +625,8 @@ describe('EcranComparateur — vue apparié', () => {
     expect(apicilVides.length).toBeGreaterThan(0);
   });
 
-  it('chaque alerte ⚠ du corps appartient à une cellule APRIL ou APICIL (pas mutualisée)', () => {
-    rendreAvecScene();
+  it('chaque alerte ⚠ du corps appartient à une cellule APRIL ou APICIL (pas mutualisée)', async () => {
+    await rendreAvecSceneEnComparaison();
     const c = corps();
     const alertes = Array.from(c.querySelectorAll('*')).filter(
       (el) => /⚠/.test(el.textContent ?? '') && el.children.length === 0,
@@ -526,8 +638,8 @@ describe('EcranComparateur — vue apparié', () => {
     }
   });
 
-  it('les conditions neutres du corps sont repliées par défaut dans leur cellule de gamme', () => {
-    rendreAvecScene();
+  it('les conditions neutres du corps sont repliées par défaut dans leur cellule de gamme', async () => {
+    await rendreAvecSceneEnComparaison();
     const c = corps();
     const details = Array.from(c.querySelectorAll('details'));
     for (const d of details) {
