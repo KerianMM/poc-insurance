@@ -1187,3 +1187,19 @@ Rapprocher l'UI du comparateur des wireframes mobile de FEATURE.md : l'empilemen
 - Livrable : 42/42 tests verts sur `ecran-comparateur.test.tsx`, TypeScript clean. Echec residuel dans `drawer-offre.test.tsx` pre-existant et hors perimetre.
 
 **Statut** : Fait
+
+### Simplification de la transition matching vers comparateur
+
+**Demande**
+
+Ameliorer la transition entre l'ecran de matching et le comparateur, jugee insatisfaisante. Apres deux propositions trop ambitieuses refusees (refonte layout en deux modes, puis View Transitions API), l'utilisateur a diagnostique lui-meme le probleme du bouton « Comparer les deux offres en detail » (largeur full-block, count hardcode, libelle sans valeur percue) et tranche : supprimer ce bouton et deplacer l'entree comparateur dans le footer du `DrawerOffre`, a cote de « Souscrire ».
+
+**Reponse**
+
+- `src/ui/matching/ecran-matching.tsx` : suppression du bouton plein bloc ; `onComparer` propage au `DrawerOffre`
+- `src/ui/matching/drawer-offre.tsx` : nouveau prop optionnel `onComparer?(offreId)` ; bouton « Voir le detail poste par poste → » ajoute dans le footer en `btn-outline`, a gauche de *Souscrire*
+- `src/ui/matching/ecran-matching.test.tsx` : remplacement des deux tests *comparateur* par 4 cas (entree cachee hors drawer, presente dans le drawer, `onComparer` appele avec l'id de l'offre cliquee, cas mono-offre)
+- Tous les tests passent (44 matching + 4 app)
+- Insight collaboration : l'utilisateur prefere diagnostiquer lui-meme les vrais points faibles ; quand l'assistant propose du gros (refonte, API avancee), il faut redescendre vers la modification minimale
+
+**Statut** : Fait

@@ -12,6 +12,7 @@ export interface ProprietesDrawerOffre {
   besoinsExprimes: readonly BesoinExprime[];
   ouvert: boolean;
   onFermer: () => void;
+  onComparer?: (offreRecommandeeId: string) => void;
 }
 
 export function DrawerOffre({
@@ -19,6 +20,7 @@ export function DrawerOffre({
   besoinsExprimes,
   ouvert,
   onFermer,
+  onComparer,
 }: ProprietesDrawerOffre): ReactElement | null {
   useEffect(() => {
     if (!ouvert) return;
@@ -96,6 +98,15 @@ export function DrawerOffre({
         </div>
 
         <footer className="flex items-center justify-end gap-2 border-t border-base-300 p-4">
+          {onComparer !== undefined && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => onComparer(offre.id)}
+            >
+              Voir le détail poste par poste →
+            </button>
+          )}
           <button type="button" className="btn btn-primary">
             Souscrire
           </button>

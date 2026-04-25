@@ -131,6 +131,7 @@ function rendreEcran(
   offres: readonly Offre[],
   onModifier: () => void = () => {},
   ponderations: Ponderations | null = EQUILIBRE,
+  onComparer: (offreRecommandeeId: string) => void = () => {},
 ) {
   const evaluationService = new EvaluationBesoinsService(creerCatalogueEvaluations());
   return render(
@@ -147,7 +148,7 @@ function rendreEcran(
       <EcranMatching
         profilId="p-test"
         onModifier={onModifier}
-        onComparer={() => {}}
+        onComparer={onComparer}
       />
     </MatchingProvider>,
   );
@@ -318,19 +319,66 @@ describe('EcranMatching — drawer de détail', () => {
 });
 
 describe('EcranMatching — comparateur', () => {
-  it('affiche le bouton "Comparer" quand il y a 2 offres', () => {
+  it("n'affiche pas l'entrée comparateur tant que le drawer n'est pas ouvert", () => {
     rendreEcran(REPONSES_OPTIQUE, [
       offreComplete('A', 'Offre A', ANGLES_A),
       offreIncomplete('B', 'Offre B', ANGLES_B),
     ]);
     expect(
-      screen.getByRole('button', { name: /comparer.*détail/i }),
+      screen.queryByRole('button', { name: /poste par poste/i }),
+    ).toBeNull();
+  });
+
+  it("expose l'entrée comparateur dans le drawer d'une offre", async () => {
+    const user = userEvent.setup();
+    rendreEcran(REPONSES_OPTIQUE, [
+      offreComplete('A', 'Offre A', ANGLES_A),
+      offreIncomplete('B', 'Offre B', ANGLES_B),
+    ]);
+    await user.click(
+      screen.getAllByRole('button', { name: /voir ce qui compte pour vous/i })[0]!,
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('button', { name: /poste par poste/i }),
     ).toBeDefined();
   });
 
-  it("l'affiche aussi quand il n'y a qu'une seule offre (le comparateur compare la reco avec la base de l'autre gamme)", () => {
+  it("appelle onComparer avec l'id de l'offre du drawer ouvert", async () => {
+    const onComparer = vi.fn<(id: string) => void>();
+    const user = userEvent.setup();
+    rendreEcran(
+      REPONSES_OPTIQUE,
+      [
+        offreComplete('A', 'Offre A', ANGLES_A),
+        offreIncomplete('B', 'Offre B', ANGLES_B),
+      ],
+      () => {},
+      EQUILIBRE,
+      onComparer,
+    );
+    const boutons = screen.getAllByRole('button', {
+      name: /voir ce qui compte pour vous/i,
+    });
+    await user.click(boutons[1]!);
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: /poste par poste/i,
+      }),
+    );
+    expect(onComparer).toHaveBeenCalledWith('B');
+  });
+
+  it("expose l'entrée comparateur même avec une seule offre (la base de l'autre gamme sert de seconde colonne)", async () => {
+    const user = userEvent.setup();
     rendreEcran(REPONSES_OPTIQUE, [offreComplete('A', 'Offre A', ANGLES_A)]);
-    expect(screen.getByRole('button', { name: /comparer.*détail/i })).toBeDefined();
+    await user.click(
+      screen.getByRole('button', { name: /voir ce qui compte pour vous/i }),
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('button', { name: /poste par poste/i }),
+    ).toBeDefined();
   });
 });
 

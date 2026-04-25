@@ -94,16 +94,6 @@ export function EcranMatching({
             />
           ))}
         </section>
-
-        {recommandation.offres.length >= 1 && onComparer !== undefined && (
-          <button
-            type="button"
-            className="btn btn-outline btn-block"
-            onClick={() => onComparer(recommandation.offres[0]!.offre.id)}
-          >
-            Comparer les deux offres en détail →
-          </button>
-        )}
       </main>
 
       <DrawerOffre
@@ -111,6 +101,7 @@ export function EcranMatching({
         besoinsExprimes={besoinsExprimes}
         ouvert={offreOuverte !== null}
         onFermer={() => setOffreOuverte(null)}
+        onComparer={onComparer}
       />
     </div>
   );
