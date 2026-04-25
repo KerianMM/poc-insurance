@@ -75,6 +75,7 @@ function offre(
     libelleGamme: gamme === 'APRIL' ? 'APRIL Flexi Santé' : 'APICIL Équilibre',
     postes,
     curseurs: curseurs_,
+    composants: [`${id}-base`],
   };
 }
 

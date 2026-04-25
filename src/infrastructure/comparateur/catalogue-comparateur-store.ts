@@ -141,6 +141,7 @@ export class CatalogueComparateurStore implements CatalogueComparateur {
       libelleGamme: meta.libelleGamme,
       postes: projeterPostes(offre),
       curseurs,
+      composants: offre.composants.map((c) => c.nom),
     };
   }
 

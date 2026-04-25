@@ -12,11 +12,14 @@ import type { PosteGarantie } from './garantie';
  * commercial affiché en tête de colonne (« APRIL Flexi Santé »,
  * « APICIL Équilibre »).
  *
- * Pas de `libelleConfiguration` : l'indicateur d'état présenté à
- * l'utilisateur (« recommandation » / « base » / « ajustée ») est dérivé
- * côté UI depuis `ColonneComparaison.estModifiee` et la position de la
- * colonne ; aucun détail interne de configuration n'est exposé au
- * domaine.
+ * `composants` énumère les briques constitutives de la configuration
+ * souscriptible courante (BASE + renforts/packs activés). Affiché à
+ * l'utilisateur sous forme de badges en en-tête de colonne, en parité
+ * avec le drawer de détail d'offre côté matching, en complément de
+ * l'indicateur d'état dérivé (« recommandation » / « base » /
+ * « ajustée »). Deux configurations distinctes d'une même gamme ont
+ * des `composants` différents — c'est précisément ce qui justifie
+ * deux `id` distincts.
  *
  * Invariants :
  *  - `postes` non vide ; chaque `PosteGarantie` contient au moins une
@@ -24,6 +27,8 @@ import type { PosteGarantie } from './garantie';
  *  - La structure des `curseurs` est homogène : c'est toujours la même
  *    forme `{ postes: readonly CurseurPoste[] }`. Le contenu varie par
  *    gamme (curseurs exposés, `niveauMax`, etc.).
+ *  - `composants` non vide (au moins une brique BASE) ; chaque entrée
+ *    non vide ; ordre stable entre projections d'une même configuration.
  */
 export interface OffreComparee {
   readonly id: string;
@@ -31,4 +36,5 @@ export interface OffreComparee {
   readonly libelleGamme: string;
   readonly postes: readonly PosteGarantie[];
   readonly curseurs: Curseurs;
+  readonly composants: readonly string[];
 }

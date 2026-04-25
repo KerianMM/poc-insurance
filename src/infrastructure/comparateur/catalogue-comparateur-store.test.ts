@@ -201,6 +201,58 @@ describe('CatalogueComparateurStore — appliquerAjustement', () => {
   });
 });
 
+describe('CatalogueComparateurStore — composants exposés', () => {
+  it('expose les noms des composants de la configuration courante (APRIL base)', () => {
+    const { adaptateur, seedApril } = construireAdaptateur();
+    const offre = adaptateur.chargerOffre(seedApril.baseOffreId)!;
+    expect(offre.composants).toContain(
+      'Module Hospitalisation / Soins Courants - Niveau 1',
+    );
+    expect(offre.composants).toContain(
+      'Module Optique / Dentaire / Audiologie - Niveau 1',
+    );
+  });
+
+  it('expose les noms des composants de la configuration courante (APICIL base)', () => {
+    const { adaptateur, seedApicil } = construireAdaptateur();
+    const offre = adaptateur.chargerOffre(seedApicil.baseOffreId)!;
+    expect(offre.composants).toContain('APICIL Équilibre 1');
+  });
+
+  it('chaque entrée du tableau composants est non vide', () => {
+    const { adaptateur, seedApril } = construireAdaptateur();
+    const offre = adaptateur.chargerOffre(seedApril.baseOffreId)!;
+    expect(offre.composants.length).toBeGreaterThanOrEqual(1);
+    expect(offre.composants.every((nom) => nom.length > 0)).toBe(true);
+  });
+
+  it('après HOSPITALISATION+ sur APRIL, le HSC dans composants reflète le nouveau niveau', () => {
+    const { adaptateur } = construireAdaptateur();
+    const base = adaptateur.configurationDeBase('APRIL');
+    const apres = adaptateur.appliquerAjustement(base, {
+      posteId: 'HOSPITALISATION',
+      sens: '+',
+    })!;
+    expect(apres.composants).toContain(
+      'Module Hospitalisation / Soins Courants - Niveau 2',
+    );
+    expect(apres.composants).not.toContain(
+      'Module Hospitalisation / Soins Courants - Niveau 1',
+    );
+  });
+
+  it('après DENTAIRE+ sur APICIL (palier commun), le BASE Équilibre dans composants suit le palier', () => {
+    const { adaptateur } = construireAdaptateur();
+    const base = adaptateur.configurationDeBase('APICIL');
+    const apres = adaptateur.appliquerAjustement(base, {
+      posteId: 'DENTAIRE',
+      sens: '+',
+    })!;
+    expect(apres.composants).toContain('APICIL Équilibre 2');
+    expect(apres.composants).not.toContain('APICIL Équilibre 1');
+  });
+});
+
 describe('CatalogueComparateurStore — projection des postes', () => {
   it('APRIL base expose des PosteGarantie groupés par famille de soins', () => {
     const { adaptateur, seedApril } = construireAdaptateur();

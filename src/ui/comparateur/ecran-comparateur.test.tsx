@@ -548,6 +548,86 @@ describe('EcranComparateur — bandeau pills', () => {
   });
 });
 
+describe('EcranComparateur — configuration retenue (details en-tête)', () => {
+  function entete(): HTMLElement {
+    const el = document.querySelector('[aria-label="En-tête comparateur"]');
+    if (!el) throw new Error('En-tête absent');
+    return el as HTMLElement;
+  }
+
+  it("mode lecture : un seul summary 'Configuration retenue' rendu", () => {
+    rendreAvecScene();
+    const summaries = within(entete()).getAllByText(/^Configuration retenue$/i);
+    expect(summaries.length).toBe(1);
+  });
+
+  it('mode lecture : le <details> est replié par défaut', () => {
+    rendreAvecScene();
+    const details = entete().querySelectorAll('details');
+    expect(details.length).toBe(1);
+    expect(details[0]!.hasAttribute('open')).toBe(false);
+  });
+
+  it("mode lecture : après ouverture du <details>, les composants de la base APRIL apparaissent", async () => {
+    rendreAvecScene();
+    const user = userEvent.setup();
+    await user.click(within(entete()).getByText(/^Configuration retenue$/i));
+    expect(
+      within(entete()).getByText(
+        'Module Hospitalisation / Soins Courants - Niveau 1',
+      ),
+    ).toBeDefined();
+    expect(
+      within(entete()).getByText('Module Optique / Dentaire / Audiologie - Niveau 1'),
+    ).toBeDefined();
+  });
+
+  it("mode comparaison : un summary 'Configuration retenue' par colonne", async () => {
+    await rendreAvecSceneEnComparaison();
+    const summaries = within(entete()).getAllByText(/^Configuration retenue$/i);
+    expect(summaries.length).toBe(2);
+  });
+
+  it('mode comparaison : les deux <details> sont repliés par défaut', async () => {
+    await rendreAvecSceneEnComparaison();
+    const details = entete().querySelectorAll('details');
+    expect(details.length).toBe(2);
+    for (const d of details) expect(d.hasAttribute('open')).toBe(false);
+  });
+
+  it('mode comparaison : après ouverture, les composants de chaque gamme apparaissent', async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
+    const summaries = within(entete()).getAllByText(/^Configuration retenue$/i);
+    for (const s of summaries) await user.click(s);
+    expect(
+      within(entete()).getByText(
+        'Module Hospitalisation / Soins Courants - Niveau 1',
+      ),
+    ).toBeDefined();
+    expect(within(entete()).getByText('APICIL Équilibre 1')).toBeDefined();
+  });
+
+  it('après HOSPITALISATION+ sur APRIL, le HSC N1 disparaît au profit du HSC N2 dans le <details> APRIL', async () => {
+    const { user } = await rendreAvecSceneEnComparaison();
+    await user.click(screen.getByRole('button', { name: /Ajuster APRIL/i }));
+    await user.click(
+      screen.getByRole('button', { name: /augmenter Hospitalisation/i }),
+    );
+    const summaryApril = within(entete()).getAllByText(/^Configuration retenue$/i)[0]!;
+    await user.click(summaryApril);
+    expect(
+      within(entete()).queryByText(
+        'Module Hospitalisation / Soins Courants - Niveau 1',
+      ),
+    ).toBeNull();
+    expect(
+      within(entete()).getByText(
+        'Module Hospitalisation / Soins Courants - Niveau 2',
+      ),
+    ).toBeDefined();
+  });
+});
+
 describe('EcranComparateur — vue apparié', () => {
   function entete(): HTMLElement {
     const el = document.querySelector('[aria-label="En-tête comparateur"]');

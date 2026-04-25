@@ -371,20 +371,34 @@ function CelluleEntete({
     : 'base';
   return (
     <section
-      className={`flex flex-col gap-1 border-l-4 border-l-${accent} pl-2 md:flex-row md:items-center md:justify-between md:gap-3 md:pl-3`}
+      className={`flex flex-col gap-2 border-l-4 border-l-${accent} pl-2 md:pl-3`}
     >
-      <h2 className="text-sm font-semibold leading-tight md:text-lg">
-        {colonne.offreCourante.libelleGamme}
-        <span className="block text-[10px] font-normal uppercase tracking-wide text-base-content/60 md:ml-2 md:inline md:text-xs">
-          · {etat}
-        </span>
-      </h2>
-      <button
-        type="button"
-        className={`btn btn-${accent} btn-xs self-start md:btn-sm md:self-auto`}
-      >
-        Souscrire
-      </button>
+      <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between md:gap-3">
+        <h2 className="text-sm font-semibold leading-tight md:text-lg">
+          {colonne.offreCourante.libelleGamme}
+          <span className="block text-[10px] font-normal uppercase tracking-wide text-base-content/60 md:ml-2 md:inline md:text-xs">
+            · {etat}
+          </span>
+        </h2>
+        <button
+          type="button"
+          className={`btn btn-${accent} btn-xs self-start md:btn-sm md:self-auto`}
+        >
+          Souscrire
+        </button>
+      </div>
+      <details className="text-xs md:text-sm">
+        <summary className="cursor-pointer text-base-content/60">
+          Configuration retenue
+        </summary>
+        <ul className="mt-1 flex flex-col gap-0.5 pl-3">
+          {colonne.offreCourante.composants.map((nom) => (
+            <li key={nom} className="text-base-content/70">
+              {nom}
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }
