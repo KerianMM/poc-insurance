@@ -53,10 +53,10 @@ export function EcranComparateur({
       <header className="sticky top-0 z-10 border-b border-base-300 bg-base-100">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <button type="button" className="btn btn-outline btn-sm" onClick={onRetour}>
-            <span className="md:hidden">← Comparer</span>
+            <span className="md:hidden">← Retour</span>
             <span className="hidden md:inline">← Retour à ma recommandation</span>
           </button>
-          <h1 className="hidden text-lg font-bold md:inline">Comparer les offres</h1>
+          <h1 className="text-lg font-bold">Comparer les offres</h1>
         </div>
       </header>
 
